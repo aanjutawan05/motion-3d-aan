@@ -212,7 +212,7 @@ export class Character {
     this.add(new THREE.SphereGeometry(0.16, 20, 14), mat, h, [0, 0.0, -0.045], [0, 0, 0], [0.98, 1.02, 0.9]);
     const clump = new THREE.SphereGeometry(0.05, 10, 8); clump.scale(0.8, 1.9, 0.55);
     const sphc = new THREE.SphereGeometry(0.055, 10, 8); sphc.scale(1, 1.4, 0.7);
-    const covered = (this.spec.acc || []).some(a => a === 'cap' || a === 'beanie');
+    const covered = (this.spec.acc || []).some(a => a === 'cap' || a === 'beanie' || a === 'chefhat');
     if (style === 'messy' && !covered) {
       for (let i = 0; i < 46; i++) {
         const a = hr() * Math.PI * 2, el = 0.15 + hr() * 1.0;
@@ -284,6 +284,26 @@ export class Character {
       this.add(new THREE.CylinderGeometry(0.11, 0.11, 0.012, 20, 1, false, -Math.PI / 2, Math.PI), cm, this.head, [0, 0.07, 0.12], [0.18, 0, 0], [1, 1, 1.3]);
     }
     if (acc.includes('beanie')) this.add(new THREE.SphereGeometry(0.175, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), M(spec.beanieColor || '#c0392b', { roughness: 0.95 }), this.head, [0, 0.05, -0.01], [-0.1, 0, 0], [1.02, 1.05, 1.05]);
+    if (acc.includes('chefhat')) {
+      const wm = M('#fbfaf6', { roughness: 0.85 });
+      this.add(new THREE.CylinderGeometry(0.158, 0.162, 0.1, 28, 1, true), wm, this.head, [0, 0.12, -0.02], [-0.08, 0, 0]);
+      this.add(new THREE.SphereGeometry(0.17, 24, 16), wm, this.head, [0, 0.24, -0.035], [-0.08, 0, 0], [1.08, 0.72, 1.08]);
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; this.add(new THREE.SphereGeometry(0.085, 14, 10), wm, this.head, [Math.sin(a) * 0.1, 0.27, -0.035 + Math.cos(a) * 0.1], [0, 0, 0], [1, 0.85, 1]); }
+    }
+    if (acc.includes('apron')) {
+      const am = M(spec.apronColor || '#f3f1ec', { roughness: 0.9 }), tm = M(spec.apronTrim || '#c0392b', { roughness: 0.8 });
+      this.add(new RoundedBoxGeometry(0.25, 0.26, 0.02, 2, 0.008), am, this.chest, [0, 0.14, 0.158], [-0.06, 0, 0]);
+      this.add(new RoundedBoxGeometry(0.34, 0.36, 0.02, 2, 0.008), am, this.pelvis, [0, -0.13, 0.165], [0.08, 0, 0]);
+      this.add(new THREE.BoxGeometry(0.36, 0.03, 0.022), tm, this.pelvis, [0, 0.03, 0.17]);
+      this.add(new THREE.BoxGeometry(0.12, 0.08, 0.024), tm, this.pelvis, [0.06, -0.12, 0.178]);
+      for (const sx of [-1, 1]) this.add(new THREE.BoxGeometry(0.018, 0.012, 0.2), am, this.chest, [sx * 0.1, 0.3, 0.07], [-0.5, 0, 0]);
+    }
+    if (acc.includes('spatula')) {
+      const R = this.arms.find(a => a.sx < 0); const sg = group(R.hand, [0, -0.05, 0.02]); sg.rotation.x = 1.25; this.parts.push(sg);
+      this.add(new THREE.CylinderGeometry(0.012, 0.014, 0.2, 8), M('#5a3a22', { roughness: 0.7 }), sg, [0, 0.0, 0]);
+      this.add(new THREE.CylinderGeometry(0.006, 0.006, 0.12, 6), M('#b9bcc2', { metalness: 0.8, roughness: 0.3 }), sg, [0, -0.15, 0]);
+      this.add(new RoundedBoxGeometry(0.09, 0.07, 0.008, 2, 0.003), M('#c9ccd2', { metalness: 0.85, roughness: 0.25 }), sg, [0, -0.23, 0.0]);
+    }
     if (acc.includes('scarf')) this.add(new THREE.TorusGeometry(0.075, 0.035, 8, 20), M(spec.scarfColor || '#d9a441', { roughness: 0.95 }), this.chest, [0, 0.36, 0.01], [Math.PI / 2 - 0.15, 0, 0], [1.2, 1, 1]);
     if (acc.includes('earrings')) for (const sx of [-1, 1]) this.add(new THREE.SphereGeometry(0.008, 8, 6), M('#e5c06a', { metalness: 0.9, roughness: 0.25 }), this.head, [sx * 0.15, -0.045, 0.0]);
     if (acc.includes('necklace')) this.add(new THREE.TorusGeometry(0.065, 0.004, 6, 24), M('#e5c06a', { metalness: 0.9, roughness: 0.25 }), this.chest, [0, 0.34, 0.06], [Math.PI / 2 - 0.5, 0, 0]);
@@ -391,6 +411,7 @@ export class Character {
       else if ((g.straps || 0) > 0) { ikW = g.straps; const aw = new THREE.Vector3(); this.strapAnch[sx > 0 ? 0 : 1].getWorldPosition(aw); target = aw.add(V(0, -Math.max(0, Math.sin(t * 10)) * 0.04 * sc, 0)); }
       else if ((g.hips || 0) > 0) { ikW = g.hips; target = new THREE.Vector3(); this.pelvis.getWorldPosition(target); target.add(V(sx * 0.2 * sc, 0.06 * sc, 0.02 * sc).applyQuaternion(yawQ)); }
       else if ((g.crossArms || 0) > 0) { ikW = g.crossArms; target = new THREE.Vector3(); this.chest.getWorldPosition(target); target.add(V(-sx * 0.12 * sc, 0.13 * sc + (sx > 0 ? 0.02 : 0) * sc, 0.2 * sc).applyQuaternion(yawQ)); }
+      else if ((g.cook || 0) > 0) { ikW = g.cook; target = new THREE.Vector3(); this.chest.getWorldPosition(target); const cs = sx < 0 ? V(Math.cos(t * 7) * 0.06, -0.02 + Math.sin(t * 14) * 0.02, 0.36 + Math.sin(t * 7) * 0.05) : V(0.13, -0.04 + Math.max(0, Math.sin(t * 5)) * 0.05, 0.3); target.add(cs.multiplyScalar(sc).applyQuaternion(yawQ)); }
       else if ((g.think || 0) > 0 && sx < 0) { ikW = g.think; target = new THREE.Vector3(); this.chin.getWorldPosition(target); target.add(V(0, -0.03 * sc, 0.02 * sc).applyQuaternion(yawQ)); }
       else if ((g['point' + side] || 0) > 0 && S.pointAt) { ikW = g['point' + side]; target = shW.clone().add(S.pointAt.clone().sub(shW).normalize().multiplyScalar(0.52 * sc)); }
       else if ((g['hand' + side] || 0) > 0 && S.handAt) { ikW = g['hand' + side]; target = S.handAt.clone(); }

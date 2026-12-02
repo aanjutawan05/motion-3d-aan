@@ -139,6 +139,57 @@ export function buildCity(scene, cfg = {}) {
       const steamTex = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
       const st = []; for (let i = 0; i < 10; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: steamTex, transparent: true, depthWrite: false })); k.add(s); st.push(s); }
       dyn.push((t) => st.forEach((s, i) => { const u = ((t * 0.35 + i / 10) % 1); s.position.set(-0.25 + Math.sin(u * 6 + i) * 0.05, 1.2 + u * 0.7, -0.4 + (i % 3) * 0.14); const sc = 0.08 + u * 0.25; s.scale.set(sc, sc, 1); s.material.opacity = 0.45 * Math.sin(Math.PI * u); }));
+    } else if (p.type === 'stall') {
+      // gerobak nasi goreng: long axis local x, cook side local -z, customer side local +z
+      const k = group(city, [x, 0.12, z]); k.rotation.y = yaw;
+      const wood = M(p.color || '#c8452f', { roughness: 0.6 }), cream = M('#f2e6cc', { roughness: 0.7 }), dark = M('#2a2a2e', { roughness: 0.5, metalness: 0.4 });
+      mesh(new RoundedBoxGeometry(1.6, 0.62, 0.62, 3, 0.04), wood, k, [0, 0.52, 0]);
+      mesh(new THREE.BoxGeometry(1.66, 0.05, 0.7), cream, k, [0, 0.855, 0]);
+      for (const sx of [-1, 1]) { const w = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.07, 20), dark, k, [sx * 0.45, 0.2, 0.33], [Math.PI / 2, 0, 0]); mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 10), M('#bbb', { metalness: 0.7 }), k, [sx * 0.45, 0.2, 0.36], [Math.PI / 2, 0, 0]); }
+      // glass case (customer side right half)
+      const glass = new THREE.MeshStandardMaterial({ color: '#cfe8f0', transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.1, depthWrite: false });
+      mesh(new THREE.BoxGeometry(0.7, 0.42, 0.5), glass, k, [0.42, 1.09, 0.02], [0, 0, 0], [1, 1, 1], false);
+      for (const xx of [0.07, 0.77]) for (const zz of [-0.23, 0.27]) mesh(new THREE.BoxGeometry(0.025, 0.42, 0.025), cream, k, [xx, 1.09, zz]);
+      mesh(new THREE.BoxGeometry(0.74, 0.03, 0.54), cream, k, [0.42, 1.31, 0.02]);
+      const foodC = ['#f2c14e', '#e96b3c', '#7fb35a', '#f5efe6', '#d9a067'];
+      for (let i = 0; i < 6; i++) mesh(new THREE.SphereGeometry(0.06, 12, 8), M(foodC[i % 5], { roughness: 0.6 }), k, [0.2 + (i % 3) * 0.2, 0.93, -0.1 + Math.floor(i / 3) * 0.22], [0, 0, 0], [1.3, 0.55, 1.3]);
+      // roof + poles
+      for (const xx of [-0.76, 0.76]) for (const zz of [0.3]) mesh(new THREE.CylinderGeometry(0.024, 0.024, 1.25, 6), M('#e8e0d2'), k, [xx, 1.5, zz]);
+      mesh(new RoundedBoxGeometry(1.8, 0.05, 0.95, 2, 0.02), M('#f6c445', { roughness: 0.7 }), k, [0, 2.14, 0]);
+      for (let i = 0; i < 9; i++) mesh(new THREE.BoxGeometry(0.2, 0.12, 0.02), M(i % 2 ? '#f6efe4' : '#d8433a'), k, [-0.8 + i * 0.2, 2.07, 0.48]);
+      // sign on customer side
+      const sign = canvasTex(512, 128, (g, w, h) => { g.fillStyle = '#fff3d6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c8452f'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = '#b8321f'; g.font = 'bold 62px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.label || 'NASI GORENG', w / 2, h / 2 + 3); });
+      mesh(new THREE.PlaneGeometry(1.4, 0.35), new THREE.MeshStandardMaterial({ map: sign, roughness: 0.6 }), k, [0, 0.55, 0.316]);
+      mesh(new THREE.PlaneGeometry(1.4, 0.35), new THREE.MeshStandardMaterial({ map: sign, roughness: 0.6, emissive: '#ffffff', emissiveMap: sign, emissiveIntensity: 0.25 }), k, [0, 1.78, 0.29]);
+      // stove + wok on cook side left half
+      mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.1, 18), dark, k, [-0.4, 0.93, -0.08]);
+      const wokM = M('#26262a', { roughness: 0.35, metalness: 0.7 });
+      const wok = group(k, [-0.4, 1.03, -0.08]);
+      mesh(new THREE.SphereGeometry(0.22, 26, 12, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.38), wokM, wok, [0, 0.17, 0]);
+      mesh(new THREE.TorusGeometry(0.205, 0.012, 6, 30), wokM, wok, [0, 0.0, 0], [Math.PI / 2, 0, 0]);
+      mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.26, 8), M('#5a3a22'), wok, [0, 0.02, -0.32], [Math.PI / 2 - 0.25, 0, 0]);
+      const rice = mesh(new THREE.SphereGeometry(0.15, 18, 10), M('#e9b25a', { roughness: 0.7 }), wok, [0, -0.02, 0], [0, 0, 0], [1, 0.3, 1]);
+      for (let i = 0; i < 8; i++) mesh(new THREE.SphereGeometry(0.018, 8, 6), M(i % 2 ? '#d64a2f' : '#7fb35a'), rice, [Math.sin(i * 2.3) * 0.1, 0.12, Math.cos(i * 2.3) * 0.1]);
+      // plates, bottles
+      for (let i = 0; i < 2; i++) mesh(new THREE.CylinderGeometry(0.12, 0.09, 0.025, 18), M('#f7f4ee'), k, [-0.05 + i * 0.02, 0.89 + i * 0.026, 0.18]);
+      for (let i = 0; i < 3; i++) mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.18, 10), M(['#3b2013', '#c0392b', '#e9d8a6'][i]), k, [-0.72 + i * 0.08, 0.97, 0.15]);
+      // flame + steam
+      const fireTex = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 40, 0, 32, 36, 32); gr.addColorStop(0, 'rgba(255,250,200,1)'); gr.addColorStop(0.35, 'rgba(255,170,40,0.9)'); gr.addColorStop(0.7, 'rgba(240,70,20,0.45)'); gr.addColorStop(1, 'rgba(200,30,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+      const steamTex = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+      const fl = []; for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fireTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); k.add(s); fl.push(s); }
+      const st = []; for (let i = 0; i < 12; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: steamTex, transparent: true, depthWrite: false })); k.add(s); st.push(s); }
+      const fireLight = new THREE.PointLight('#ff9a3c', 0, 3.5, 2); fireLight.position.set(-0.4, 1.3, -0.1); k.add(fireLight);
+      const flares = p.flare || [], tossT = p.toss || [];
+      dyn.push((t) => {
+        let burst = 0; for (const f of flares) { const d = t - f; if (d > 0 && d < 1.3) burst = Math.max(burst, Math.sin(Math.PI * Math.min(1, d / 1.3)) * (d < 0.15 ? d / 0.15 : 1)); }
+        let toss = 0; for (const [a, b] of tossT) if (t > a && t < b) toss = 1;
+        const flick = 0.8 + 0.2 * Math.sin(t * 23) * Math.sin(t * 7.3);
+        wok.position.y = 1.03 + toss * Math.max(0, Math.sin(t * 9)) * 0.05; wok.rotation.x = toss * Math.sin(t * 9) * 0.12;
+        rice.position.y = -0.02 + toss * Math.max(0, Math.sin(t * 9 - 0.6)) * 0.09;
+        fl.forEach((s, i) => { const u = ((t * 1.6 + i / fl.length) % 1); const big = burst; const r = 0.16 + big * 0.1; s.position.set(-0.4 + Math.sin(i * 2.1 + t * 3) * r * (1 - u * 0.5), 1.0 + u * (0.12 + big * 0.75), -0.08 + Math.cos(i * 1.7 + t * 2) * r * 0.6); const sc = (0.12 + big * 0.35) * (1 - u * 0.6) * flick; s.scale.set(sc, sc * 1.3, 1); s.material.opacity = (0.3 + big * 0.4) * Math.sin(Math.PI * u); });
+        st.forEach((s, i) => { const u = ((t * 0.3 + i / st.length) % 1); s.position.set(-0.4 + Math.sin(u * 5 + i) * 0.08, 1.15 + u * 0.9, -0.08 + Math.cos(i) * 0.06); const sc = 0.1 + u * 0.35; s.scale.set(sc, sc, 1); s.material.opacity = (0.35 + toss * 0.2) * Math.sin(Math.PI * u); });
+        fireLight.intensity = 0.5 * flick + burst * 2.2;
+      });
     } else if (p.type === 'bench') {
       const g = group(city, [x, 0.12, z]); g.rotation.y = yaw;
       mesh(new THREE.BoxGeometry(1.6, 0.06, 0.45), M('#8b5a3c'), g, [0, 0.45, 0]); mesh(new THREE.BoxGeometry(1.6, 0.4, 0.06), M('#8b5a3c'), g, [0, 0.72, -0.2]);

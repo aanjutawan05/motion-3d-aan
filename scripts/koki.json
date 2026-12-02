@@ -1,0 +1,671 @@
+{
+ "id": "koki",
+ "title": "Jefri Koki Dadakan",
+ "duration": 31.5,
+ "fps": 30,
+ "world": {
+  "set": "city",
+  "time": "sunset",
+  "curbZ": 30,
+  "extras": 6,
+  "props": [
+   {
+    "type": "stall",
+    "pos": [
+     1.2,
+     0,
+     10.0
+    ],
+    "yaw": -90,
+    "label": "NASI GORENG",
+    "flare": [
+     23.3,
+     25.6
+    ],
+    "toss": [
+     [
+      0.2,
+      3.4
+     ],
+     [
+      22.6,
+      27.0
+     ]
+    ]
+   },
+   {
+    "type": "table",
+    "pos": [
+     -1.6,
+     0,
+     11.6
+    ]
+   },
+   {
+    "type": "cat",
+    "pos": [
+     -0.9,
+     0,
+     12.4
+    ],
+    "yaw": -120
+   }
+  ]
+ },
+ "fx": {
+  "bloom": true,
+  "dof": true
+ },
+ "cast": {
+  "jefri": {
+   "preset": "hero",
+   "name": "Jefri",
+   "start": [
+    0,
+    0,
+    2.6
+   ],
+   "yaw": 0,
+   "headphonesOn": true
+  },
+  "darto": {
+   "preset": "elder",
+   "name": "Pak Darto",
+   "start": [
+    1.72,
+    0,
+    9.6
+   ],
+   "yaw": -90,
+   "outfit": {
+    "acc": [
+     "cap",
+     "apron",
+     "spatula"
+    ],
+    "capColor": "#b8321f"
+   }
+  },
+  "sari": {
+   "preset": "girl",
+   "name": "Sari",
+   "start": [
+    0.1,
+    0,
+    -6
+   ],
+   "yaw": 0
+  }
+ },
+ "timeline": [
+  {
+   "t": 0.0,
+   "who": "jefri",
+   "do": "walk",
+   "path": [
+    [
+     0,
+     0,
+     2.6
+    ],
+    [
+     0.55,
+     0,
+     8.3
+    ]
+   ]
+  },
+  {
+   "t": 0.0,
+   "who": "jefri",
+   "do": "groove",
+   "dur": 4.2
+  },
+  {
+   "t": 0.0,
+   "who": "darto",
+   "do": "gesture",
+   "name": "cook",
+   "dur": 3.4
+  },
+  {
+   "t": 3.0,
+   "who": "sari",
+   "do": "walk",
+   "path": [
+    [
+     0.1,
+     0,
+     -6
+    ],
+    [
+     0.1,
+     0,
+     6
+    ],
+    [
+     0.35,
+     0,
+     9.8
+    ]
+   ],
+   "speed": 1.05
+  },
+  {
+   "t": 3.4,
+   "who": "darto",
+   "do": "walk",
+   "path": [
+    [
+     1.72,
+     0,
+     9.6
+    ],
+    [
+     1.9,
+     0,
+     8.9
+    ],
+    [
+     1.5,
+     0,
+     8.6
+    ]
+   ],
+   "speed": 1.4
+  },
+  {
+   "t": 3.4,
+   "who": "darto",
+   "do": "mood",
+   "mood": "worried",
+   "dur": 8
+  },
+  {
+   "t": 4.3,
+   "who": "jefri",
+   "do": "face",
+   "target": "darto"
+  },
+  {
+   "t": 4.4,
+   "who": "jefri",
+   "do": "headphones",
+   "on": false
+  },
+  {
+   "t": 4.6,
+   "who": "darto",
+   "do": "face",
+   "target": "jefri"
+  },
+  {
+   "t": 4.8,
+   "who": "darto",
+   "do": "say",
+   "text": "Dek! Tolong jagain gerobak saya bentar, istri saya mau lahiran!",
+   "dur": 3.0
+  },
+  {
+   "t": 4.8,
+   "who": "darto",
+   "do": "gesture",
+   "name": "cheer",
+   "dur": 1.2,
+   "amount": 0.5
+  },
+  {
+   "t": 6.0,
+   "who": "jefri",
+   "do": "mood",
+   "mood": "surprised",
+   "dur": 2.4
+  },
+  {
+   "t": 8.1,
+   "who": "jefri",
+   "do": "say",
+   "text": "Hah? Saya nggak bisa masak, Pak!",
+   "dur": 1.9
+  },
+  {
+   "t": 8.1,
+   "who": "jefri",
+   "do": "gesture",
+   "name": "shake",
+   "dur": 1.6
+  },
+  {
+   "t": 8.1,
+   "who": "jefri",
+   "do": "mood",
+   "mood": "worried",
+   "dur": 2.2
+  },
+  {
+   "t": 10.3,
+   "who": "darto",
+   "do": "say",
+   "text": "Gampang! Nasi, telur, kecap, aduk!",
+   "dur": 2.3
+  },
+  {
+   "t": 10.4,
+   "who": "darto",
+   "do": "point",
+   "hand": "R",
+   "target": [
+    1.28,
+    1.1,
+    9.6
+   ],
+   "dur": 1.6
+  },
+  {
+   "t": 10.3,
+   "who": "darto",
+   "do": "mood",
+   "mood": "happy",
+   "dur": 2.3
+  },
+  {
+   "t": 12.8,
+   "who": "darto",
+   "do": "run",
+   "path": [
+    [
+     1.5,
+     0,
+     8.6
+    ],
+    [
+     2.05,
+     0,
+     7.4
+    ],
+    [
+     2.0,
+     0,
+     -18
+    ]
+   ],
+   "speed": 3.2
+  },
+  {
+   "t": 12.9,
+   "do": "sfx",
+   "name": "whoosh",
+   "gain": 0.8,
+   "pan": 0.4
+  },
+  {
+   "t": 12.9,
+   "who": "jefri",
+   "do": "face",
+   "target": [
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "t": 12.9,
+   "who": "jefri",
+   "do": "mood",
+   "mood": "worried",
+   "dur": 3.6
+  },
+  {
+   "t": 13.4,
+   "who": "jefri",
+   "do": "gesture",
+   "name": "shrug",
+   "dur": 1.2
+  },
+  {
+   "t": 14.8,
+   "who": "jefri",
+   "do": "walk",
+   "path": [
+    [
+     0.55,
+     0,
+     8.3
+    ],
+    [
+     1.9,
+     0,
+     8.55
+    ],
+    [
+     1.74,
+     0,
+     9.6
+    ]
+   ],
+   "speed": 1.2
+  },
+  {
+   "t": 17.4,
+   "who": "jefri",
+   "do": "turn",
+   "yaw": -90
+  },
+  {
+   "t": 17.5,
+   "who": "jefri",
+   "do": "mood",
+   "mood": "worried",
+   "dur": 3
+  },
+  {
+   "t": 17.9,
+   "who": "sari",
+   "do": "face",
+   "target": "jefri"
+  },
+  {
+   "t": 18.1,
+   "who": "sari",
+   "do": "say",
+   "text": "Mas, nasi goreng satu ya. Pedes!",
+   "dur": 2.0
+  },
+  {
+   "t": 18.1,
+   "who": "sari",
+   "do": "gesture",
+   "name": "hips",
+   "dur": 2.2
+  },
+  {
+   "t": 18.1,
+   "who": "sari",
+   "do": "mood",
+   "mood": "smirk",
+   "dur": 2.4
+  },
+  {
+   "t": 20.4,
+   "who": "jefri",
+   "do": "say",
+   "text": "Eh... s-siap, Mbak!",
+   "dur": 1.5
+  },
+  {
+   "t": 20.4,
+   "who": "jefri",
+   "do": "gesture",
+   "name": "nod",
+   "dur": 1.2
+  },
+  {
+   "t": 21.6,
+   "who": "jefri",
+   "do": "outfit",
+   "fx": "spin",
+   "set": {
+    "acc": [
+     "headphones",
+     "chefhat",
+     "apron",
+     "spatula",
+     "watch"
+    ]
+   }
+  },
+  {
+   "t": 21.6,
+   "do": "sfx",
+   "name": "sparkle",
+   "gain": 0.9
+  },
+  {
+   "t": 21.6,
+   "do": "sfx",
+   "name": "swish",
+   "gain": 0.7
+  },
+  {
+   "t": 22.3,
+   "who": "jefri",
+   "do": "mood",
+   "mood": "determined",
+   "dur": 4.6
+  },
+  {
+   "t": 22.5,
+   "who": "jefri",
+   "do": "gesture",
+   "name": "cook",
+   "dur": 4.6
+  },
+  {
+   "t": 23.3,
+   "do": "sfx",
+   "name": "whoosh",
+   "gain": 1.0
+  },
+  {
+   "t": 25.6,
+   "do": "sfx",
+   "name": "whoosh",
+   "gain": 1.0,
+   "pan": -0.2
+  },
+  {
+   "t": 23.5,
+   "who": "sari",
+   "do": "mood",
+   "mood": "surprised",
+   "dur": 1.2
+  },
+  {
+   "t": 24.8,
+   "who": "sari",
+   "do": "say",
+   "text": "Wih, wanginya enak banget!",
+   "dur": 1.8
+  },
+  {
+   "t": 24.8,
+   "who": "sari",
+   "do": "mood",
+   "mood": "awe",
+   "dur": 2.0
+  },
+  {
+   "t": 27.3,
+   "who": "jefri",
+   "do": "say",
+   "text": "Koki dadakan, Mbak. Lima belas ribu!",
+   "dur": 2.2
+  },
+  {
+   "t": 27.3,
+   "who": "jefri",
+   "do": "mood",
+   "mood": "smirk",
+   "dur": 4
+  },
+  {
+   "t": 27.5,
+   "who": "jefri",
+   "do": "gesture",
+   "name": "cheer",
+   "dur": 1.0,
+   "amount": 0.6
+  },
+  {
+   "t": 29.6,
+   "who": "sari",
+   "do": "mood",
+   "mood": "laugh",
+   "dur": 1.8
+  },
+  {
+   "t": 29.6,
+   "who": "sari",
+   "do": "gesture",
+   "name": "laugh",
+   "dur": 1.6
+  },
+  {
+   "t": 29.7,
+   "do": "sfx",
+   "name": "meow",
+   "gain": 0.7,
+   "pan": -0.4
+  },
+  {
+   "t": 0.5,
+   "do": "sfx",
+   "name": "birds",
+   "gain": 0.4
+  }
+ ],
+ "shots": [
+  {
+   "t": 0,
+   "cam": "crane",
+   "subject": "jefri",
+   "angle": 10,
+   "dist": 5.5
+  },
+  {
+   "t": 3.4,
+   "cam": "medium",
+   "subject": "darto",
+   "angle": 10,
+   "dist": 2.2
+  },
+  {
+   "t": 4.8,
+   "cam": "twoShot",
+   "a": "jefri",
+   "b": "darto",
+   "angle": -45,
+   "side": 1
+  },
+  {
+   "t": 6.2,
+   "cam": "closeup",
+   "subject": "darto",
+   "angle": 15
+  },
+  {
+   "t": 8.1,
+   "cam": "closeup",
+   "subject": "jefri",
+   "angle": -20
+  },
+  {
+   "t": 10.3,
+   "cam": "ots",
+   "from": "jefri",
+   "to": "darto",
+   "side": -1
+  },
+  {
+   "t": 12.8,
+   "cam": "full",
+   "subject": "jefri",
+   "angle": 20,
+   "dist": 3.6,
+   "push": 0.05
+  },
+  {
+   "t": 14.8,
+   "cam": "medium",
+   "subject": "jefri",
+   "angle": 30,
+   "dist": 2.6
+  },
+  {
+   "t": 17.6,
+   "cam": "ots",
+   "from": "jefri",
+   "to": "sari",
+   "side": 1
+  },
+  {
+   "t": 20.4,
+   "cam": "medium",
+   "subject": "jefri",
+   "angle": -50,
+   "dist": 1.5,
+   "push": 0.05
+  },
+  {
+   "t": 21.5,
+   "cam": "full",
+   "subject": "jefri",
+   "angle": -62,
+   "dist": 2.9,
+   "push": 0.1
+  },
+  {
+   "t": 23.0,
+   "cam": "medium",
+   "subject": "jefri",
+   "angle": -55,
+   "dist": 1.9,
+   "push": 0.1
+  },
+  {
+   "t": 24.8,
+   "cam": "closeup",
+   "subject": "sari",
+   "angle": -10
+  },
+  {
+   "t": 26.8,
+   "cam": "custom",
+   "free": true,
+   "keys": [
+    {
+     "t": 26.8,
+     "pos": [
+      0.9,
+      1.65,
+      5.4
+     ],
+     "tgt": [
+      1.05,
+      1.15,
+      9.7
+     ],
+     "fov": 40
+    },
+    {
+     "t": 29.4,
+     "pos": [
+      0.95,
+      1.55,
+      5.9
+     ],
+     "tgt": [
+      1.05,
+      1.15,
+      9.7
+     ],
+     "fov": 40
+    }
+   ]
+  },
+  {
+   "t": 29.4,
+   "cam": "medium",
+   "subject": "jefri",
+   "angle": -60,
+   "dist": 2.2,
+   "push": 0.12
+  }
+ ],
+ "audio": {
+  "music": "upbeat",
+  "bpm": 112,
+  "ambience": "city",
+  "subtitles": true
+ }
+}
