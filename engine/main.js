@@ -3,6 +3,7 @@ import { THREE, V, makeRenderer, makeEnv, makeComposer, clamp } from './core.js'
 import { Character, PRESETS, mergeSpec } from './character.js';
 import { buildLighting, buildCity, LIGHTING } from './world.js';
 import { Director } from './director.js';
+import { buildSet, SET_INFO } from './sets.js';
 
 const q = new URLSearchParams(location.search);
 const RW = +(q.get('w') || 1080), RH = +(q.get('h') || 1920);
@@ -19,11 +20,11 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, RW / RH, 0.05, 700);
 makeEnv(renderer, scene, fx.env ?? 0.3);
 const light = buildLighting(scene, time);
-const world = buildCity(scene, S.world || {});
+const world = SET_INFO[S.world?.set] ? buildSet(scene, S.world) : buildCity(scene, S.world || {});
 const dir = new Director(S, lip);
 const { comp, bokeh } = makeComposer(renderer, scene, camera, RW, RH, fx);
 
-const groundAt = (x, z) => { if (z > world.CURB && z < world.CURB + world.ROADW) return 0.055; if (x > 2.88 && x < 11.1) return 0.04; return 0.12; };
+const groundAt = world.groundAt || ((x, z) => { if (z > world.CURB && z < world.CURB + world.ROADW) return 0.055; if (x > 2.88 && x < 11.1) return 0.04; return 0.12; });
 const cast = {};
 for (const id of dir.ids) {
   const c = S.cast[id];
