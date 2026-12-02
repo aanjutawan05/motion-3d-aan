@@ -1,5 +1,5 @@
 // character.js — modular stylized 3D character: body, face, hair, outfit, accessories, pose
-import { THREE, RoundedBoxGeometry, M, mesh, group, triOutline, rng, V, clamp, lerp, smooth, qE, solveTwoBone, setWorldQuat } from './core.js';
+import { THREE, RoundedBoxGeometry, M, mesh, group, triOutline, rng, V, clamp, lerp, smooth, ease, qE, solveTwoBone, setWorldQuat } from './core.js';
 
 export const L1 = 0.44, L2 = 0.44, ANK = 0.075, UA = 0.28, FA = 0.26, STEP = 0.36;
 
@@ -29,6 +29,22 @@ export const PRESETS = {
     shoes: { color: '#2a2a2e', accent: '#e9e5dd' },
     acc: ['glasses', 'watch'],
   },
+  // from the reference sheets
+  naldo: { name: 'Naldo', body: 'male', height: 1.04, skin: '#f0c8aa', eyes: '#4a2a17', voice: { pitch: 0.95 }, hair: { style: 'sidepart', color: '#2a1d17' }, top: { type: 'coat', color: '#d9cbbb', inner: '#1b1b1e', collar: 'turtle' }, bottom: { type: 'pants', color: '#1f1f24' }, shoes: { color: '#f2f2f0', accent: '#cfcfd4' }, acc: ['glasses', 'watch', 'shoulderbag'], bagColor: '#1b1b1e' },
+  jefri: { name: 'Jefri', body: 'male', height: 1.03, skin: '#efc6a6', eyes: '#3b2416', voice: { pitch: 1.0 }, hair: { style: 'messy', color: '#2a1d17' }, top: { type: 'varsity', color: '#9e1b2a', color2: '#ece7df', inner: '#1b1b1e' }, bottom: { type: 'cargo', color: '#1f1f24' }, shoes: { color: '#f4f3f0', accent: '#b81e2a' }, acc: ['headband', 'backpack', 'watch', 'necklace', 'bandaid'], accColor: '#b81e2a' },
+  kelvin: { name: 'Kelvin', body: 'male', height: 1.02, skin: '#f2c9aa', eyes: '#3b2416', voice: { pitch: 1.05 }, hair: { style: 'wavyshort', color: '#3a2a22' }, top: { type: 'varsity', color: '#3a73c4', color2: '#eef0f4', inner: '#e8e8ec', letter: 'K' }, bottom: { type: 'cargo', color: '#2a2a30' }, shoes: { color: '#f4f6fa', accent: '#3a73c4' }, acc: ['headphones', 'backpack', 'watch', 'necklace'] },
+  shen: { name: 'Shen', body: 'male', height: 1.03, skin: '#efc6a6', eyes: '#2c1a10', voice: { pitch: 0.85 }, hair: { style: 'sidepart', color: '#1a1420', color2: '#6b2fa0' }, top: { type: 'jacket', color: '#1b1b1e', inner: '#1b1b1e', color2: '#6b2fa0' }, bottom: { type: 'cargo', color: '#1b1b1e' }, shoes: { type: 'boots', color: '#1b1b1e', accent: '#6b2fa0' }, acc: ['sunglasses', 'earrings', 'necklace', 'chain', 'gloves', 'watch'] },
+  linda: { name: 'Linda', body: 'female', height: 0.94, skin: '#f2cbb0', eyes: '#3b2416', voice: { pitch: 1.6 }, hair: { style: 'ponytail', color: '#2a1d17' }, top: { type: 'hoodie', color: '#e86f9b', color2: '#f7c2d6', inner: '#f6f3ee' }, bottom: { type: 'cargo', color: '#efece6' }, shoes: { color: '#f6f3ee', accent: '#e86f9b' }, acc: ['bow', 'earrings', 'backpack'], accColor: '#e86f9b' },
+  naumi: { name: 'Naumi', body: 'female', height: 0.96, skin: '#f2cbb0', eyes: '#3b2416', voice: { pitch: 1.45 }, hair: { style: 'halfbun', color: '#2a1d17' }, top: { type: 'gown', color: '#7a1f2b', color2: '#efe4d6', trim: '#d9b14a' }, bottom: { type: 'pants', color: '#1b1b1e' }, shoes: { type: 'boots', color: '#1b1b1e' }, acc: ['hairpin', 'earrings', 'gloves'] },
+  jini: { name: 'Jini', body: 'female', height: 0.95, skin: '#f2cbb0', eyes: '#5a3a7a', voice: { pitch: 1.55 }, hair: { style: 'twinbun', color: '#24182a', color2: '#7a3fb0' }, top: { type: 'crop', color: '#1b1b1e', color2: '#7a3fb0', inner: '#1b1b1e' }, bottom: { type: 'cargo', color: '#1b1b1e', strap: '#7a3fb0' }, shoes: { type: 'boots', color: '#1b1b1e', accent: '#7a3fb0' }, acc: ['choker', 'earrings', 'chain', 'gloves', 'bow'], accColor: '#7a3fb0' },
+  xinbu: { name: 'Xinbu', body: 'female', height: 0.95, skin: '#f4cfb6', eyes: '#3b2416', voice: { pitch: 1.5 }, hair: { style: 'wavy', color: '#2a1d17' }, top: { type: 'gown', color: '#c9a6e0', color2: '#f2ecf7', trim: '#d9b14a', sleeves: true }, bottom: { type: 'pants', color: '#e9e1f0' }, shoes: { type: 'boots', color: '#efe8f4' }, acc: ['hairflower', 'earrings', 'necklace'], accColor: '#d9a6e6' },
+  ivana: { name: 'Ivana', body: 'female', height: 0.98, skin: '#f0c8b0', eyes: '#5a1f1f', voice: { pitch: 1.35 }, hair: { style: 'wavy', color: '#1e1418', color2: '#a3162b' }, top: { type: 'gown', color: '#1b1418', color2: '#a3162b', trim: '#d9b14a', sleeves: true }, bottom: { type: 'pants', color: '#1b1b1e' }, shoes: { type: 'boots', color: '#1b1b1e' }, acc: ['crown', 'earrings', 'necklace'] },
+  // more everyday looks
+  aisyah: { name: 'Aisyah', body: 'female', height: 0.94, skin: '#e9bf9c', eyes: '#3b2416', voice: { pitch: 1.55 }, hair: { style: 'hijab', color: '#5aa6b0', color2: '#3f8a94' }, top: { type: 'cardigan', color: '#f2ead8', inner: '#5aa6b0' }, bottom: { type: 'skirt', color: '#3d4f6e' }, shoes: { color: '#f6f2ec', accent: '#5aa6b0' }, acc: ['shoulderbag', 'watch'], bagColor: '#c9a27a' },
+  ibu: { name: 'Bu Ratna', body: 'female', height: 0.93, skin: '#d9a07c', eyes: '#2c1a10', voice: { pitch: 1.3 }, hair: { style: 'hijab', color: '#7a2a3a', color2: '#5a1f2b' }, top: { type: 'shirt', color: '#c9a27a' }, bottom: { type: 'skirt', color: '#3a2a20' }, shoes: { color: '#3b2a20', accent: '#3b2a20' }, acc: ['glasses', 'shoulderbag'], bagColor: '#6b4a32' },
+  nadia: { name: 'Nadia', body: 'female', height: 0.93, skin: '#f0c4a4', eyes: '#3b2416', voice: { pitch: 1.65 }, hair: { style: 'bob', color: '#3a2418' }, top: { type: 'tshirt', color: '#f2c94c' }, bottom: { type: 'jeans', color: '#3d5a8a' }, shoes: { color: '#ffffff', accent: '#f2c94c' }, acc: ['earrings', 'watch'] },
+  dimas: { name: 'Dimas', body: 'male', height: 1.0, skin: '#c98e68', eyes: '#2c1a10', voice: { pitch: 0.9 }, hair: { style: 'curly', color: '#141010' }, top: { type: 'shirt', color: '#6b8f5a' }, bottom: { type: 'jeans', color: '#2f3c58' }, shoes: { color: '#2a2a2e', accent: '#e9e5dd' }, acc: ['watch'] },
+  bayu: { name: 'Bayu', body: 'male', height: 1.02, skin: '#b77a58', eyes: '#2c1a10', voice: { pitch: 0.85 }, hair: { style: 'buzz', color: '#121010' }, top: { type: 'tshirt', color: '#2a2a2e' }, bottom: { type: 'shorts', color: '#5a6f52' }, shoes: { color: '#f4f3f0', accent: '#2a2a2e' }, acc: ['cap'], capColor: '#c0392b' },
   elder: {
     name: 'Pak Darto', body: 'male', height: 0.97, skin: '#d7a07c', eyes: '#2c1a10', voice: { pitch: 0.7 },
     hair: { style: 'short', color: '#9a9a9a' },
@@ -88,19 +104,25 @@ export class Character {
     const cTop = M(top.color || '#888', { roughness: 0.82 }), cTop2 = M(top.color2 || top.color || '#ddd', { roughness: 0.8 }), cIn = M(top.inner || '#222', { roughness: 0.85 });
     const cBot = M(bot.color || '#333', { roughness: 0.88 });
     const B = this;
+    const isDress = top.type === 'dress' || top.type === 'gown';
+    const isOpen = ['hoodie', 'jacket', 'cardigan', 'coat', 'varsity', 'crop'].includes(top.type);
     // ---- torso ----
     const tw = fem ? 1.02 : 1.18;
     this.torso = this.add(new THREE.CapsuleGeometry(fem ? 0.155 : 0.165, 0.14, 8, 20), top.type === 'tshirt' || top.type === 'shirt' || top.type === 'dress' ? cTop : cTop, this.chest, [0, 0.16, 0], [0, 0, 0], [tw, 1, 0.84]);
     this.torsoBase = [tw, 1, 0.84];
-    if (fem) this.add(new THREE.SphereGeometry(0.07, 14, 10), top.type === 'cardigan' || top.type === 'jacket' || top.type === 'hoodie' ? cIn : cTop, this.chest, [0, 0.2, 0.09], [0, 0, 0], [1.9, 0.9, 0.9]);
-    const open = ['hoodie', 'jacket', 'cardigan'].includes(top.type);
-    if (open) this.add(new THREE.CapsuleGeometry(0.075, 0.25, 6, 14), cIn, this.chest, [0, 0.17, fem ? 0.115 : 0.112], [0, 0, 0], [fem ? 1.1 : 1, 1, 0.45]);
+    if (fem) this.add(new THREE.SphereGeometry(0.07, 14, 10), isOpen ? cIn : cTop, this.chest, [0, 0.2, 0.09], [0, 0, 0], [1.9, 0.9, 0.9]);
+    if (isOpen) this.add(new THREE.CapsuleGeometry(0.075, 0.25, 6, 14), cIn, this.chest, [0, 0.17, fem ? 0.115 : 0.112], [0, 0, 0], [fem ? 1.1 : 1, 1, 0.45]);
     // hem
     this.add(new THREE.TorusGeometry(fem ? 0.15 : 0.16, 0.035, 8, 24), top.type === 'tshirt' || top.type === 'shirt' ? cTop : cTop, this.chest, [0, -0.05, 0], [Math.PI / 2, 0, 0], [tw, 0.84, 1]);
     if (top.type === 'hoodie') {
       for (const sx of [-1, 1]) this.add(new THREE.SphereGeometry(0.1, 14, 10), cTop2, this.chest, [sx * 0.155, 0.04, 0.02], [0, 0, sx * 0.3], [0.5, 1.0, 1.0]);
       this.add(new THREE.TorusGeometry(0.115, 0.055, 10, 22), cTop, this.chest, [0, 0.36, -0.055], [Math.PI / 2 - 0.35, 0, 0], [1.05, 1, 1]);
     }
+    if (top.collar === 'turtle') this.add(new THREE.CylinderGeometry(0.07, 0.08, 0.09, 16), cIn, this.chest, [0, 0.37, 0.005]);
+    if (top.type === 'varsity') { for (let i = 0; i < 5; i++) this.add(new THREE.SphereGeometry(0.009, 8, 6), M('#e9e5dc'), this.chest, [0.1, 0.28 - i * 0.07, 0.138]); this.add(new THREE.TorusGeometry(fem ? 0.152 : 0.162, 0.02, 6, 24), cTop2, this.chest, [0, -0.07, 0], [Math.PI / 2, 0, 0], [tw, 0.84, 1]); if (top.letter) { const tx = document.createElement('canvas'); tx.width = tx.height = 64; const c = tx.getContext('2d'); c.fillStyle = top.color2 || '#fff'; c.font = 'bold 54px serif'; c.textAlign = 'center'; c.fillText(top.letter, 32, 52); const t = new THREE.CanvasTexture(tx); t.colorSpace = THREE.SRGBColorSpace; this.add(new THREE.PlaneGeometry(0.07, 0.07), new THREE.MeshBasicMaterial({ map: t, transparent: true }), this.chest, [-0.1, 0.27, 0.142], [0, -0.3, 0], [1, 1, 1], false); } }
+    if (top.type === 'coat' || top.type === 'varsity' || top.type === 'crop') { for (const sx of [-1, 1]) this.add(new THREE.BoxGeometry(0.06, top.type === 'crop' ? 0.2 : 0.32, 0.03), cTop, this.chest, [sx * 0.085, top.type === 'crop' ? 0.24 : 0.17, 0.122], [0, sx * 0.35, 0]); this.add(new THREE.TorusGeometry(0.085, 0.028, 8, 20), top.type === 'varsity' ? cTop2 : cTop, this.chest, [0, 0.355, 0.0], [Math.PI / 2 - 0.2, 0, 0], [1.15, 1, 1]); }
+    if (top.type === 'coat') { const cm = M(top.color || '#d8cbbb', { roughness: 0.85, side: THREE.DoubleSide }); this.add(new THREE.CylinderGeometry(fem ? 0.17 : 0.185, fem ? 0.26 : 0.27, 0.6, 22, 1, true, 0.45, Math.PI * 2 - 0.9), cm, this.pelvis, [0, -0.22, 0], [0, 0, 0], [1, 1, 0.82]); for (let i = 0; i < 2; i++) this.add(new THREE.SphereGeometry(0.012, 8, 6), M('#3a2a20'), this.chest, [0.07, 0.12 - i * 0.1, 0.14]); }
+    if (top.type === 'crop') this.add(new THREE.CylinderGeometry(fem ? 0.13 : 0.15, fem ? 0.14 : 0.16, 0.09, 18), skin, this.chest, [0, -0.04, 0], [0, 0, 0], [tw, 1, 0.84]);
     if (top.type === 'jacket' || top.type === 'cardigan') {
       for (const sx of [-1, 1]) this.add(new THREE.BoxGeometry(0.06, 0.32, 0.03), cTop, this.chest, [sx * 0.085, 0.17, 0.122], [0, sx * 0.35, 0]);
       this.add(new THREE.TorusGeometry(0.085, 0.028, 8, 20), cTop, this.chest, [0, 0.355, 0.0], [Math.PI / 2 - 0.2, 0, 0], [1.15, 1, 1]);
@@ -111,21 +133,26 @@ export class Character {
       this.add(new THREE.TorusGeometry(0.07, 0.022, 8, 18), cTop, this.chest, [0, 0.355, 0.01], [Math.PI / 2 - 0.25, 0, 0], [1.1, 1, 1]);
       for (let i = 0; i < 4; i++) this.add(new THREE.SphereGeometry(0.008, 8, 6), M('#f3ead8'), this.chest, [0, 0.3 - i * 0.08, 0.14]);
     }
-    if (top.type === 'tshirt' || top.type === 'dress') this.add(new THREE.TorusGeometry(0.06, 0.012, 6, 16), skin, this.chest, [0, 0.35, 0.03], [Math.PI / 2 - 0.3, 0, 0], [1, 1, 1]);
+    if ((top.type === 'tshirt' || isDress) && top.collar !== 'turtle') this.add(new THREE.TorusGeometry(0.06, 0.012, 6, 16), skin, this.chest, [0, 0.35, 0.03], [Math.PI / 2 - 0.3, 0, 0], [1, 1, 1]);
     if (top.logo) for (const a of [1]) { /* sleeve logo added with arms */ }
     // neck
     this.add(new THREE.CylinderGeometry(fem ? 0.042 : 0.048, 0.055, 0.12, 12), skin, this.neck, [0, 0.04, 0]);
     // ---- pelvis / bottoms ----
     const hipW = fem ? 1.18 : 1.12;
     const pelvisMat = bot.type === 'skirt' ? M(bot.color) : cBot;
-    this.add(new THREE.CapsuleGeometry(0.15, 0.06, 6, 16), top.type === 'dress' ? cTop : pelvisMat, this.pelvis, [0, 0, 0], [0, 0, 0], [hipW, 1, 0.8]);
+    this.add(new THREE.CapsuleGeometry(0.15, 0.06, 6, 16), isDress ? cTop : pelvisMat, this.pelvis, [0, 0, 0], [0, 0, 0], [hipW, 1, 0.8]);
     if (bot.strap) { this.add(new THREE.BoxGeometry(0.03, 0.2, 0.01), M(bot.strap), this.pelvis, [0.06, -0.06, 0.125], [0.08, 0, 0.05]); this.add(new THREE.BoxGeometry(0.035, 0.035, 0.012), M('#9aa0a8', { metalness: 0.8, roughness: 0.35 }), this.pelvis, [0.06, 0.03, 0.128]); }
-    if (bot.type === 'skirt' || top.type === 'dress') {
+    if (top.type === 'gown') {
+      const gm = M(top.color || '#7a1f2b', { roughness: 0.8, side: THREE.DoubleSide });
+      this.add(new THREE.CylinderGeometry(0.16, 0.42, 0.92, 24, 1, true), gm, this.pelvis, [0, -0.44, 0], [0, 0, 0], [1, 1, 0.85]);
+      if (top.color2) this.add(new THREE.CylinderGeometry(0.17, 0.5, 0.86, 24, 1, true, 0.6, Math.PI * 2 - 1.2), M(top.color2, { roughness: 0.6, transparent: true, opacity: 0.55, side: THREE.DoubleSide }), this.pelvis, [0, -0.4, -0.01], [0, 0, 0], [1, 1, 0.9]);
+      if (top.trim) this.add(new THREE.TorusGeometry(0.155, 0.018, 6, 24), M(top.trim, { metalness: 0.6, roughness: 0.35 }), this.pelvis, [0, 0.05, 0], [Math.PI / 2, 0, 0], [1.15, 0.85, 1]);
+    } else if (bot.type === 'skirt' || top.type === 'dress') {
       const sk = top.type === 'dress' ? cTop : M(bot.color, { roughness: 0.85 });
       this.add(new THREE.CylinderGeometry(0.16, 0.27, 0.42, 20, 1, true), sk, this.pelvis, [0, -0.2, 0], [0, 0, 0], [1, 1, 0.85]).material.side = THREE.DoubleSide;
     }
     // legs
-    const legSkin = bot.type === 'skirt' || top.type === 'dress';
+    const legSkin = bot.type === 'skirt' || isDress;
     this.legs.forEach(L => {
       const sx = L.sx;
       const thMat = legSkin ? skin : cBot;
@@ -136,19 +163,21 @@ export class Character {
       this.add(new THREE.CapsuleGeometry(legSkin || bot.type === 'shorts' ? 0.055 : 0.07, L2 - 0.06, 6, 12), shinMat, L.sn, [0, -L2 / 2, 0]);
       if (bot.type === 'cargo') this.add(new THREE.TorusGeometry(0.05, 0.025, 8, 14), cBot, L.sn, [0, -L2 + 0.03, 0], [Math.PI / 2, 0, 0]);
       if (bot.type === 'jeans') this.add(new THREE.TorusGeometry(0.068, 0.012, 6, 14), M('#5b6f96'), L.sn, [0, -L2 + 0.04, 0], [Math.PI / 2, 0, 0]);
+      if ((spec.shoes || {}).type === 'boots') { const bm = M(spec.shoes.color || '#1b1b1e', { roughness: 0.5 }); this.add(new THREE.CylinderGeometry(0.075, 0.072, 0.24, 14), bm, L.sn, [0, -L2 + 0.1, 0]); if (spec.shoes.accent) this.add(new THREE.TorusGeometry(0.075, 0.012, 6, 16), M(spec.shoes.accent), L.sn, [0, -L2 + 0.2, 0], [Math.PI / 2, 0, 0]); }
       this.buildShoe(L.ft, spec.shoes || {}, fem);
     });
     // arms
     this.arms.forEach(A => {
       const sx = A.sx;
-      const sleeveFull = ['hoodie', 'jacket', 'cardigan', 'shirt'].includes(top.type);
-      this.add(new THREE.SphereGeometry(fem ? 0.062 : 0.075, 14, 10), cTop, A.sh, [0, -0.01, 0]);
+      const sleeveFull = ['hoodie', 'jacket', 'cardigan', 'shirt', 'coat', 'varsity', 'crop'].includes(top.type) || (top.type === 'gown' && top.sleeves);
+      this.add(new THREE.SphereGeometry(fem ? 0.062 : 0.075, 14, 10), top.type === 'varsity' ? cTop2 : cTop, A.sh, [0, -0.01, 0]);
       if (sleeveFull) {
-        this.add(new THREE.CapsuleGeometry(fem ? 0.052 : 0.063, UA - 0.06, 6, 12), cTop, A.up, [0, -UA / 2, 0]);
-        const foreMat = top.type === 'hoodie' ? cTop2 : cTop;
+        const upMat = top.type === 'varsity' ? cTop2 : top.type === 'gown' ? M(top.color2 || top.color, { transparent: true, opacity: 0.7, roughness: 0.6 }) : cTop;
+        this.add(new THREE.CapsuleGeometry(fem ? 0.052 : 0.063, UA - 0.06, 6, 12), upMat, A.up, [0, -UA / 2, 0]);
+        const foreMat = top.type === 'hoodie' || top.type === 'varsity' ? cTop2 : top.type === 'gown' ? upMat : cTop;
         this.add(new THREE.SphereGeometry(fem ? 0.05 : 0.06, 12, 8), foreMat, A.lo);
         this.add(new THREE.CapsuleGeometry(fem ? 0.048 : 0.058, FA - 0.08, 6, 12), foreMat, A.lo, [0, -FA / 2 + 0.01, 0]);
-        this.add(new THREE.TorusGeometry(fem ? 0.038 : 0.045, 0.02, 8, 16), top.type === 'hoodie' ? cTop : cTop, A.lo, [0, -FA + 0.04, 0], [Math.PI / 2, 0, 0]);
+        this.add(new THREE.TorusGeometry(fem ? 0.038 : 0.045, 0.02, 8, 16), top.type === 'varsity' ? cTop : cTop, A.lo, [0, -FA + 0.04, 0], [Math.PI / 2, 0, 0]);
       } else {
         this.add(new THREE.CapsuleGeometry(fem ? 0.042 : 0.05, UA - 0.05, 6, 12), skin, A.up, [0, -UA / 2, 0]);
         this.add(new THREE.CylinderGeometry(fem ? 0.06 : 0.07, fem ? 0.058 : 0.068, 0.12, 12), cTop, A.up, [0, -0.05, 0]);
@@ -207,7 +236,10 @@ export class Character {
   buildHair(hs, fem) {
     const h = this.head; const mat = M(hs.color || '#17110f', { roughness: 0.42 });
     const style = hs.style || 'messy'; const hr = rng(42 + style.length);
-    const capTilt = style === 'messy' ? -0.12 : 0.42;
+    if (style === 'hijab') return this.buildHijab(hs, fem);
+    if (style === 'buzz') { this.add(new THREE.SphereGeometry(0.163, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.56), mat, h, [0, 0.02, -0.01], [0.3, 0, 0], [1, 1, 1.02]); return; }
+    const mat2 = hs.color2 ? M(hs.color2, { roughness: 0.42 }) : null;
+    const capTilt = ['messy', 'curly', 'sidepart', 'wavyshort'].includes(style) ? -0.12 : 0.42;
     this.add(new THREE.SphereGeometry(0.168, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.58), mat, h, [0, 0.03, -0.02], [capTilt, 0, 0], [1.0, style === 'short' ? 1.0 : 1.08, 1.04]);
     this.add(new THREE.SphereGeometry(0.16, 20, 14), mat, h, [0, 0.0, -0.045], [0, 0, 0], [0.98, 1.02, 0.9]);
     const clump = new THREE.SphereGeometry(0.05, 10, 8); clump.scale(0.8, 1.9, 0.55);
@@ -225,12 +257,29 @@ export class Character {
       }
       const fr = [[-0.07, 0.125, 0.115, 0.5, -0.4], [-0.015, 0.135, 0.125, 0.35, 0.15], [0.04, 0.13, 0.12, 0.45, 0.35], [0.09, 0.115, 0.1, 0.6, 0.6], [-0.115, 0.09, 0.085, 0.8, -0.7]];
       for (const [x, y, z, rx, rz] of fr) { const g2 = new THREE.SphereGeometry(0.045, 10, 8); g2.scale(0.9, 1.7, 0.5); this.add(g2, mat, h, [x, y, z], [Math.PI + rx, 0, rz]); }
-    } else if (style === 'short' || (style === 'messy' && covered)) {
+    } else if (style === 'curly' && !covered) {
+      for (let i = 0; i < 70; i++) { const a = hr() * Math.PI * 2, el = 0.1 + hr() * 1.15; const dir = V(Math.sin(a) * Math.sin(el), Math.cos(el), Math.cos(a) * Math.sin(el) - 0.2).normalize(); if (dir.z > 0.5 && dir.y < 0.7) continue; const p = dir.clone().multiplyScalar(0.17).add(V(0, 0.02, -0.01)); this.add(new THREE.SphereGeometry(0.03 + hr() * 0.012, 8, 6), (mat2 && i % 7 === 0) ? mat2 : mat, h, [p.x, p.y, p.z]); }
+    } else if ((style === 'sidepart' || style === 'wavyshort') && !covered) {
+      // neat swept top with a fringe falling to one side (Naldo / Kelvin)
+      const sw = new THREE.SphereGeometry(0.07, 12, 10); sw.scale(1.4, 0.6, 1);
+      for (let i = 0; i < 9; i++) { const x = -0.11 + i * 0.028, z = 0.06 + Math.sin(i) * 0.02; this.add(sw.clone(), (mat2 && i % 3 === 0) ? mat2 : mat, h, [x, 0.15 - Math.abs(x) * 0.25, z], [0.35, 0, -0.5 + i * 0.06]); }
+      for (let i = 0; i < 4; i++) { const g2 = new THREE.SphereGeometry(0.04, 10, 8); g2.scale(0.9, 1.8, 0.5); this.add(g2, mat, h, [-0.05 + i * 0.045, 0.1 - i * 0.008, 0.125], [Math.PI + 0.5, 0, -0.55 + i * 0.1]); }
+      for (let i = 0; i < 22; i++) { const a = -2.4 + i * 0.22; const m = this.add(new THREE.SphereGeometry(0.045, 8, 6), (mat2 && i % 4 === 0) ? mat2 : mat, h, [Math.sin(a) * 0.15, 0.06 + Math.cos(i) * 0.02, Math.cos(a) * 0.15 - 0.03], [0, 0, 0], [1, style === 'wavyshort' ? 1.6 : 1.2, 0.8]); }
+    } else if (style === 'short' || (['messy', 'curly', 'sidepart', 'wavyshort'].includes(style) && covered)) {
       for (let i = 0; i < 14; i++) { const a = -1.2 + i * 0.18; const m = this.add(sphc.clone(), mat, h, [Math.sin(a) * 0.12, 0.13 + Math.cos(i) * 0.01, 0.08 + Math.cos(a) * 0.02], [-0.9, 0, a * 0.3], [0.8, 0.6, 0.5]); }
     } else {
       // long / bun / ponytail: smooth top with side part
       const fr = [[-0.06, 0.15, 0.105, 0.9, -0.9], [0.02, 0.16, 0.11, 0.8, 0.6], [0.085, 0.135, 0.1, 0.8, 1.0], [-0.115, 0.1, 0.08, 0.6, -0.5]];
       for (const [x, y, z, rx, rz] of fr) { const g2 = new THREE.SphereGeometry(0.06, 12, 8); g2.scale(1.3, 0.7, 0.45); this.add(g2, mat, h, [x, y, z], [rx * 0.4, 0, rz * 0.4]); }
+      if (style === 'bob') { this.add(new THREE.CapsuleGeometry(0.16, 0.06, 8, 16), mat, h, [0, -0.04, -0.03], [0.1, 0, 0], [1.08, 1, 0.92]); for (const sx of [-1, 1]) this.add(new THREE.CapsuleGeometry(0.05, 0.1, 6, 10), mat, h, [sx * 0.135, -0.08, 0.04], [0.1, 0, sx * 0.1], [1, 1, 0.7]); }
+      if (['wavy', 'twinbun', 'halfbun'].includes(style)) {
+        // long, voluminous wavy hair down the back and over the shoulders (Naumi, Jini, Xinbu, Ivana)
+        this.add(new THREE.CapsuleGeometry(0.165, 0.34, 8, 16), mat, h, [0, -0.2, -0.07], [0.12, 0, 0], [1.15, 1, 0.6]);
+        for (let i = 0; i < 9; i++) { const a = -1.3 + i * 0.32, x = Math.sin(a) * 0.15, z = -0.06 + Math.cos(a) * -0.04; let prev = null; for (let k = 0; k < 5; k++) this.add(new THREE.SphereGeometry(0.045, 10, 8), (mat2 && (i === 2 || i === 6)) ? mat2 : mat, h, [x + Math.sin(k * 1.4 + i) * 0.018, -0.06 - k * 0.075, z - 0.02 + Math.cos(k * 1.4 + i) * 0.012], [0, 0, 0], [1, 1.25, 0.9]); }
+        for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) this.add(new THREE.SphereGeometry(0.042, 10, 8), (mat2 && sx > 0) ? mat2 : mat, h, [sx * (0.135 + Math.sin(k * 1.5) * 0.015), -0.08 - k * 0.07, 0.03 - k * 0.012], [0, 0, 0], [1, 1.3, 0.85]);
+        if (style === 'twinbun') for (const sx of [-1, 1]) this.add(new THREE.SphereGeometry(0.06, 14, 10), mat, h, [sx * 0.1, 0.16, -0.04]);
+        if (style === 'halfbun') { this.add(new THREE.SphereGeometry(0.068, 14, 10), mat, h, [0, 0.17, -0.08]); this.add(new THREE.TorusGeometry(0.05, 0.012, 6, 16), mat, h, [0, 0.21, -0.08], [Math.PI / 2, 0, 0]); }
+      }
       if (style === 'long') {
         this.add(new THREE.CapsuleGeometry(0.15, 0.2, 8, 16), mat, h, [0, -0.13, -0.06], [0.12, 0, 0], [1.08, 1, 0.55]);
         for (const sx of [-1, 1]) this.add(new THREE.CapsuleGeometry(0.045, 0.22, 6, 10), mat, h, [sx * 0.135, -0.1, 0.03], [0.05, 0, sx * 0.08], [1, 1, 0.7]);
@@ -242,6 +291,16 @@ export class Character {
       }
     }
     for (const sx of [-1, 1]) this.add(new THREE.SphereGeometry(0.03, 10, 8), mat, h, [sx * 0.14, 0.03, 0.04], [0, 0, 0], [0.5, 1.4, 0.8]);
+  }
+
+  buildHijab(hs, fem) {
+    const h = this.head; const hm = M(hs.color || '#2f5d82', { roughness: 0.9, side: THREE.DoubleSide }); const hm2 = M(hs.color2 || hs.color || '#2f5d82', { roughness: 0.9, side: THREE.DoubleSide });
+    this.add(new THREE.SphereGeometry(0.178, 32, 22, 0, Math.PI * 2, 0, Math.PI * 0.42), hm, h, [0, 0.01, -0.012], [0.22, 0, 0], [1.02, 1.08, 1.06]);
+    this.add(new THREE.SphereGeometry(0.18, 32, 22, Math.PI * 0.5 + 0.95, Math.PI * 2 - 1.9, Math.PI * 0.18, Math.PI * 0.72), hm, h, [0, 0.0, -0.01], [0, 0, 0], [1.04, 1.1, 1.08]);
+    this.add(new THREE.TorusGeometry(0.15, 0.018, 8, 28, Math.PI * 1.15), hm2, h, [0, 0.005, 0.03], [0, 0, -Math.PI * 0.075 + Math.PI], [0.92, 1.12, 1]);
+    this.add(new THREE.CylinderGeometry(0.12, 0.27, 0.28, 24, 1, true), hm, this.chest, [0, 0.32, 0.0], [0, 0, 0], [1, 1, 0.85]);
+    this.add(new THREE.SphereGeometry(0.13, 20, 12), hm, this.neck, [0, 0.03, 0.0], [0, 0, 0], [1, 0.8, 0.95]);
+    this.add(new THREE.CylinderGeometry(0.2, 0.26, 0.2, 24, 1, true, Math.PI * 0.6, Math.PI * 0.8), hm2, this.chest, [0, 0.2, 0.0], [0, 0, 0], [1, 1, 0.9]);
   }
 
   buildAcc(spec, fem) {
@@ -265,7 +324,7 @@ export class Character {
       this.add(new RoundedBoxGeometry(0.31, 0.38, 0.14, 3, 0.04), black, this.chest, [0, 0.17, -0.2]);
       this.add(new RoundedBoxGeometry(0.29, 0.14, 0.03, 2, 0.012), M('#2a2a2e'), this.chest, [0, 0.29, -0.268]);
       for (const x of [-0.08, 0.08]) this.add(new THREE.BoxGeometry(0.03, 0.12, 0.012), red, this.chest, [x, 0.12, -0.275]);
-      this.add(triOutline(0.035, 0.008), glow('#ff3b3b'), this.chest, [0, 0.29, -0.285], [0, Math.PI, 0], [1, 1, 1], false);
+      if (spec.top?.logo) this.add(triOutline(0.035, 0.008), glow('#ff3b3b'), this.chest, [0, 0.29, -0.285], [0, Math.PI, 0], [1, 1, 1], false);
       for (const sx of [-1, 1]) {
         this.add(new THREE.BoxGeometry(0.045, 0.02, 0.32), black, this.chest, [sx * 0.11, 0.335, -0.03], [-0.15, 0, 0]);
         this.add(new THREE.BoxGeometry(0.045, 0.3, 0.018), black, this.chest, [sx * 0.115, 0.19, 0.138], [-0.08, 0, sx * 0.05]);
@@ -307,6 +366,17 @@ export class Character {
     if (acc.includes('scarf')) this.add(new THREE.TorusGeometry(0.075, 0.035, 8, 20), M(spec.scarfColor || '#d9a441', { roughness: 0.95 }), this.chest, [0, 0.36, 0.01], [Math.PI / 2 - 0.15, 0, 0], [1.2, 1, 1]);
     if (acc.includes('earrings')) for (const sx of [-1, 1]) this.add(new THREE.SphereGeometry(0.008, 8, 6), M('#e5c06a', { metalness: 0.9, roughness: 0.25 }), this.head, [sx * 0.15, -0.045, 0.0]);
     if (acc.includes('necklace')) this.add(new THREE.TorusGeometry(0.065, 0.004, 6, 24), M('#e5c06a', { metalness: 0.9, roughness: 0.25 }), this.chest, [0, 0.34, 0.06], [Math.PI / 2 - 0.5, 0, 0]);
+    const ac = M(spec.accColor || '#c0392b', { roughness: 0.6 }), gold = M('#d9b14a', { metalness: 0.85, roughness: 0.3 });
+    if (acc.includes('headband')) this.add(new THREE.TorusGeometry(0.163, 0.022, 8, 30), ac, this.head, [0, 0.07, 0.005], [Math.PI / 2 - 0.25, 0, 0], [1.02, 1.08, 1]);
+    if (acc.includes('sunglasses')) { const sm = M('#121216', { roughness: 0.15, metalness: 0.5 }); for (const sx of [-1, 1]) this.add(new RoundedBoxGeometry(0.075, 0.045, 0.01, 2, 0.01), sm, this.head, [sx * 0.05, 0.16, 0.1], [-0.9, 0, 0], [1, 1, 1], false); this.add(new THREE.BoxGeometry(0.03, 0.008, 0.008), sm, this.head, [0, 0.165, 0.11], [-0.9, 0, 0], [1, 1, 1], false); }
+    if (acc.includes('bow')) { const g = group(this.head, [0, 0.1, -0.15]); this.parts.push(g); for (const sx of [-1, 1]) this.add(new THREE.ConeGeometry(0.045, 0.08, 4), ac, g, [sx * 0.045, 0, 0], [0, 0, sx * Math.PI / 2], [1, 1, 0.4]); this.add(new THREE.SphereGeometry(0.02, 8, 6), ac, g, [0, 0, 0]); }
+    if (acc.includes('hairflower')) for (let i = 0; i < 5; i++) { const a = i * 1.256; this.add(new THREE.SphereGeometry(0.022, 8, 6), M(spec.accColor || '#d9a6e6'), this.head, [0.13 + Math.cos(a) * 0.028, 0.1 + Math.sin(a) * 0.028, -0.05], [0, 0, 0], [1, 1, 0.5]); }
+    if (acc.includes('hairpin')) { this.add(new THREE.CylinderGeometry(0.004, 0.004, 0.16, 6), gold, this.head, [0.11, 0.14, -0.06], [0.2, 0, -0.9]); for (let k = 0; k < 3; k++) this.add(new THREE.CylinderGeometry(0.006, 0.006, 0.05, 6), gold, this.head, [0.15 + k * 0.012, 0.11 - k * 0.012, -0.06]); this.add(new THREE.SphereGeometry(0.025, 10, 8), gold, this.head, [0.1, 0.15, -0.05]); }
+    if (acc.includes('crown')) { this.add(new THREE.TorusGeometry(0.1, 0.012, 6, 24), gold, this.head, [0, 0.16, -0.03], [Math.PI / 2 - 0.2, 0, 0]); for (let i = 0; i < 7; i++) { const a = -1.2 + i * 0.4; this.add(new THREE.ConeGeometry(0.014, 0.07, 5), gold, this.head, [Math.sin(a) * 0.1, 0.2 + (i === 3 ? 0.02 : 0), -0.03 + Math.cos(a) * 0.1 - 0.02], [-0.2, 0, 0]); } this.add(new THREE.SphereGeometry(0.014, 8, 6), M('#c0122b', { roughness: 0.2 }), this.head, [0, 0.2, 0.07]); }
+    if (acc.includes('choker')) this.add(new THREE.TorusGeometry(0.052, 0.01, 6, 20), M('#1b1b1e'), this.neck, [0, 0.02, 0.005], [Math.PI / 2, 0, 0]);
+    if (acc.includes('chain')) this.add(new THREE.TorusGeometry(0.09, 0.005, 6, 20, Math.PI), M('#c9ccd2', { metalness: 0.9, roughness: 0.25 }), this.pelvis, [0.05, -0.08, 0.11], [0, 0, Math.PI], [1, 0.6, 1]);
+    if (acc.includes('bandaid')) this.add(new RoundedBoxGeometry(0.04, 0.015, 0.006, 2, 0.003), M('#e9c9a8'), this.head, [-0.075, -0.045, 0.142], [0, -0.35, 0.4], [1, 1, 1], false);
+    if (acc.includes('gloves')) for (const A of this.arms) this.add(new THREE.SphereGeometry(0.05, 12, 8), M('#1b1b1e'), A.hand, [0, -0.035, 0.005], [0, 0, 0], [0.8, 1.1, 0.6]);
     if (acc.includes('shoulderbag')) {
       const bm = M(spec.bagColor || '#7a4a2e', { roughness: 0.6 });
       this.add(new RoundedBoxGeometry(0.2, 0.15, 0.06, 2, 0.02), bm, this.pelvis, [-0.19, 0.02, 0.02], [0, 0, 0.05]);
@@ -327,11 +397,13 @@ export class Character {
     const bob = Math.cos(ph * 2) * 0.5 + 0.5, breathe = Math.sin(t * 2 * Math.PI / 3.6 + this.id.length);
     const laugh = g.laugh || 0;
     const sit = S.sit || 0;
-    const hipY = 0.915 - 0.028 * bob * W - S.crouch * 0.44 - sit * 0.43 + (1 - W) * 0.01 + Math.abs(Math.sin(t * 12)) * 0.01 * laugh;
-    this.pelvis.position.set(Math.sin(ph) * 0.025 * W, hipY, -S.crouch * 0.08 - sit * 0.05);
-    this.pelvis.rotation.set(-sit * 0.05, Math.sin(ph) * 0.12 * W, -Math.sin(ph) * 0.04 * W);
+    // human gait: body is lowest at heel strike (double support) and highest mid-stance, knees stay soft
+    const hb = -Math.cos(ph * 2);
+    const hipY = 0.915 - 0.008 * W - 0.02 * (0.5 - 0.5 * hb) * W - S.crouch * 0.44 - sit * 0.43 + (1 - W) * 0.01 + Math.abs(Math.sin(t * 12)) * 0.01 * laugh;
+    this.pelvis.position.set(Math.sin(ph) * 0.03 * W, hipY, -S.crouch * 0.08 - sit * 0.05 + 0.01 * W);
+    this.pelvis.rotation.set(-sit * 0.05 + 0.04 * W, Math.sin(ph) * 0.16 * W, -Math.sin(ph) * 0.065 * W);
     const shrug = g.shrug || 0, talk = g.talk || 0;
-    this.chest.rotation.set(0.06 * W + S.crouch * 0.42 - (g.lookUp || 0) * 0.1 - laugh * 0.12 + (g.bow || 0) * 0.5 + talk * Math.sin(t * 3.1) * 0.03, -Math.sin(ph) * 0.18 * W + talk * Math.sin(t * 1.7) * 0.05, Math.sin(ph) * 0.03 * W);
+    this.chest.rotation.set(0.07 * W + Math.cos(ph * 2) * 0.015 * W + S.crouch * 0.42 - (g.lookUp || 0) * 0.1 - laugh * 0.12 + (g.bow || 0) * 0.5 + talk * Math.sin(t * 3.1) * 0.03, -Math.sin(ph) * 0.24 * W + talk * Math.sin(t * 1.7) * 0.05, Math.sin(ph) * 0.06 * W);
     const breath = (g.breath || 0);
     const [bx, by, bz] = this.torsoBase;
     this.torso.scale.set(bx * (1 + 0.04 * breath), by * (1 + 0.03 * breath + 0.006 * breathe), bz * (1 + 0.05 * breath));
@@ -344,8 +416,10 @@ export class Character {
       const p = ((cyc + off) % 1 + 1) % 1;
       const sLand = (Math.floor(cyc + off) - off) * 2 * STEP;
       let fs, lift = 0, pitch = 0;
-      if (p < 0.6) { fs = sLand + STEP * 0.6; if (p > 0.48) pitch = -smooth((p - 0.48) / 0.12) * 0.5; }
-      else { const u = (p - 0.6) / 0.4; fs = lerp(sLand + STEP * 0.6, sLand + 2.6 * STEP, smooth(u)); lift = Math.sin(Math.PI * u) * 0.11; pitch = lerp(-0.5, 0.18, smooth(u * 1.4)); if (u > 0.75) pitch = lerp(0.18, 0, (u - 0.75) / 0.25); }
+      // stance: heel strike with toes up, roll flat, then heel rises and toes push off
+      if (p < 0.6) { fs = sLand + STEP * 0.6; if (p < 0.08) pitch = lerp(0.32, 0, smooth(p / 0.08)); if (p > 0.4) { pitch = -smooth((p - 0.4) / 0.2) * 0.62; lift = Math.max(0, (p - 0.45) / 0.15) * 0.025; } }
+      // swing: knee folds early (foot stays low and trails), then the leg reaches forward and the toes lift for the next heel strike
+      else { const u = (p - 0.6) / 0.4; fs = lerp(sLand + STEP * 0.6, sLand + 2.6 * STEP, ease(u)); lift = Math.sin(Math.PI * Math.min(1, u * 1.15)) * 0.09 * (1 - 0.4 * u) + 0.025 * (1 - u); pitch = u < 0.35 ? lerp(-0.62, -0.2, u / 0.35) : lerp(-0.2, 0.32, smooth((u - 0.35) / 0.65)); }
       const sx = L.sx;
       let walkPos;
       if (S.pathAt) { const q = S.pathAt(fs); const lat = V(q.dir.z, 0, -q.dir.x); walkPos = q.p.clone().add(lat.multiplyScalar(-sx * 0.1 * sc)); walkPos.y = S.pos.y + (ANK + lift) * sc * (W > 0 ? 1 : 0); }
@@ -393,13 +467,13 @@ export class Character {
     // arms
     this.arms.forEach((A, i) => {
       const sx = A.sx, side = sx > 0 ? 'L' : 'R';
-      const swing = -Math.sin(ph + (sx > 0 ? Math.PI : 0)) * 0.42 * W;
+      const swing = -Math.sin(ph + (sx > 0 ? Math.PI : 0) - 0.25) * 0.5 * W;
       const idle = Math.sin(t * 1.7 + i + this.id.length) * 0.03;
       const tb = talk * (sx < 0 ? 1 : 0.55);
       const beat = Math.max(0, Math.sin(t * 4.2 + i * 1.3)) * tb;
       A.up.quaternion.copy(qE(swing + idle - S.crouch * 0.7 - beat * 0.35 - sit * 0.5, 0, sx * (0.13 + 0.05 * (1 - W) + shrug * 0.15 + laugh * 0.05)));
-      A.lo.quaternion.copy(qE(-(0.22 + 0.18 * W + Math.max(0, -swing) * 0.4) - S.crouch * 0.5 - tb * 0.9 - beat * 0.5 - shrug * 1.1 - sit * 0.9, sx * shrug * 0.6, 0));
-      A.hand.rotation.set(-0.15, 0, 0);
+      A.lo.quaternion.copy(qE(-(0.22 + 0.28 * W + Math.max(0, -swing) * 0.7 + Math.max(0, swing) * 0.1) - S.crouch * 0.5 - tb * 0.9 - beat * 0.5 - shrug * 1.1 - sit * 0.9, sx * shrug * 0.6, 0));
+      A.hand.rotation.set(-0.15 - 0.15 * W, sx * 0.25 * W, 0);
       const fk = (wt, qu, ql) => { if (wt > 0) { A.up.quaternion.slerp(qu, wt); A.lo.quaternion.slerp(ql, wt); } };
       // waves (g.waveL / g.waveR)
       fk(g['wave' + side] || 0, qE(-1.35, 0.0, sx * 0.55), qE(-1.5, 0, 0).multiply(qE(0, Math.sin(t * Math.PI * 2 * 2.6) * 0.5, 0)));

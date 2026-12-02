@@ -62,13 +62,14 @@ Koordinat: meter. Trotoar utama x −2.7…2.7 (karakter jalan ke arah +z). Toko
 - `events` (detik dalam naskah): petir, kembang_api, konfeti, lampu_padam, hujan_mulai, angin, gempa, kilau. Ditaruh otomatis di sekitar `pair`; benda tinggi di belakang tokoh.
 
 ### Karakter (`preset` + `outfit` untuk mengganti apa saja)
-- Preset: `hero` (karakter utama sesuai referensi), `girl`, `friend`, `elder`.
+- Preset: `hero` (karakter utama sesuai referensi), `girl`, `friend`, `elder`, dari lembar referensi: `naldo`, `jefri`, `kelvin`, `shen`, `linda`, `naumi`, `jini`, `xinbu`, `ivana`; lainnya: `aisyah` dan `ibu` (berhijab), `nadia`, `dimas`, `bayu`.
 - `body`: male/female · `height` · `skin` · `eyes`
-- `hair`: `{style: messy|short|long|bun|ponytail, color}`
-- `top`: `{type: hoodie|tshirt|jacket|cardigan|shirt|dress, color, color2, inner, logo}`
+- `hair`: `{style: messy|short|sidepart|wavyshort|curly|buzz|long|wavy|ponytail|bun|halfbun|twinbun|bob|hijab, color, color2}` (`color2` = helai warna; untuk `hijab`, `color` adalah warna hijab)
+- `top`: `{type: hoodie|tshirt|jacket|varsity|coat|crop|cardigan|shirt|dress|gown, color, color2, inner, logo, collar: turtle, letter, trim, sleeves}`
 - `bottom`: `{type: cargo|jeans|pants|shorts|skirt, color, strap}`
-- `shoes`: `{color, accent}`
-- `acc`: [headphones, backpack, watch, glasses, cap, beanie, scarf, earrings, necklace, shoulderbag], ditambah `capColor`, `beanieColor`, `scarfColor`, `bagColor`.
+- `shoes`: `{type: sneakers|boots, color, accent}`
+- `acc`: [headphones, backpack, watch, glasses, sunglasses, cap, beanie, headband, bow, hairflower, hairpin, crown, scarf, earrings, necklace, choker, chain, gloves, bandaid, shoulderbag], ditambah `capColor`, `beanieColor`, `scarfColor`, `bagColor`, `accColor`.
+- Cara jalan: tumit menapak lalu ujung kaki mendorong, lutut lentur, pinggul naik-turun dan berayun, bahu berlawanan arah, siku menekuk saat berayun.
 
 ### Aksi timeline (`who`, `t`, `do`)
 - `walk`/`run`: `to` atau `path`, `speed`. Kaki menapak otomatis dan badan berbelok mengikuti jalur.
