@@ -5,6 +5,7 @@ import { buildLighting, buildCity, LIGHTING } from './world.js';
 import { Director } from './director.js';
 import { buildSet, SET_INFO, addSceneProps } from './sets.js';
 import { addAtmosphere } from './suasana.js';
+import { buildNusantara, NUSANTARA_INFO } from './nusantara.js';
 
 const q = new URLSearchParams(location.search);
 const RW = +(q.get('w') || 1080), RH = +(q.get('h') || 1920);
@@ -21,7 +22,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, RW / RH, 0.05, 700);
 makeEnv(renderer, scene, fx.env ?? 0.3);
 const light = buildLighting(scene, time);
-const world = SET_INFO[S.world?.set] ? buildSet(scene, S.world) : buildCity(scene, S.world || {});
+const world = NUSANTARA_INFO[S.world?.set] ? buildNusantara(scene, S.world) : SET_INFO[S.world?.set] ? buildSet(scene, S.world) : buildCity(scene, S.world || {});
 const dir = new Director(S, lip);
 const propsTick = addSceneProps(scene, S.world?.sceneProps, S.world?.pair || [[0, 0, 0]], S.world?.set === 'city' || S.world?.set === 'halte' ? 0.12 : 0, time);
 const atm = addAtmosphere(scene, S.world, light);

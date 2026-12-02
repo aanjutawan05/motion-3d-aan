@@ -53,6 +53,9 @@ Koordinat: meter. Trotoar utama x −2.7…2.7 (karakter jalan ke arah +z). Toko
 - `seats`: posisi dua tokoh yang duduk; kursi otomatis diletakkan di bawahnya (pakai aksi `sit` dari t = -1).
 - `sceneProps` (maks 5, juga bisa di set `city`): bunga, kue, balon, gitar, laptop, buku, sepeda, payung, kado, belanja, bola, koper, kucing, anjing, sandal, tanaman, lampu, meja, lilin, api_unggun, tenda, piano, kipas, akuarium, kardus, motor, gerobak, boneka, tv, lampion.
 
+### Lokasi ikonik Indonesia (`engine/nusantara.js`)
+`"world": {"set": "<lokasi>", "time": "...", "seats": [...]}`: monas, kotatua, gedungsate, malioboro, tugujogja, borobudur, prambanan, bromo, joglo, angkringan (bisa duduk), jamgadang, rumahgadang, danautoba, ampera, pura, pasarterapung, toraja, komodo, rajaampat, honai. Tokoh berdiri dekat titik (0,0,0); ikon tempat ada di sisi +x. Untuk shot pembuka yang memperlihatkan ikonnya, pakai `custom` dengan `tgt` ke arah ikon dan `free: true`.
+
 ### Suasana dan kejadian (`engine/suasana.js`)
 `"world": {..., "atmos": {"suasana": "hujan", "inside": false, "center": [x,z], "events": [{"t": 4.2, "k": "petir"}]}}`
 - `suasana`: cerah, mendung, gerimis, hujan, badai, kabut, salju, daun, kelopak, kunang, pesta, romantis, seram. Cuaca berpartikel hanya di luar ruangan (`inside: false`); di dalam ruangan suasana mengatur cahaya dan kabut.
