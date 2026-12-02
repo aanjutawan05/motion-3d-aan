@@ -97,3 +97,32 @@ Parameter umum: `subject`, `angle` (derajat relatif arah hadap subjek; 0 = depan
 - Kamera otomatis dijepit di x −2.75…12.5 supaya tidak masuk ke dalam gedung.
 - Cek penghalang (kios, tokoh lain, pohon) dengan `--stills` sebelum render penuh. Kalau terhalang, ubah `angle` kamera.
 - Rambut `messy` otomatis dirapikan saat memakai cap atau beanie.
+
+## Naskah cerita → naskah render (otomatis)
+Cara paling mudah: tulis naskah cerita sederhana di `naskah/<id>.json` (lihat `naskah/contoh.json`), lalu
+```
+node tools/naskah.mjs naskah/<id>.json
+```
+Hasilnya satu `scripts/<id>-NN.json` per adegan, memakai aturan yang sama dengan website 3D Cartoon Aanjutawan
+(`engine/naskah.js`): lokasi berganti mengikuti cerita, aksi yang disebut di kalimat diperankan (naik motor, rem blong,
+lari, kejar, jatuh, bertarung, menelepon, selfie, pegang uang/surat/mikrofon …), kejadian (petir, hujan, kembang api,
+gempa …), suasana, properti, kamera sinematik tenang tanpa crane. Lalu tiap adegan: `prepare.py` → `render.py` → `mix.py`,
+dan gabungkan dengan ffmpeg concat.
+
+- Lokasi (`spot`, 81): kota, taman, pantai, rumah, kamar, kafe, kelas, kantor, dapur, perpustakaan, klinik, minimarket,
+  warung, pasar, stasiun, rooftop, sawah, lapangan, kemah, bengkel, spbu, rumahsakit, gang, ruko, jembatan, padepokan,
+  halte; ikon Indonesia (monas, kotatua, gedungsate, malioboro, tugujogja, borobudur, prambanan, bromo, joglo, angkringan,
+  jamgadang, rumahgadang, danautoba, ampera, pura, pasarterapung, toraja, komodo, rajaampat, honai); Padang (pantaipadang,
+  sitinurbaya, masjidraya, alhakim, airmanis, batangarau, mandeh, pasumpahan, rumahmakan, pasarraya, mall, mallindoor,
+  miepedas, kantorgubernur, balaikota, perkantoran, unand, bandara, lembahanai, bukitnobita, carocok, telukbayur,
+  adityawarman, tugugempa, klenteng, gor, imambonjol, haltetranspadang); Alahan Panjang (danaukembar, danaudiatas,
+  ladangbawang, kebunteh). Daftar lengkap dan isinya: `LOKASI` di `engine/naskah.js`.
+- Aksi pegang benda (`AKSI`), adegan fisik (`ADEGAN`, termasuk berkelahi/pukul/tendang/tangkis/menghindar/kena_pukul),
+  kendaraan (`NAIK`), properti (`PROP_LIST`, 62 termasuk bus Trans Padang dan bendi), `SUASANA`, `KEJADIAN`: lihat `engine/naskah.js`.
+- Gerak bertarung tokoh (gesture): `kuda`, `pukul`, `tendang`, `tangkis`, `kena`, `hindar`.
+- Narasi: `"narasi": true` (satu narator bicara ke kamera) atau tambah `"vo": true` (suara latar: tokoh beraksi tanpa gerak bibir).
+- `engine/naskah.js` juga berisi pencocokan suara ke naskah: `splitVoice(env, hop, N, texts)` memotong rekaman sesuai panjang
+  tiap kalimat (bukan hanya jeda terpanjang), `alignWords(texts, words)` mencocokkan hasil pengenal suara (Whisper) kata per kata,
+  dan `wordTimes()` untuk subtitle per kata.
+- `engine/bunyi.js` (dipakai website): musik latar prosedural per suasana adegan (mengecil saat bicara), suasana tempat dan
+  efek suara mengikuti kejadian di timeline. `engine/player.js`: memutar satu naskah render langsung di halaman web.

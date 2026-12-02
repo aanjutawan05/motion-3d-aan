@@ -2,12 +2,14 @@
 // The pair stands near the origin; the landmark sits on the +x side (behind the second
 // character in two-shots), local scenery and people fill the other directions. Floors at y=0.
 import { THREE, RoundedBoxGeometry, M, mesh, group, rng, canvasTex } from './core.js';
+import { PROPS } from './sets.js';
 import { buildPed, animPed } from './world.js';
 
 export const NUSANTARA_INFO = {
   monas: {}, kotatua: {}, gedungsate: {}, malioboro: {}, tugujogja: {}, borobudur: {}, prambanan: {}, bromo: {}, joglo: {}, angkringan: { sit: true },
   pantaipadang: {}, sitinurbaya: {}, masjidraya: {}, alhakim: {}, airmanis: {}, batangarau: {}, mandeh: {}, pasumpahan: {}, rumahmakan: { sit: true }, pasarraya: {},
   mall: {}, mallindoor: {}, miepedas: { sit: true }, kantorgubernur: {}, balaikota: {}, perkantoran: {}, unand: {}, bandara: {}, lembahanai: {}, bukitnobita: {}, carocok: {},
+  telukbayur: {}, adityawarman: {}, tugugempa: {}, klenteng: {}, gor: {}, imambonjol: {}, haltetranspadang: {}, danaukembar: {}, danaudiatas: {}, ladangbawang: {}, kebunteh: {},
   jamgadang: {}, rumahgadang: {}, danautoba: {}, ampera: {}, pura: {}, pasarterapung: {}, toraja: {}, komodo: {}, rajaampat: {}, honai: {},
 };
 
@@ -392,6 +394,127 @@ export function buildNusantara(scene, cfg = {}) {
     const hut = group(root, [0, 0, 13]); box(hut, 3.4, 0.2, 3.4, '#a97c52', [0, 0, 0]); for (const [a, b] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]]) cyl(hut, 0.08, 0.08, 2.4, '#6b4a32', [a, 1.2, b], 6); mesh(new THREE.ConeGeometry(2.8, 1.6, 4), M('#c9a24a'), hut, [0, 3.2, 0], [0, Math.PI / 4, 0]);
     const boat = boatShape(root, 4.5, '#f4f1ea', [4, -0.7, 4], 0.1); box(boat, 0.1, 0.2, 0.9, '#2f5d82', [0, 0.45, 0]); dyn.push((t) => { boat.position.y = -0.7 + Math.sin(t * 1.3) * 0.06; boat.rotation.z = Math.sin(t) * 0.04; });
     sign(root, 'RAJA AMPAT', [-1.9, 1.3, -4], 1.57, '#2f5d82', '#ffffff', 2.6);
+  } else if (kind === 'telukbayur') {
+    // Teluk Bayur port: concrete quay, container stacks, a gantry crane, a cargo ship, green hills behind
+    ground(root, paving('#b9b4a8', '#a8a397'), '#ffffff', 30);
+    water(root, '#2f6f96', [40, 0], [60, 200], dyn, -0.6);
+    box(root, 1.2, 1.2, 200, '#8a857b', [9.6, -0.1, 0]);
+    const cols = ['#c0392b', '#2f6fb8', '#2f8f4e', '#e9b44c', '#7a3fa0', '#d96b2b'];
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 2; k++) box(root, 2.4, 2.4, 6, cols[(i * 3 + j + k) % 6], [-14 + j * 2.6, 1.2 + k * 2.45, -34 + i * 6.4], [0, 0, 0], { round: true });
+    const cr = group(root, [7, 0, 8]); for (const [x, z] of [[-2.5, -3], [2.5, -3], [-2.5, 3], [2.5, 3]]) box(cr, 0.6, 16, 0.6, '#d96b2b', [x, 8, z]); box(cr, 6, 1, 7, '#d96b2b', [0, 16, 0]); box(cr, 34, 0.9, 1.2, '#d96b2b', [12, 16.6, 0]); box(cr, 1.2, 1.4, 2, '#e9e9ec', [6, 15.5, 0]);
+    const ship = group(root, [24, -0.5, 4]); box(ship, 9, 4, 46, '#1f3a5a', [0, 2, 0], [0, 0, 0], { round: true }); box(ship, 9.1, 0.8, 46.1, '#c0392b', [0, 0.3, 0]); box(ship, 7, 6, 7, '#f4f4f2', [0, 7, -17]); box(ship, 7.2, 0.8, 7.2, '#2a2a2e', [0, 10.4, -17]); cyl(ship, 0.8, 0.8, 4, '#e9b44c', [0, 12.5, -17]);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) box(ship, 2.4, 2.4, 6, cols[(i + j) % 6], [-1.3 + j * 2.6, 5.2, -6 + i * 6.4]);
+    dyn.push((t) => { ship.position.y = -0.5 + Math.sin(t * 0.6) * 0.08; });
+    hills(root, ['#3f7a3a', '#4f8a43', '#5f9a4a'], 70, 12, 30, 41);
+    people(root, [[-6, -3, 0.5], [3, 6, -1.2]], dyn, [0, -9, 10]); sign(root, 'PELABUHAN TELUK BAYUR', [-6, 2.2, -4], 0.6, '#1e3a5a', '#ffffff', 5);
+  } else if (kind === 'adityawarman') {
+    // museum in a big Minang rumah gadang with rice barns (rangkiang) on a lawn
+    ground(root, noise('#7fb35a', ['#6da34b', '#8cc066'], 2400, 42), '#ffffff', 30); const path = mesh(new THREE.PlaneGeometry(16, 2.4), M('#d9c7a5'), root, [8, 0.01, 0], [-Math.PI / 2, 0, 0]); path.castShadow = false;
+    const rg = group(root, [20, 0, 1]); rg.rotation.y = -Math.PI / 2; box(rg, 18, 4, 7, '#7a3a1a', [0, 3.8, 0]); for (let i = 0; i < 8; i++) for (const z of [-3, 3]) cyl(rg, 0.22, 0.22, 1.8, '#5a3c28', [-8 + i * 2.3, 0.9, z], 8);
+    const carv = tex(128, 64, (c, w, h) => { c.fillStyle = '#7a3a1a'; c.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { c.fillStyle = ['#f2c94c', '#c0392b', '#2f6a3a'][i % 3]; c.beginPath(); c.arc(8 + i * 16, 32, 6, 0, 7); c.fill(); } }, 8, 1); mesh(new THREE.PlaneGeometry(17.8, 3.6), M('#ffffff', { map: carv }), rg, [0, 3.8, 3.52]);
+    gonjong(rg, 20, 8, 5, '#2b2b2b', [0, 7.2, 0]);
+    for (const x of [6, 10]) { const rk = group(root, [x, 0, -7]); for (const [a, b] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) cyl(rk, 0.12, 0.12, 1.4, '#5a3c28', [a, 0.7, b], 6); box(rk, 2.2, 1.8, 2.2, '#8b4a2a', [0, 2.3, 0]); gonjong(rk, 2.8, 2.6, 2.2, '#2b2b2b', [0, 3.6, 0]); }
+    for (let i = 0; i < 5; i++) tree(root, -6 + i * 4, 10, 1.2); lamp(2, -3); lamp(2, 4); people(root, [[6, 3, -1.4], [9, -3, -1], [-4, 3, 2]], dyn, [0, -6, 8]);
+    sign(root, 'MUSEUM ADITYAWARMAN', [-3, 1.8, -3], 0.8, '#7a3a1a', '#f2d9a6', 4.2);
+  } else if (kind === 'tugugempa') {
+    // earthquake memorial monument in a city park
+    ground(root, paving('#d8d2c4', '#c4bdae'), '#ffffff', 40);
+    const m = group(root, [16, 0, 2]); box(m, 8, 0.6, 8, '#9a958c', [0, 0.3, 0]); box(m, 5, 0.6, 5, '#b9b4a8', [0, 0.9, 0]); box(m, 1.6, 13, 1.6, '#f4f1ea', [0, 7.5, 0]); cone(m, 1.2, 2.4, '#c9a24a', [0, 15.2, 0], 4, [0, Math.PI / 4, 0]);
+    const pl = tex(256, 128, (c, w, h) => { c.fillStyle = '#2a2a2e'; c.fillRect(0, 0, w, h); c.fillStyle = '#f2d9a6'; c.font = 'bold 26px serif'; c.textAlign = 'center'; c.fillText('TUGU PERINGATAN', w / 2, 50); c.fillText('GEMPA 30.09.2009', w / 2, 92); }); mesh(new THREE.PlaneGeometry(2.6, 1.3), M('#ffffff', { map: pl }), m, [0, 2.2, 2.52], [0, 0, 0]);
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ball(root, 0.45, ['#e8577a', '#f2c94c', '#ffffff'][i % 3], [16 + Math.cos(a) * 6.5, 0.3, 2 + Math.sin(a) * 6.5], [1.5, 0.6, 1.5]); }
+    for (const [x, z] of [[4, -8], [8, 10], [24, -9], [26, 11], [-6, 6]]) tree(root, x, z, 1.3); lamp(-3, -3); lamp(5, 5); people(root, [[6, -3, 0.5], [10, 5, -2], [-5, 3, 2]], dyn, [0, -6, 9]);
+    sign(root, 'KOTA PADANG', [-6, 1.8, -2], 0.9, '#1e3a5a', '#ffffff');
+  } else if (kind === 'klenteng') {
+    // red Chinese temple in the old Chinatown (Kampung Pondok): curved roofs, lanterns, incense urn, guardian lions
+    ground(root, paving('#cfc6b4', '#bdb39f'), '#ffffff', 30);
+    const k = group(root, [16, 0, 2]); k.rotation.y = -Math.PI / 2; box(k, 14, 0.6, 9, '#9a958c', [0, 0.3, 0]); box(k, 12, 5, 7, '#b8281e', [0, 3.1, 0]);
+    for (let i = 0; i < 6; i++) cyl(k, 0.25, 0.25, 5, '#d4352a', [-5 + i * 2, 3.1, 3.8], 12);
+    const roof = (y, w, d) => { box(k, w, 0.5, d, '#2f6a3a', [0, y, 0]); for (const sx of [-1, 1]) { const tip = cone(k, 0.4, 1.4, '#2f6a3a', [sx * (w / 2 + 0.2), y + 0.5, 0], 6, [0, 0, -sx * 1.1]); } box(k, w * 0.7, 0.25, 0.3, '#e9b44c', [0, y + 0.4, 0]); };
+    roof(5.9, 15, 9); box(k, 9, 1.6, 5, '#b8281e', [0, 7.0, 0]); roof(8.1, 11, 6);
+    mesh(new THREE.PlaneGeometry(3.2, 0.9), M('#ffffff', { map: label('KLENTENG', '#1b1b1e', '#f2c94c') }), k, [0, 4.9, 3.56]);
+    const lan = []; for (let i = 0; i < 7; i++) { const l = ball(k, 0.32, M('#e3262e', { emissive: '#ff3a2a', emissiveIntensity: night ? 1.2 : 0.25 }), [-6 + i * 2, 5.2, 4.4], [1, 1.25, 1]); lan.push(l); }
+    dyn.push((t) => lan.forEach((l, i) => { l.rotation.z = Math.sin(t * 1.5 + i) * 0.08; }));
+    const urn = group(root, [9, 0, 2]); cyl(urn, 0.7, 0.5, 0.9, '#7a5a2a', [0, 0.45, 0], 16); const smoke = []; for (let i = 0; i < 6; i++) smoke.push(ball(urn, 0.18, M('#dddddd', { transparent: true, opacity: 0.4 }), [0, 1, 0])); dyn.push((t) => smoke.forEach((s, i) => { const u = (t * 0.25 + i / 6) % 1; s.position.set(Math.sin(t + i) * 0.2, 1 + u * 2.5, 0); s.scale.setScalar(1 + u * 2); s.material.opacity = 0.4 * (1 - u); }));
+    for (const z of [-2.6, 6.6]) { const lion = group(root, [11.5, 0, z]); box(lion, 0.9, 0.8, 0.9, '#9a958c', [0, 0.4, 0]); ball(lion, 0.45, '#8a857b', [0, 1.2, 0], [1, 1.1, 1]); ball(lion, 0.32, '#8a857b', [0.3, 1.8, 0]); }
+    people(root, [[6, -3, 0.5], [-4, 3, 2]], dyn, [0, -7, 9]); lamp(-3, -3);
+  } else if (kind === 'gor') {
+    // sports hall complex: stadium stands, running track, floodlights
+    ground(root, paving('#cfc8b8', '#bcb4a2'), '#ffffff', 30);
+    const st = group(root, [22, 0, 2]); for (let i = 0; i < 6; i++) box(st, 3, 1 + i * 1.6, 40, ['#2f6fb8', '#e9e9ec'][i % 2], [-i * 2.2 + 6, (1 + i * 1.6) / 2, 0]);
+    box(st, 14, 0.4, 42, '#e9e9ec', [-3, 11, 0]); for (const z of [-20, 0, 20]) box(st, 0.4, 11, 0.4, '#9aa0a8', [-9.5, 5.5, z]);
+    const track = mesh(new THREE.RingGeometry(8, 11, 48), M('#b5482a', { roughness: 1 }), root, [30, 0.02, 2], [-Math.PI / 2, 0, 0], [1.6, 1, 1]); track.castShadow = false;
+    for (const z of [-24, 26]) { const fl = group(root, [14, 0, z]); cyl(fl, 0.3, 0.4, 20, '#9aa0a8', [0, 10, 0], 8); box(fl, 3, 2, 0.4, '#e9e9ec', [0, 20, 0]); }
+    sign(root, 'GELANGGANG OLAHRAGA', [-4, 2, -3], 0.8, '#2f6fb8', '#ffffff', 4.6);
+    for (const [x, z] of [[-8, -8], [-10, 6], [4, 10]]) tree(root, x, z, 1.3); people(root, [[6, -3, 0.5], [8, 4, -2], [-5, 3, 2]], dyn, [2, -8, 10]);
+  } else if (kind === 'imambonjol') {
+    // city park with a statue of a national hero on horseback, fountain and lawns
+    ground(root, noise('#7fb35a', ['#6da34b', '#8cc066'], 2400, 43), '#ffffff', 30); const plaza = mesh(new THREE.CircleGeometry(9, 40), M('#d8d2c4'), root, [16, 0.01, 2], [-Math.PI / 2, 0, 0]); plaza.castShadow = false;
+    const p = group(root, [16, 0, 2]); box(p, 4, 3.5, 4, '#9a958c', [0, 1.75, 0]); box(p, 4.6, 0.4, 4.6, '#8a857b', [0, 3.7, 0]);
+    const bronze = M('#5a4a2a', { metalness: 0.6, roughness: 0.45 }); const h = group(p, [0, 3.9, 0]);
+    mesh(new THREE.CapsuleGeometry(0.55, 1.6, 6, 12), bronze, h, [0, 1.7, 0], [Math.PI / 2, 0, 0]); const nk = group(h, [0, 2.1, 1.1]); nk.rotation.x = -0.8; mesh(new THREE.CapsuleGeometry(0.28, 0.9, 6, 10), bronze, nk, [0, 0.5, 0]); mesh(new THREE.CapsuleGeometry(0.22, 0.6, 6, 10), bronze, nk, [0, 1.0, 0.3], [1.3, 0, 0]);
+    for (const [lx, lz, r] of [[-0.3, 0.8, -0.5], [0.3, 0.8, 0.2], [-0.3, -0.8, 0], [0.3, -0.8, 0.1]]) { const L = group(h, [lx, 1.5, lz]); L.rotation.x = r; mesh(new THREE.CylinderGeometry(0.11, 0.09, 1.5, 8), bronze, L, [0, -0.75, 0]); }
+    const rider = group(h, [0, 2.4, -0.1]); mesh(new THREE.CapsuleGeometry(0.28, 0.7, 6, 10), bronze, rider, [0, 0.4, 0]); ball(rider, 0.22, bronze, [0, 1.05, 0]); cone(rider, 0.3, 0.3, bronze, [0, 1.3, 0], 10); const arm = group(rider, [0.3, 0.7, 0]); arm.rotation.z = -2.3; mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.8, 6), bronze, arm, [0, 0.4, 0]);
+    const f = group(root, [4, 0, -6]); cyl(f, 2, 2.1, 0.5, '#c9c2b4', [0, 0.25, 0], 32); cyl(f, 1.8, 1.8, 0.02, M('#5aa6c9', { roughness: 0.1 }), [0, 0.48, 0], 32); cyl(f, 0.2, 0.3, 1.6, '#c9c2b4', [0, 1.1, 0], 12);
+    for (const [x, z] of [[2, 10], [8, -12], [26, -10], [28, 12], [-6, 7], [-8, -8]]) tree(root, x, z, 1.3); lamp(-3, -3); lamp(5, 5); people(root, [[6, -3, 0.5], [9, 6, -2], [-5, 3, 2]], dyn, [0, -6, 9]);
+    sign(root, 'TAMAN IMAM BONJOL', [-6, 1.8, -2], 0.9, '#2f6a3a', '#ffffff', 3.6);
+  } else if (kind === 'haltetranspadang') {
+    // Trans Padang bus stop: raised platform with glass shelter, route map, passengers; buses arrive, open doors and leave
+    ground(root, paving('#cfc8b8', '#bcb4a2'), '#ffffff', 30); const road = mesh(new THREE.PlaneGeometry(200, 8), M('#3d3f44'), root, [0, 0.01, 6.5], [-Math.PI / 2, 0, 0]); road.castShadow = false;
+    for (let i = 0; i < 20; i++) box(root, 2, 0.02, 0.15, '#f4f4f2', [-40 + i * 4.2, 0.02, 6.5]);
+    const hs = group(root, [11, 0, 1.5]); box(hs, 12, 0.9, 3.4, '#9a958c', [0, 0.45, 0]); box(hs, 12, 0.08, 3.6, '#e9b44c', [0, 0.92, 1.72]);
+    for (const x of [-5.6, 0, 5.6]) box(hs, 0.2, 3, 0.2, '#9aa0a8', [x, 2.4, -1.4]); box(hs, 12.4, 0.25, 3.8, '#2f6fb8', [0, 3.95, 0]); box(hs, 11.2, 2.4, 0.05, M('#cfe8f5', { transparent: true, opacity: 0.4, roughness: 0.05 }), [0, 2.2, -1.5]);
+    mesh(new THREE.PlaneGeometry(5, 0.6), M('#ffffff', { map: label('HALTE TRANS PADANG', '#2f6fb8', '#ffffff', 512) }), hs, [0, 4.3, 1.92]);
+    const rm = tex(256, 128, (c, w, h) => { c.fillStyle = '#f4f4f2'; c.fillRect(0, 0, w, h); c.strokeStyle = '#2f6fb8'; c.lineWidth = 6; c.beginPath(); c.moveTo(20, 90); c.lineTo(90, 40); c.lineTo(170, 70); c.lineTo(236, 30); c.stroke(); c.fillStyle = '#c0392b'; for (const [x, y] of [[20, 90], [90, 40], [170, 70], [236, 30]]) { c.beginPath(); c.arc(x, y, 8, 0, 7); c.fill(); } c.fillStyle = '#1b1b1e'; c.font = 'bold 18px sans-serif'; c.fillText('PETA RUTE', 80, 120); });
+    mesh(new THREE.PlaneGeometry(1.6, 0.8), M('#ffffff', { map: rm }), hs, [-3.5, 2.2, -1.46]);
+    for (let i = 0; i < 4; i++) box(hs, 1.4, 0.08, 0.45, '#5a5d62', [2 + i * 1.5 - 3, 1.4, -1.1]);
+    const busG = group(root, [0, 0, 0]); const busP = { x: 0 }; PROPS.transpadang(busG, 0, 0, 0, dyn);
+    dyn.push((t) => { const u = t % 26; const x = u < 6 ? -60 + u * 10.5 : u < 14 ? 6 : 6 + (u - 14) * (u - 14) * 0.8; busG.position.set(x, 0, 5.2); });
+    people(root, [[9, -0.2, 2.6], [13, 0.4, 3], [15, -0.5, 2.2]], dyn, null); for (const x of [-6, 24]) tree(root, x, -4, 1.3);
+  } else if (kind === 'danaukembar') {
+    // Alahan Panjang: the twin lakes (Danau Diatas & Danau Dibawah) seen from a hilltop viewing deck, Gunung Talang behind
+    const top = cyl(root, 11, 14, 6, M('#5f8f45', { map: noise('#5f8f45', ['#4f7f3a', '#6fa050', '#7a6a3c'], 2400, 44), roughness: 1 }), [-3, -3, 0], 40);
+    const deck = group(root, [0, 0, 0]); box(deck, 7, 0.25, 6, '#8b5a3c', [3, 0.12, 0]); for (let i = 0; i < 12; i++) box(deck, 0.08, 1.0, 0.08, '#6b4a32', [6.4, 0.6, -2.8 + i * 0.5]); box(deck, 0.1, 0.08, 6, '#6b4a32', [6.4, 1.1, 0]);
+    const drop = mesh(new THREE.PlaneGeometry(300, 300), M('#4f7f3a', { roughness: 1 }), root, [0, -6, 0], [-Math.PI / 2, 0, 0]); drop.castShadow = false;
+    const lake = (x, z, sx, sz) => { const m = mesh(new THREE.CircleGeometry(1, 48), M(night ? '#1c3156' : '#3f86a8', { roughness: 0.15, metalness: 0.2 }), root, [x, -5.9, z], [-Math.PI / 2, 0, 0], [sx, sz, 1]); m.castShadow = false; };
+    lake(40, -10, 13, 8); lake(46, 12, 11, 9);
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; const r = 30 + (i % 3) * 5; if (Math.cos(a) < -0.2) continue; cone(root, 10 + (i % 4) * 3, 16 + (i % 3) * 7, ['#3f6a3a', '#4f7a42', '#2f5a34'][i % 3], [44 + Math.cos(a) * r, 0, Math.sin(a) * r], 7); }
+    const talang = group(root, [110, -6, -50]); cone(talang, 36, 50, '#4a5a44', [0, 25, 0], 24); cyl(talang, 5, 8, 3, '#6a6a5a', [0, 50, 0], 16);
+    const smk = []; for (let i = 0; i < 6; i++) smk.push(ball(talang, 3, M('#eeeeee', { transparent: true, opacity: 0.5 }), [0, 52, 0])); dyn.push((t) => smk.forEach((s, i) => { const u = (t * 0.05 + i / 6) % 1; s.position.set(u * 8, 52 + u * 18, 0); s.scale.setScalar(1 + u * 2.5); s.material.opacity = 0.5 * (1 - u); }));
+    const mist = []; for (let i = 0; i < 8; i++) mist.push(ball(root, 5, M('#ffffff', { transparent: true, opacity: 0.16 }), [30 + i * 6, -2, -16 + i * 5], [2, 0.5, 1.2])); dyn.push((t) => mist.forEach((m, i) => { m.position.x = 30 + ((i * 7 + t * 0.8) % 50); }));
+    for (const [x, z] of [[-6, -5], [-8, 4], [-3, 8]]) tree(root, x, z, 1.2, '#3f7a3a'); people(root, [[-5, -3, 1.4], [-6, 2, 2]], dyn, null);
+    sign(root, 'PANORAMA DANAU KEMBAR', [-3, 1.8, -3], 0.8, '#2f6a3a', '#ffffff', 4.2);
+  } else if (kind === 'danaudiatas') {
+    // lakeside at Danau Diatas: wooden jetty, swan pedal boats, fishing boats, onion fields on the slopes, morning mist
+    ground(root, noise('#6f9a4a', ['#5f8a40', '#7aa655', '#8a7a4c'], 2400, 45), '#ffffff', 30);
+    water(root, night ? '#1c3156' : '#4f8fae', [60, 0], [100, 200], dyn, -0.3);
+    const jet = group(root, [9, 0, 2]); box(jet, 16, 0.25, 2.4, '#8b5a3c', [8, 0.3, 0]); for (let i = 0; i < 8; i++) for (const z of [-1.1, 1.1]) cyl(jet, 0.1, 0.1, 1.4, '#5a3c28', [i * 2.2, -0.3, z], 6);
+    const swan = (x, z, c) => { const g = group(root, [x, -0.25, z]); box(g, 1.6, 0.5, 2.2, c, [0, 0.25, 0], [0, 0, 0], { round: true }); const nk = mesh(new THREE.TorusGeometry(0.4, 0.12, 8, 14, Math.PI), M(c), g, [0, 0.8, 0.9], [0, Math.PI / 2, 0]); ball(g, 0.18, '#f2a03a', [0, 0.95, 1.3]); mesh(new THREE.BoxGeometry(1.4, 0.06, 1.2), M('#e9e9ec'), g, [0, 1.1, -0.2]); dyn.push((t) => { g.position.y = -0.25 + Math.sin(t * 1.2 + x) * 0.05; g.rotation.y = Math.sin(t * 0.2 + z) * 0.3; }); };
+    swan(20, -5, '#f4f4f2'); swan(26, 6, '#f2c94c'); swan(30, -2, '#e8577a');
+    for (let i = 0; i < 2; i++) { const b = boatShape(root, 4, ['#3a8fd1', '#c0392b'][i], [36 + i * 6, -0.3, 10 - i * 14], 0.4); dyn.push((t) => { b.position.y = -0.3 + Math.sin(t + i) * 0.05; }); }
+    for (let r = 0; r < 10; r++) { const m = mesh(new THREE.PlaneGeometry(30, 0.8), M(r % 2 ? '#5f8f3a' : '#7a6a42', { roughness: 1 }), root, [-20, 0.02 + r * 0.6, -8 - r * 1.6], [-Math.PI / 2 + 0.35, 0, 0]); m.castShadow = false; for (let k = 0; k < 14; k++) if (r % 2) ball(root, 0.15, '#4f8a3a', [-34 + k * 2, 0.2 + r * 0.6, -8 - r * 1.6], [1, 1.4, 1]); }
+    const talang = group(root, [60, -2, -90]); cone(talang, 40, 55, '#4a5a44', [0, 27, 0], 24);
+    hills(root, ['#3f6a3a', '#4f7a42'], 90, 12, 30, 45); people(root, [[6, -3, 0.5], [14, 1.2, -1.2]], dyn, null);
+    sign(root, 'DANAU DIATAS', [-3, 1.8, -3], 0.8, '#2f5d82', '#ffffff', 3);
+  } else if (kind === 'ladangbawang') {
+    // Alahan Panjang highland farms: terraced rows of onions, cabbages and potatoes, a farm hut, farmers, Gunung Talang
+    ground(root, noise('#7a6a42', ['#6a5a38', '#8a7a4c'], 2400, 46), '#ffffff', 30);
+    for (let r = 0; r < 14; r++) { const z = -4 - r * 1.8, y = Math.max(0, (r - 2) * 0.45); box(root, 60, 0.3, 1.2, '#6a5a38', [10, y + 0.15, z]); const crop = r % 3; for (let k = 0; k < 40; k++) { const x = -18 + k * 1.4; if (crop === 0) cone(root, 0.06, 0.5, '#5f9a3a', [x, y + 0.55, z], 5); else if (crop === 1) ball(root, 0.32, '#8fc06a', [x, y + 0.45, z], [1, 0.75, 1]); else ball(root, 0.22, '#4f8a3a', [x, y + 0.42, z], [1.2, 0.7, 1.2]); } }
+    const hut = group(root, [16, 0, 6]); for (const [a, b] of [[-1.4, -1], [1.4, -1], [-1.4, 1], [1.4, 1]]) cyl(hut, 0.1, 0.1, 2.2, '#5a3c28', [a, 1.1, b], 6); cone(hut, 2.6, 1.4, '#8a6a3a', [0, 2.9, 0], 4, [0, Math.PI / 4, 0]); box(hut, 3, 0.15, 2.2, '#8b5a3c', [0, 0.6, 0]);
+    for (let i = 0; i < 4; i++) { const k = group(root, [14 + i * 0.7, 0, 3.2]); cyl(k, 0.3, 0.22, 0.4, '#a0703c', [0, 0.2, 0], 10); ball(k, 0.25, '#c0392b', [0, 0.45, 0]); }
+    const talang = group(root, [20, -2, -80]); cone(talang, 36, 50, '#4a5a44', [0, 25, 0], 24); cyl(talang, 5, 7, 2, '#6a6a5a', [0, 50, 0], 16);
+    hills(root, ['#3f6a3a', '#4f7a42', '#5f8a4a'], 80, 12, 26, 46); people(root, [[4, -6, 0.2], [8, -8, -0.4], [12, -5, 0.6]], dyn, null);
+    sign(root, 'ALAHAN PANJANG', [-4, 1.8, -2], 0.8, '#2f6a3a', '#ffffff', 3.4);
+  } else if (kind === 'kebunteh') {
+    // tea plantation: rounded tea bushes in curving rows on the slopes, pickers with baskets, mist, mountains
+    ground(root, noise('#5f8f45', ['#4f7f3a', '#6fa050'], 2400, 47), '#ffffff', 30);
+    const tea = M('#3f8a3a', { roughness: 0.9 });
+    for (let r = 0; r < 16; r++) { const z0 = -3 - r * 1.6, y = r * 0.35; for (let k = 0; k < 36; k++) { const x = -24 + k * 1.4, z = z0 + Math.sin(k * 0.25 + r * 0.4) * 0.6; ball(root, 0.62, tea, [x, y + 0.45, z], [1.1, 0.75, 0.9]); } }
+    for (let r = 0; r < 6; r++) for (let k = 0; k < 14; k++) ball(root, 0.62, tea, [8 + k * 1.4, 0.45, 4 + r * 1.6], [1.1, 0.75, 0.9]);
+    const path = mesh(new THREE.PlaneGeometry(2, 60), M('#a08a5a', { roughness: 1 }), root, [3, 0.01, 0], [-Math.PI / 2, 0, 0]); path.castShadow = false;
+    const pickers = [[6, -4.5], [10, -7.8], [-6, -6.2]]; pickers.forEach(([x, z]) => { const P = group(root, [x, Math.max(0, (-z - 3) / 1.6) * 0.35, z]); cyl(P, 0.2, 0.25, 1.0, '#c0392b', [0, 0.9, 0], 8); ball(P, 0.15, '#c98e6a', [0, 1.55, 0]); cone(P, 0.35, 0.25, '#d8b56a', [0, 1.75, 0], 12); cyl(P, 0.22, 0.16, 0.35, '#a0703c', [0, 1.1, -0.28], 10); });
+    const mist = []; for (let i = 0; i < 8; i++) mist.push(ball(root, 5, M('#ffffff', { transparent: true, opacity: 0.15 }), [-20 + i * 6, 6, -30], [2, 0.5, 1])); dyn.push((t) => mist.forEach((m, i) => { m.position.x = -30 + ((i * 8 + t * 0.6) % 60); }));
+    hills(root, ['#3f6a3a', '#4f7a42', '#2f5a34'], 70, 14, 30, 47);
+    sign(root, 'KEBUN TEH', [-4, 1.8, -2], 0.8, '#2f6a3a', '#ffffff', 2.6); people(root, [[-3, 3, 2]], dyn, null);
   } else if (kind === 'honai') {
     ground(root, noise('#6f8a4a', ['#5f7a40', '#7f9a55', '#6b5a3c'], 2600, 14), '#ffffff', 30);
     const honai = (x, z, s) => { const g = group(root, [x, 0, z]); g.scale.setScalar(s); cyl(g, 2, 2, 1.8, M('#6b4a32', { map: tex(64, 32, (c, w, h) => { c.fillStyle = '#6b4a32'; c.fillRect(0, 0, w, h); c.fillStyle = '#5a3c28'; for (let i = 0; i < w; i += 4) c.fillRect(i, 0, 1, h); }, 6, 1) }), [0, 0.9, 0], 20); mesh(new THREE.SphereGeometry(2.6, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), M('#a98a4a', { roughness: 1 }), g, [0, 1.6, 0], [0, 0, 0], [1, 0.9, 1]); box(g, 0.6, 1.1, 0.1, '#2b1a10', [0, 0.55, 1.98]); };

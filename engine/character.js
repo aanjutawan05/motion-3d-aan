@@ -416,6 +416,13 @@ export class Character {
     this.itm = this.itm || {}; if (this.itm[item]) return this.itm[item];
     const R = this.arms.find(a => a.sx < 0).hand, ch = this.chest; let g;
     if (['telepon', 'main_hp', 'selfie'].includes(item)) { g = group(R, [0, -0.06, 0.03]); mesh(new RoundedBoxGeometry(0.045, 0.09, 0.01, 2, 0.005), M('#1b1b1e', { roughness: 0.3 }), g, [0, 0, 0], [0.2, 0, 0]); mesh(new THREE.PlaneGeometry(0.038, 0.078), M('#6fb8e8', { emissive: '#6fb8e8', emissiveIntensity: 0.6 }), g, [0, 0, 0.006], [0.2, 0, 0], [1, 1, 1], false); }
+    else if (item === 'uang') { g = group(R, [0, -0.06, 0.04]); for (let i = 0; i < 3; i++) mesh(new THREE.BoxGeometry(0.12, 0.002, 0.06), M(['#d9534f', '#3a8fd1', '#d9534f'][i]), g, [i * 0.01, i * 0.004, i * 0.006], [0.2, 0.3 * i, 0]); }
+    else if (item === 'surat') { g = group(R, [0, -0.05, 0.05]); mesh(new THREE.BoxGeometry(0.15, 0.2, 0.003), M('#fbf8f0'), g, [0, 0.06, 0], [0.4, 0, 0]); for (let i = 0; i < 5; i++) mesh(new THREE.PlaneGeometry(0.11, 0.006), M('#5a5a66'), g, [0, 0.12 - i * 0.025, 0.002], [0.4, 0, 0], [1, 1, 1], false); }
+    else if (item === 'bawa_tas') { g = group(R, [0, -0.08, 0]); mesh(new RoundedBoxGeometry(0.28, 0.24, 0.1, 2, 0.02), M('#8b5a3c', { roughness: 0.6 }), g, [0, -0.16, 0]); mesh(new THREE.TorusGeometry(0.06, 0.008, 6, 14, Math.PI), M('#5a3c28'), g, [0, -0.03, 0]); }
+    else if (item === 'bawa_map') { g = group(R, [0, -0.05, 0.03]); mesh(new THREE.BoxGeometry(0.24, 0.3, 0.02), M('#2f6a9a'), g, [0.02, 0.02, 0], [0, 0, 0.2]); mesh(new THREE.BoxGeometry(0.22, 0.28, 0.01), M('#fbf8f0'), g, [0.02, 0.03, 0.012], [0, 0, 0.2]); }
+    else if (item === 'sapu') { g = group(R, [0, -0.04, 0.02]); mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.2, 6), M('#a0703c'), g, [0, -0.45, 0.12], [0.25, 0, 0]); mesh(new THREE.ConeGeometry(0.12, 0.3, 10), M('#d8b56a'), g, [0, -1.05, 0.28], [0.25, 0, 0]); }
+    else if (item === 'kamera') { g = group(R, [0.05, -0.04, 0.06]); mesh(new RoundedBoxGeometry(0.14, 0.09, 0.06, 2, 0.01), M('#1b1b1e', { roughness: 0.35 }), g, [0, 0, 0]); mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.05, 16), M('#2a2a2e', { metalness: 0.5, roughness: 0.3 }), g, [0, 0, 0.05], [Math.PI / 2, 0, 0]); }
+    else if (item === 'mic') { g = group(R, [0, -0.05, 0.03]); mesh(new THREE.CylinderGeometry(0.014, 0.01, 0.14, 10), M('#1b1b1e'), g, [0, 0.02, 0]); mesh(new THREE.SphereGeometry(0.03, 12, 10), M('#6b6f78', { metalness: 0.6, roughness: 0.4 }), g, [0, 0.1, 0]); }
     else if (item === 'minum') { g = group(R, [0, -0.07, 0.04]); mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.1, 14), M('#f4f1ea'), g, [0, 0, 0]); mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.01, 14), M('#6b3a1a'), g, [0, 0.045, 0]); }
     else if (item === 'makan_es') { g = group(R, [0, -0.06, 0.04]); mesh(new THREE.ConeGeometry(0.03, 0.1, 12), M('#d9a45a'), g, [0, 0, 0], [Math.PI, 0, 0]); mesh(new THREE.SphereGeometry(0.035, 12, 8), M('#f6b6c8'), g, [0, 0.06, 0]); }
     else if (item === 'bawa_bunga') { g = group(R, [0, -0.06, 0.05]); mesh(new THREE.ConeGeometry(0.06, 0.2, 10), M('#e9d8c0'), g, [0, 0, 0], [Math.PI, 0, 0]); for (let i = 0; i < 7; i++) mesh(new THREE.SphereGeometry(0.03, 8, 6), M(['#e94b3c', '#f2c94c', '#e8577a', '#ffffff'][i % 4]), g, [Math.sin(i) * 0.04, 0.1 + (i % 2) * 0.02, Math.cos(i) * 0.04]); }
@@ -439,19 +446,24 @@ export class Character {
     const bob = Math.cos(ph * 2) * 0.5 + 0.5, breathe = Math.sin(t * 2 * Math.PI / 3.6 + this.id.length);
     const laugh = g.laugh || 0;
     const sit = S.sit || 0;
+    // fighting: kuda (stance), pukul (punches), tendang (kick), tangkis (block), kena (hit), hindar (dodge)
+    const fK = g.kuda || 0, fP = g.pukul || 0, fT = g.tendang || 0, fB = g.tangkis || 0, fH = g.kena || 0, fD = g.hindar || 0;
+    const fight = Math.max(fK, fP, fT, fB, fD * 0.6);
+    const kickU = Math.max(0, Math.sin(t * 5.2)), hitW = fH * (0.75 + 0.25 * Math.sin(t * 22)), dodgeS = Math.sin(t * 3.4) >= 0 ? 1 : -1;
     // human gait: body is lowest at heel strike (double support) and highest mid-stance, knees stay soft
     const hb = -Math.cos(ph * 2);
     const RW = S.ride || 0; const VH = RW > 0 ? this.vehicleMesh(S.vehicle) : null;
     if (this.veh) for (const k in this.veh) this.veh[k].visible = RW > 0.02 && k === S.vehicle;
     if (VH) { const rs = S.rideS || 0; VH.wheels.forEach(o => o.w.rotation.x = rs / o.r); if (VH.crank) VH.crank.rotation.x = rs * 1.6; }
-    const hipY = 0.915 - 0.008 * W - 0.02 * (0.5 - 0.5 * hb) * W - S.crouch * 0.44 - sit * 0.43 + (1 - W) * 0.01 + Math.abs(Math.sin(t * 12)) * 0.01 * laugh;
-    this.pelvis.position.set(Math.sin(ph) * 0.03 * W, hipY, -S.crouch * 0.08 - sit * 0.05 + 0.01 * W);
+    const hipY = 0.915 - 0.008 * W - 0.02 * (0.5 - 0.5 * hb) * W - S.crouch * 0.44 - sit * 0.43 + (1 - W) * 0.01 + Math.abs(Math.sin(t * 12)) * 0.01 * laugh - fight * 0.07 - fD * 0.06 - fH * 0.03;
+    this.pelvis.position.set(Math.sin(ph) * 0.03 * W + fD * 0.16 * dodgeS + Math.sin(t * 4) * 0.015 * fK, hipY, -S.crouch * 0.08 - sit * 0.05 + 0.01 * W - hitW * 0.09);
     this.pelvis.rotation.set(-sit * 0.05 + 0.04 * W, Math.sin(ph) * 0.16 * W, -Math.sin(ph) * 0.065 * W);
     if (VH) { const p = this.pelvis.position; if (VH.seatY) { p.y = lerp(p.y, VH.seatY + 0.02, RW); p.z = lerp(p.z, VH.seatZ, RW); } else { p.y = lerp(p.y, 0.9 + VH.stand, RW); p.z = lerp(p.z, -0.05, RW); } }
     if (S.jump) this.root.position.y += S.jump * 0.35 * sc;
     if (S.hold > 0 && S.item === 'joget') { const k = S.hold; this.pelvis.position.x += Math.sin(t * 6) * 0.04 * k; this.pelvis.position.y -= Math.abs(Math.sin(t * 6)) * 0.03 * k; this.pelvis.rotation.y += Math.sin(t * 3) * 0.25 * k; }
     const shrug = g.shrug || 0, talk = g.talk || 0;
     this.chest.rotation.set((VH ? VH.lean * RW : 0) + 0.07 * W + Math.cos(ph * 2) * 0.015 * W + S.crouch * 0.42 - (g.lookUp || 0) * 0.1 - laugh * 0.12 + (g.bow || 0) * 0.5 + talk * Math.sin(t * 3.1) * 0.03, -Math.sin(ph) * 0.24 * W + talk * Math.sin(t * 1.7) * 0.05, Math.sin(ph) * 0.06 * W);
+    if (fight || fH || fD) { this.chest.rotation.x += fight * 0.12 - hitW * 0.42 - fT * kickU * 0.3; this.chest.rotation.z += fD * 0.38 * dodgeS; this.chest.rotation.y += fP * Math.sin(t * 9) * 0.22 + fK * 0.25; this.pelvis.rotation.y += fK * 0.35; }
     const breath = (g.breath || 0);
     const [bx, by, bz] = this.torsoBase;
     this.torso.scale.set(bx * (1 + 0.04 * breath), by * (1 + 0.03 * breath + 0.006 * breathe), bz * (1 + 0.05 * breath));
@@ -471,9 +483,10 @@ export class Character {
       const sx = L.sx;
       let walkPos;
       if (S.pathAt) { const q = S.pathAt(fs); const lat = V(q.dir.z, 0, -q.dir.x); walkPos = q.p.clone().add(lat.multiplyScalar(-sx * 0.1 * sc)); walkPos.y = S.pos.y + (ANK + lift) * sc * (W > 0 ? 1 : 0); }
-      const standLocal = V(sx * (0.11 + S.crouch * 0.05 + sit * 0.04), ANK, (sx > 0 ? 0.04 : -0.06) + S.crouch * (sx > 0 ? 0.1 : -0.12) + sit * 0.42).multiplyScalar(sc);
+      const standLocal = V(sx * (0.11 + S.crouch * 0.05 + sit * 0.04 + fight * 0.09), ANK, (sx > 0 ? 0.04 : -0.06) + S.crouch * (sx > 0 ? 0.1 : -0.12) + sit * 0.42 + fight * (sx > 0 ? 0.16 : -0.14)).multiplyScalar(sc);
       const standPos = standLocal.applyQuaternion(yawQ).add(S.pos);
       const fp = walkPos && W > 0.001 ? standPos.clone().lerp(walkPos, W) : standPos;
+      if (fT > 0 && sx < 0) fp.lerp(V(-0.06, ANK + 0.62 * kickU, 0.2 + 0.5 * kickU).multiplyScalar(sc).applyQuaternion(yawQ).add(S.pos), fT);
       if (VH && RW > 0) {
         let lf;
         if (VH.pedal) { const a = (S.rideS || 0) * 1.6 + (sx > 0 ? 0 : Math.PI); lf = V(sx * 0.12, 0.32 + Math.cos(a) * 0.16 + ANK, Math.sin(a) * 0.16); }
@@ -544,12 +557,29 @@ export class Character {
       const loc = (x, y, z) => V(x, y, z).multiplyScalar(sc).applyQuaternion(yawQ);
       if (VH && RW > 0 && VH.grip) { ikW = RW; target = V(sx * VH.grip[0], VH.grip[1], VH.grip[2]).multiplyScalar(sc).applyQuaternion(yawQ).add(S.pos); }
       else if (VH && RW > 0 && VH.board) { A.up.quaternion.slerp(qE(-0.2, 0, sx * 1.0), RW); }
-      else if (HI && (sx < 0 || ['baca_buku', 'bawa_kotak', 'main_gitar', 'tepuk_tangan', 'joget'].includes(HI))) {
+      else if (fight > 0 || fH > 0) {
+        const chest = chW();
+        if (fB > 0.01) { ikW = Math.max(fB, fight); target = chest.add(loc(-sx * 0.05, 0.42, 0.3)); }
+        else if (fP > 0.01) {
+          // alternating jabs: one arm extends while the other guards the face
+          const cyc = t * 9 / (2 * Math.PI), mine = (Math.floor(cyc) % 2 === 0) === (sx < 0), e = mine ? Math.max(0, Math.sin(t * 9)) : 0;
+          ikW = Math.max(fP, fight); target = chest.add(loc(sx * (0.1 - 0.12 * e), 0.25 + 0.03 * e, 0.22 + 0.42 * e));
+        } else if (fH > 0.01 && fight < 0.2) { ikW = fH; target = chest.add(loc(sx * 0.22, 0.05, 0.25)); }
+        else { ikW = fight; target = chest.add(loc(sx * 0.1, 0.26, sx < 0 ? 0.3 : 0.2)); }
+      }
+      else if (HI && (sx < 0 || ['baca_buku', 'bawa_kotak', 'main_gitar', 'tepuk_tangan', 'joget', 'kamera', 'surat'].includes(HI))) {
         ikW = HW; const hd = new THREE.Vector3(); this.neck.getWorldPosition(hd); hd.y += 0.17 * sc;
         if (HI === 'telepon') target = hd.clone().add(loc(sx * 0.13, -0.02, 0.02));
         else if (HI === 'main_hp') target = chW().add(loc(-0.04, 0.1, 0.3));
         else if (HI === 'selfie') target = chW().add(loc(-0.15, 0.38, 0.48));
         else if (HI === 'minum' || HI === 'makan_es') { const m = Math.max(0, Math.sin(t * 1.6)); target = chW().add(loc(-0.08, 0.08, 0.28)).lerp(hd.clone().add(loc(0, -0.1, 0.12)), m); }
+        else if (HI === 'uang') target = chW().add(loc(-0.08, 0.04, 0.4));
+        else if (HI === 'surat') target = chW().add(loc(sx * 0.09, 0.1, 0.3));
+        else if (HI === 'bawa_tas') target = chW().add(loc(-0.25, -0.4, 0.06));
+        else if (HI === 'bawa_map') target = chW().add(loc(-0.1, -0.02, 0.2));
+        else if (HI === 'sapu') target = chW().add(loc(-0.1 + Math.sin(t * 4) * 0.06, -0.12, 0.3));
+        else if (HI === 'kamera') target = hd.clone().add(loc(sx * 0.06, -0.04, 0.13));
+        else if (HI === 'mic') target = hd.clone().add(loc(-0.03, -0.13, 0.12));
         else if (HI === 'bawa_bunga') target = chW().add(loc(-0.06, 0.06, 0.3));
         else if (HI === 'baca_buku') target = chW().add(loc(sx * 0.11, 0.08, 0.3));
         else if (HI === 'bawa_kotak') target = chW().add(loc(sx * 0.17, -0.04, 0.3));

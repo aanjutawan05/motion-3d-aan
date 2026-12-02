@@ -1,0 +1,7 @@
+{ "id": "contoh", "judul": "Rem Blong di Taplau",
+  "cast": [ { "id": "raka", "name": "Raka", "preset": "hero" }, { "id": "sari", "name": "Sari", "preset": "linda" } ],
+  "scenes": [
+    { "judul": "Taplau", "spot": "pantaipadang", "waktu": "sunset", "musik": "upbeat", "tokoh": ["Raka", "Sari"],
+      "lines": [ ["Raka", "happy", "", "Sari, ayo naik motor keliling Taplau!", ""], ["Sari", "worried", "", "Hati-hati, jalannya ramai.", ""], ["Raka", "worried", "", "Aduh, remnya blong!", ""] ] },
+    { "judul": "Halte", "spot": "haltetranspadang", "waktu": "night", "musik": "warm", "tokoh": ["Sari", "Raka"],
+      "lines": [ ["Sari", "", "", "Halo, bengkel? Motor teman saya rusak.", ""], ["Raka", "shy", "", "Kita pulang naik Trans Padang saja ya.", ""] ] } ] }

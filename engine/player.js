@@ -1,0 +1,69 @@
+// player.js — mount the motion-3D aan engine in a page and play a script object live
+import { THREE, makeRenderer, makeEnv, makeComposer, clamp, V } from './core.js';
+import { Character, PRESETS, mergeSpec } from './character.js';
+import { buildLighting, buildCity, LIGHTING } from './world.js';
+import { Director } from './director.js';
+import { buildSet, SET_INFO, addSceneProps } from './sets.js';
+import { addAtmosphere } from './suasana.js';
+import { buildNusantara, NUSANTARA_INFO } from './nusantara.js';
+
+export function createPlayer(host, S, opts = {}) {
+  const RW = opts.w || 540, RH = opts.h || 960;
+  const fx = Object.assign({ bloom: true, dof: false }, S.fx || {}, opts.fast ? { dof: false, bloom: false } : {});
+  const time = S.world?.time || 'morning';
+  // opts.renderer lets many short-lived scenes share one WebGL context (phones allow only a handful)
+  const shared = !!opts.renderer;
+  const renderer = shared ? opts.renderer : makeRenderer(RW, RH, { exposure: (LIGHTING[time] || LIGHTING.morning).exposure });
+  if (shared) { renderer.setSize(RW, RH); renderer.toneMappingExposure = (LIGHTING[time] || LIGHTING.morning).exposure; } else host.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, RW / RH, 0.05, 700);
+  makeEnv(renderer, scene, fx.env ?? 0.3);
+  const light = buildLighting(scene, time);
+  const world = NUSANTARA_INFO[S.world?.set] ? buildNusantara(scene, S.world) : SET_INFO[S.world?.set] ? buildSet(scene, S.world) : buildCity(scene, S.world || {});
+  const dir = new Director(S, opts.lip || S._lip || { lines: [] });
+  const propsTick = addSceneProps(scene, S.world?.sceneProps, S.world?.pair || [[0, 0, 0]], S.world?.set === 'city' || S.world?.set === 'halte' ? 0.12 : 0, time);
+  const atm = addAtmosphere(scene, S.world, light);
+  const baseExp = renderer.toneMappingExposure;
+  const { comp, bokeh } = makeComposer(renderer, scene, camera, RW, RH, fx);
+  const groundAt = world.groundAt || ((x, z) => { if (z > world.CURB && z < world.CURB + world.ROADW) return 0.055; if (x > 2.88 && x < 11.1) return 0.04; return 0.12; });
+  const cast = {};
+  for (const id of dir.ids) { const c = S.cast[id]; cast[id] = new Character(scene, mergeSpec(PRESETS[c.preset || 'hero'], c.outfit || c.spec || {}), id); }
+  const ctx = {
+    catLook: (t) => { const near = dir.ids.map(id => dir.headPos(id, t)).sort((a, b) => a.distanceTo(world.cat?.root.position || V()) - b.distanceTo(world.cat?.root.position || V()))[0]; return near && world.cat && near.distanceTo(world.cat.root.position) < 6 ? near : null; },
+    catBlink: (t) => { let w = 0; for (const e of S.timeline || []) if (e.do === 'catBlink') w = Math.max(w, Math.sin(Math.PI * clamp((t - e.t) / 0.8, 0, 1))); return w; },
+    signalGreen: (t) => (S.world?.signalGreenAt != null) && t >= S.world.signalGreenAt,
+  };
+  function renderAt(t) {
+    const cam = dir.camera(t);
+    if (cam.pos.z < world.CURB - 0.3 && !dir.shotAt(t).sh.free) cam.pos.x = clamp(cam.pos.x, -2.75, 12.5);
+    if (world.bounds) { cam.pos.x = clamp(cam.pos.x, -world.bounds, world.bounds); cam.pos.z = clamp(cam.pos.z, -world.bounds, world.bounds); }
+    const shk = atm.shake(t); if (shk) cam.pos.add(shk);
+    camera.position.copy(cam.pos); camera.lookAt(cam.tgt); camera.fov = cam.fov; camera.updateProjectionMatrix();
+    for (const id of dir.ids) {
+      const st = dir.charState(id, t, cast[id]);
+      const key = JSON.stringify(st.spec);
+      if (key !== cast[id].specKey) cast[id].dress(st.spec);
+      st.pos.y = groundAt(st.pos.x, st.pos.z);
+      const pa = st.pathAt; st.pathAt = (s) => { const r = pa(s); r.p.y = groundAt(r.p.x, r.p.z); return r; };
+      cast[id].pose(t, st);
+    }
+    world.update(t, ctx); propsTick(t); atm.update(t); renderer.toneMappingExposure = baseExp * atm.exposure(t);
+    const sh = dir.shotAt(t).sh;
+    const focusId = (sh.subject || sh.a || sh.to || dir.ids[0]);
+    light.update(dir.pos(focusId, t).setY(1), camera.position);
+    if (bokeh) {
+      const d = camera.position.distanceTo(cam.tgt);
+      bokeh.uniforms.focus.value = d;
+      const close = ['closeup', 'extreme', 'ots', 'medium', 'feet', 'feetToFace'].includes(sh.cam);
+      bokeh.uniforms.aperture.value = (sh.dof ?? (close ? 0.006 : 0.0012)) / Math.max(0.6, d * 0.5);
+      bokeh.uniforms.maxblur.value = close ? 0.008 : 0.003;
+    }
+    comp.render();
+  }
+  const lines = (S.timeline || []).filter(e => e.do === 'say').map(e => ({ who: e.who, t: e.t, dur: e.dur || 2, text: e.text, words: e.words || null }));
+  function dispose() {
+    scene.traverse(o => { o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach(x => { for (const k in x) x[k]?.isTexture && x[k].dispose(); x.dispose(); }); });
+    comp.dispose?.(); if (!shared) { renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); } else renderer.renderLists?.dispose();
+  }
+  return { renderAt, dispose, renderer, canvas: renderer.domElement, duration: S.duration || 30, lines };
+}

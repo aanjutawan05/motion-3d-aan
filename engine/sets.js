@@ -4,6 +4,7 @@ import { THREE, RoundedBoxGeometry, M, mesh, group, rng, canvasTex } from './cor
 import { buildPed, animPed } from './world.js';
 import { angkot, sateCart } from './nusantara.js';
 
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const tex = (w, h, draw, rx = 1, ry = 1) => { const t = canvasTex(w, h, draw); t.repeat.set(rx, ry); return t; };
 const planks = (c1, c2) => tex(256, 256, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? c1 : c2; g.fillRect(0, i * 32, w, 32); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, i * 32, w, 2); g.fillRect(((i * 97) % 200) + 20, i * 32, 2, 32); } });
 const tiles = (c1, c2, n = 4) => tex(256, 256, (g, w, h) => { const s = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = (i + j) % 2 ? c1 : c2; g.fillRect(i * s, j * s, s, s); } g.strokeStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(i * s, 0); g.lineTo(i * s, h); g.moveTo(0, i * s); g.lineTo(w, i * s); g.stroke(); } });
@@ -96,9 +97,10 @@ function palm(root, x, z, s = 1, lean = 0.2) {
 }
 
 // ---------------------------------------------------------------- sets
-export const OUTDOOR = new Set(['taman', 'pantai', 'halte', 'pasar', 'stasiun', 'rooftop', 'sawah', 'lapangan', 'kemah']);
+export const OUTDOOR = new Set(['taman', 'pantai', 'halte', 'pasar', 'stasiun', 'rooftop', 'sawah', 'lapangan', 'kemah', 'bengkel', 'spbu', 'rumahsakit', 'gang', 'ruko', 'jembatan', 'padepokan']);
 export const SET_INFO = {
   taman: { sit: false }, pantai: { sit: false }, halte: { sit: false }, minimarket: { sit: false },
+  bengkel: { sit: false }, spbu: { sit: false }, rumahsakit: { sit: false }, gang: { sit: false }, ruko: { sit: false }, jembatan: { sit: false }, padepokan: { sit: false },
   pasar: { sit: false }, stasiun: { sit: false }, rooftop: { sit: false }, sawah: { sit: false }, lapangan: { sit: false }, kemah: { sit: true },
   dapur: { sit: true }, perpustakaan: { sit: true }, klinik: { sit: true }, warung: { sit: true },
   rumah: { sit: true }, kamar: { sit: true }, kafe: { sit: true }, kelas: { sit: true }, kantor: { sit: true },
@@ -374,9 +376,156 @@ export function buildSet(scene, cfg = {}) {
   if (kind === 'kantor') { box(root, 0.5, 0.35, 0.45, '#e9e9ec', [-3.9, 1.27, -3.6]); const dsp = group(root, [3.9, 0, 3.0]); box(dsp, 0.35, 1.0, 0.35, '#e9e9ec', [0, 0.5, 0]); cyl(dsp, 0.14, 0.14, 0.45, M('#9fd3f0', { transparent: true, opacity: 0.6 }), [0, 1.22, 0], 16); person(root, -3.7, 2.6, Math.PI / 2, '#8a4f7d', 3); }
   if (kind === 'taman') { const sw = group(root, [-6, 0, 4.5]); for (const x of [-1, 1]) { box(sw, 0.08, 2.4, 0.08, '#c0392b', [x, 1.2, -0.6], [0.25, 0, 0]); box(sw, 0.08, 2.4, 0.08, '#c0392b', [x, 1.2, 0.6], [-0.25, 0, 0]); } box(sw, 2.2, 0.08, 0.08, '#c0392b', [0, 2.35, 0]); const seat = group(sw, [0, 2.3, 0]); box(seat, 0.01, 1.8, 0.01, '#555', [-0.25, -0.9, 0]); box(seat, 0.01, 1.8, 0.01, '#555', [0.25, -0.9, 0]); box(seat, 0.6, 0.05, 0.25, '#2f5d82', [0, -1.8, 0]); dyn.push((t) => { seat.rotation.x = Math.sin(t * 1.6) * 0.35; }); PROPS.sepeda(root, 3.2, -1.2, 1.1); PROPS.anjing(root, 5.4, 1.2, -2.2, dyn); const kite = mesh(new THREE.PlaneGeometry(0.9, 0.9), M('#e94b3c', { side: THREE.DoubleSide }), root, [8, 9, -12], [0, 0, Math.PI / 4]); dyn.push((t) => { kite.position.y = 9 + Math.sin(t * 0.8) * 0.6; kite.rotation.x = Math.sin(t * 1.3) * 0.2; }); }
   if (kind === 'pantai') { const sc = group(root, [-1.8, 0, 3.2]); for (let i = 0; i < 3; i++) cyl(sc, 0.35 - i * 0.1, 0.4 - i * 0.1, 0.22, '#e2c993', [0, 0.11 + i * 0.22, 0], 4); box(root, 0.5, 0.06, 2.0, '#2f9fd1', [5.6, 0.9, 0.4], [0, 0.3, 1.3], { round: true }); const boat = group(root, [-12, 0, 22]); box(boat, 3, 0.6, 1.2, '#c0392b', [0, 0.4, 0], [0, 0, 0], { round: true }); cyl(boat, 0.04, 0.04, 3, '#eee', [0, 1.8, 0]); mesh(new THREE.PlaneGeometry(1.2, 2), M('#f4f1ea', { side: THREE.DoubleSide }), boat, [0.6, 2, 0]); dyn.push((t) => { boat.position.y = Math.sin(t * 1.1) * 0.12; boat.rotation.z = Math.sin(t * 0.9) * 0.05; }); for (let i = 0; i < 5; i++) mesh(new THREE.ConeGeometry(0.08, 0.06, 5), M(['#f4d1c4', '#e8577a', '#f2c94c'][i % 3]), root, [-3 + i * 1.3, 0.03, 4.6 - (i % 2)]); }
+  // ---------- detailed buildings for the newer outdoor places ----------
+  // a building with framed windows, sills, AC units, balconies, a parapet, a door, an optional awning and a sign
+  const signTex = (text, bg, fg, w = 512, h = 128) => canvasTex(w, h, (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 6; g.strokeRect(6, 6, W - 12, H - 12); g.fillStyle = fg; g.font = `bold ${Math.round(H * 0.46)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W / 2, H / 2 + 3); });
+  const sign = (p, text, bg, fg, w, h, pos, rotY = 0) => { const m = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: signTex(text, bg, fg), roughness: 0.6, emissive: night ? '#ffffff' : '#000000', emissiveIntensity: night ? 0.25 : 0, emissiveMap: signTex(text, bg, fg) }), p, pos, [0, rotY, 0]); m.castShadow = false; return m; };
+  const building = (x, z, yaw, o) => {
+    const g = group(root, [x, 0, z]); g.rotation.y = yaw;
+    const W = o.w || 6, D = o.d || 5, F = o.floors || 2, FH = o.fh || 3.1, H = F * FH;
+    box(g, W, H, D, o.color || '#e9dcc4', [0, H / 2, 0]);
+    box(g, W + 0.25, 0.35, D + 0.25, o.trim || '#b9a98c', [0, H + 0.17, 0]);                       // parapet
+    box(g, W + 0.1, 0.18, D + 0.1, o.trim || '#b9a98c', [0, FH, 0]);                                // floor band
+    const glass = M(night ? '#ffd890' : '#7fa9c9', { roughness: 0.15, metalness: 0.3, emissive: night ? '#ffcf7a' : '#000', emissiveIntensity: night ? 0.6 : 0 });
+    const nW = Math.max(1, Math.floor(W / 2.1));
+    for (let f = o.shop ? 1 : 0; f < F; f++) for (let i = 0; i < nW; i++) {
+      const wx = -W / 2 + (i + 0.5) * W / nW, wy = f * FH + 1.7;
+      box(g, 1.1, 1.3, 0.06, o.frame || '#f4f1ea', [wx, wy, D / 2 + 0.02]); box(g, 0.94, 1.14, 0.05, glass, [wx, wy, D / 2 + 0.05]);
+      box(g, 0.06, 1.14, 0.06, o.frame || '#f4f1ea', [wx, wy, D / 2 + 0.07]);
+      box(g, 1.25, 0.08, 0.2, o.trim || '#b9a98c', [wx, wy - 0.7, D / 2 + 0.1]);                      // sill
+      if ((i + f) % 3 === 1) { const ac = group(g, [wx + 0.85, wy - 0.25, D / 2 + 0.22]); box(ac, 0.7, 0.45, 0.3, '#e9e9ec', [0, 0, 0], [0, 0, 0], { round: true }); cyl(ac, 0.15, 0.15, 0.02, '#b9bcc4', [0.12, 0, 0.16]).rotation.x = Math.PI / 2; }
+      if (o.balcony && f > 0 && i % 2 === 0) { box(g, 1.8, 0.1, 0.8, o.trim || '#b9a98c', [wx, f * FH + 0.05, D / 2 + 0.4]); for (let k = 0; k < 9; k++) box(g, 0.03, 0.8, 0.03, '#3a3a40', [wx - 0.85 + k * 0.21, f * FH + 0.45, D / 2 + 0.78]); box(g, 1.8, 0.05, 0.05, '#3a3a40', [wx, f * FH + 0.86, D / 2 + 0.78]); }
+    }
+    if (o.shop) {                                                                                    // open shop front with a rolling door
+      box(g, W * 0.86, 2.5, 0.05, M(night ? '#ffe3a8' : '#3a3f47', { emissive: night ? '#ffcf7a' : '#000', emissiveIntensity: night ? 0.5 : 0 }), [0, 1.3, D / 2 + 0.03]);
+      for (let k = 0; k < 10; k++) box(g, W * 0.86, 0.03, 0.04, '#9aa0a8', [0, 2.62 + k * 0.035, D / 2 + 0.06]);
+    } else { box(g, 1.1, 2.1, 0.08, o.door || '#6b4a32', [o.doorX ?? 0, 1.05, D / 2 + 0.04]); cyl(g, 0.04, 0.04, 0.1, '#d8c27a', [(o.doorX ?? 0) + 0.38, 1.05, D / 2 + 0.1]).rotation.x = Math.PI / 2; }
+    if (o.awning) { const aw = mesh(new THREE.BoxGeometry(W * 0.9, 0.06, 1.3), M(o.awning), g, [0, 2.95, D / 2 + 0.6], [0.22, 0, 0]); for (let k = 0; k < 8; k++) box(g, W * 0.9 / 8 - 0.02, 0.2, 0.02, k % 2 ? o.awning : '#f4f1ea', [-W * 0.45 + (k + 0.5) * W * 0.9 / 8, 2.72, D / 2 + 1.24]); }
+    if (o.sign) sign(g, o.sign, o.signBg || '#1e3a5a', o.signFg || '#ffffff', Math.min(W * 0.8, 5), 0.9, [0, o.shop ? 3.35 : H - 0.55, D / 2 + 0.08]);
+    cyl(g, 0.05, 0.05, H, '#9aa0a8', [W / 2 - 0.15, H / 2, D / 2 + 0.08], 8);                          // drain pipe
+    return g;
+  };
+  const motorAt = (x, z, yaw) => PROPS.motor(root, x, z, yaw);
+  const wires = (x0, x1, z, h = 6.2) => { for (let k = 0; k < 3; k++) { const c = new THREE.CatmullRomCurve3([V3(x0, h + k * 0.15, z), V3((x0 + x1) / 2, h - 0.6 + k * 0.15, z), V3(x1, h + k * 0.15, z)]); mesh(new THREE.TubeGeometry(c, 16, 0.012, 4), M('#1b1b1e'), root, [0, 0, 0], [0, 0, 0], [1, 1, 1], false); } };
+  const pole = (x, z) => { cyl(root, 0.1, 0.12, 7, '#8a8f96', [x, 3.5, z], 10); box(root, 1.0, 0.08, 0.08, '#8a8f96', [x, 6.6, z]); };
+  const asphalt = (w, d, x = 0, z = 0) => { const m = mesh(new THREE.PlaneGeometry(w, d), M('#4a4d53', { map: noiseTex('#4a4d53', ['#43464c', '#52555b'], 900, 12), roughness: 0.95 }), root, [x, 0.004, z], [-Math.PI / 2, 0, 0]); m.castShadow = false; return m; };
+  if (kind === 'bengkel') {
+    floor(root, 160, M('#bdb6aa', { map: noiseTex('#bdb6aa', ['#b1aa9e', '#c8c1b5', '#a59d90'], 2200, 21), roughness: 1 })).material.map.repeat.set(24, 24);
+    asphalt(160, 7, 0, 8.5);
+    const b = building(0, -6.2, 0, { w: 9, d: 5, floors: 2, color: '#f0e2c2', trim: '#3a5f8f', shop: true, sign: 'BENGKEL MOTOR', signBg: '#c0392b' });
+    // inside the open front: a lift with a motorbike, tool board, tyres, oil drums, compressor
+    box(root, 1.6, 0.35, 0.7, '#c0392b', [-2.2, 0.18, -3.4]); motorAt(-2.2, -3.4, Math.PI / 2);
+    const tb = group(root, [1.6, 0, -3.62]); box(tb, 2.4, 1.3, 0.05, '#e9e1d3', [0, 1.6, 0]); for (let k = 0; k < 9; k++) box(tb, 0.05, 0.3 + (k % 3) * 0.08, 0.03, ['#c0392b', '#3a8fd1', '#2a2a2e'][k % 3], [-1.0 + k * 0.25, 1.65, 0.05]);
+    for (let k = 0; k < 4; k++) mesh(new THREE.TorusGeometry(0.3, 0.11, 8, 18), M('#1b1b1e', { roughness: 0.9 }), root, [3.6, 0.11 + k * 0.22, -2.6], [Math.PI / 2, 0, 0]);
+    for (const [x, c] of [[-4.0, '#2f6a3a'], [-3.4, '#e9b44c']]) cyl(root, 0.3, 0.3, 0.9, c, [x, 0.45, -2.4], 16);
+    const comp = group(root, [3.0, 0, -1.6]); cyl(comp, 0.3, 0.3, 0.8, '#c0392b', [0, 0.4, 0], 14).rotation.z = Math.PI / 2; box(comp, 0.5, 0.35, 0.4, '#2a2a2e', [0, 0.95, 0]);
+    sign(root, 'TAMBAL BAN', '#f2c94c', '#1b1b1e', 1.4, 0.6, [-4.6, 1.3, -0.8], 0.4); cyl(root, 0.04, 0.04, 1.0, '#555', [-4.6, 0.5, -0.82]);
+    building(-11, -6, 0.1, { w: 7, d: 5, floors: 2, color: '#d9e6ef', trim: '#8aa0b2', balcony: true, awning: '#2f9fd1' });
+    building(11, -6, -0.1, { w: 7, d: 5, floors: 3, color: '#f2d7c4', trim: '#b98a6a', shop: true, sign: 'TOKO SPAREPART', signBg: '#1e3a5a' });
+    pole(-6.5, 4.8); pole(6.5, 4.8); wires(-6.5, 6.5, 4.8);
+    motorAt(5.4, 2.2, 0.4); motorAt(6.3, 2.4, 0.3);
+    const rider = buildPed(root, '#3a8fd1', '#2d2d33', '#c98e6a', '#1a1410', 0.95); dyn.push((t) => animPed(rider, -18 + ((t * 2.2) % 36), 10.5, Math.PI / 2, t * 9, 1));
+  } else if (kind === 'spbu') {
+    floor(root, 160, M('#c9c6bf', { map: tiles('#c9c6bf', '#bfbcb4', 6), roughness: 0.95 })).material.map.repeat.set(20, 20);
+    asphalt(160, 8, 0, 11);
+    // canopy on four pillars, three pump islands, price board, small shop
+    const cp = group(root, [0, 0, -3.8]); box(cp, 14, 0.7, 7, '#f4f4f2', [0, 5.4, 0]); box(cp, 14.1, 0.35, 7.1, '#2f8f4e', [0, 5.0, 0]);
+    for (const x of [-5, 5]) for (const z of [-2.4, 2.4]) box(cp, 0.5, 5, 0.5, '#e9e9ec', [x, 2.5, z]);
+    for (let k = 0; k < 12; k++) mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.MeshBasicMaterial({ color: '#fff8e0' }), cp, [-5 + (k % 4) * 3.3, 5.04, -2 + Math.floor(k / 4) * 2], [Math.PI / 2, 0, 0]);
+    const pump = (x) => { const g = group(cp, [x, 0, 0]); box(g, 2.4, 0.2, 1.0, '#9aa0a8', [0, 0.1, 0]); box(g, 0.8, 1.7, 0.5, '#f4f4f2', [0, 1.05, 0], [0, 0, 0], { round: true }); box(g, 0.8, 0.35, 0.52, '#2f8f4e', [0, 1.75, 0]); box(g, 0.5, 0.3, 0.02, '#1b1b1e', [0, 1.3, 0.27]); cyl(g, 0.03, 0.03, 0.7, '#1b1b1e', [0.45, 1.0, 0.1]); };
+    pump(-3.3); pump(0); pump(3.3);
+    sign(root, 'SPBU 24 JAM', '#2f8f4e', '#ffffff', 3.2, 1.0, [-8.5, 6.2, 1.0], 0.2); box(root, 0.3, 5.5, 0.3, '#e9e9ec', [-8.5, 2.75, 0.85]);
+    const pb = canvasTex(256, 320, (g, W, H) => { g.fillStyle = '#1b1b1e'; g.fillRect(0, 0, W, H); g.font = 'bold 30px sans-serif'; [['BENSIN', '#f2c94c'], ['SOLAR', '#7fd0ff'], ['PREMIUM', '#9fe08a']].forEach(([n, c], i) => { g.fillStyle = c; g.fillText(n, 16, 70 + i * 90); g.fillStyle = '#ff5a4a'; g.fillText('10.000', 140, 70 + i * 90); }); });
+    mesh(new THREE.PlaneGeometry(1.4, 1.8), new THREE.MeshStandardMaterial({ map: pb, emissive: '#ffffff', emissiveMap: pb, emissiveIntensity: 0.4 }), root, [-8.5, 3.6, 1.01]);
+    building(9, -9, -0.2, { w: 6, d: 4, floors: 1, color: '#f4f4f2', trim: '#2f8f4e', shop: true, sign: 'MINIMARKET' });
+    car(root, -3.3, -2.4, Math.PI / 2, '#c0392b'); car(root, 3.3, -5.4, -Math.PI / 2, '#3a8fd1');
+    motorAt(0.6, -2.0, Math.PI / 2);
+    const att = buildPed(root, '#d93b30', '#2d2d33', '#c98e6a', '#1a1410', 0.95); dyn.push((t) => animPed(att, -1.8 + Math.sin(t * 0.4) * 1.2, -2.6, Math.sin(t * 0.4) > 0 ? Math.PI / 2 : -Math.PI / 2, t * 6, Math.abs(Math.cos(t * 0.4))));
+    for (const x of [-14, 14]) tree(root, x, -2, 1.3, x > 0 ? 3 : 4);
+  } else if (kind === 'rumahsakit') {
+    floor(root, 160, M('#d8d4cc', { map: tiles('#d8d4cc', '#cdc9c1', 6), roughness: 0.95 })).material.map.repeat.set(20, 20);
+    asphalt(10, 160, 9, 0);
+    const rs = building(0, -10, 0, { w: 18, d: 6, floors: 4, color: '#f4f6f4', trim: '#3f9d7a', frame: '#dfe7e3', sign: 'RUMAH SAKIT UMUM', signBg: '#3f9d7a' });
+    // emergency entrance with canopy, green cross, sliding glass doors, ramp, benches, ambulance, flag pole
+    const ig = group(root, [-4.5, 0, -6.2]); box(ig, 5, 0.3, 3.6, '#f4f6f4', [0, 3.2, 0]); for (const x of [-2.2, 2.2]) box(ig, 0.25, 3.2, 0.25, '#dfe7e3', [x, 1.6, 1.6]);
+    sign(ig, 'IGD 24 JAM', '#c0392b', '#ffffff', 2.6, 0.6, [0, 3.65, 1.82]);
+    box(ig, 2.2, 2.4, 0.05, M('#a9d3e6', { transparent: true, opacity: 0.6, roughness: 0.1 }), [0, 1.2, -1.75]);
+    const gc = group(root, [6, 9.4, -6.9]); box(gc, 1.4, 0.45, 0.1, '#2fbf71', [0, 0, 0]); box(gc, 0.45, 1.4, 0.1, '#2fbf71', [0, 0, 0]);
+    box(root, 5, 0.08, 2.0, '#bcb8b0', [-4.5, 0.04, -3.6], [-0.03, 0, 0]);
+    PROPS.ambulans(root, 3.2, -3.4, Math.PI / 2.4, dyn);
+    const bench = (x, z, yaw) => { const g = group(root, [x, 0, z]); g.rotation.y = yaw; box(g, 1.6, 0.06, 0.45, '#3f9d7a', [0, 0.45, 0]); box(g, 1.6, 0.4, 0.06, '#3f9d7a', [0, 0.72, -0.2]); for (const xx of [-0.7, 0.7]) box(g, 0.06, 0.45, 0.4, '#333', [xx, 0.22, 0]); };
+    bench(-8.5, -3.5, 0.3); bench(-10.6, -2.8, 0.5);
+    for (const [x, z] of [[-12, 2], [12.5, -2], [-6, 6], [5, 7]]) tree(root, x, z, 1.2, Math.abs(x));
+    person(root, -8.6, -3.5, 0.3, '#7a9fc9', 11, true); person(root, -2.4, -4.4, 2.4, '#f4f4f2', 12);
+    const nurse = buildPed(root, '#9fd3c7', '#9fd3c7', '#c98e6a', '#1a1410', 0.92); dyn.push((t) => { const u = (t * 0.25) % 2, x = u < 1 ? -9 + u * 9 : 0 - (u - 1) * 9; animPed(nurse, x, -5.2, u < 1 ? Math.PI / 2 : -Math.PI / 2, t * 7, 1); });
+  } else if (kind === 'gang') {
+    floor(root, 160, M('#a9a59c', { map: noiseTex('#a9a59c', ['#9d998f', '#b4b0a7', '#8f8b82'], 2600, 31), roughness: 1 })).material.map.repeat.set(30, 30);
+    const gutter = (x) => box(root, 0.35, 0.05, 60, '#6f6b63', [x, 0.02, 0]);
+    gutter(-2.7); gutter(2.7);
+    // row houses on both sides of a narrow alley (alley runs along z), fences, pots, clothesline, parked motorbikes
+    const cols = ['#f2d7c4', '#d9e6ef', '#e8e2b0', '#cfe3c8', '#f0c9c9', '#e9dcc4'];
+    for (let i = 0; i < 6; i++) for (const s of [-1, 1]) {
+      const z = -15 + i * 6;
+      building(s * 6.2, z, s > 0 ? -Math.PI / 2 : Math.PI / 2, { w: 5.4, d: 6, floors: (i + (s > 0 ? 1 : 0)) % 3 === 0 ? 2 : 1, fh: 3.0, color: cols[(i * 2 + (s > 0 ? 1 : 0)) % cols.length], trim: '#8a7a64', door: ['#3f7a5a', '#8b5a3c', '#3a5f8f'][i % 3], doorX: 1.2 });
+      const fz = group(root, [s * 3.05, 0, z]); for (let k = 0; k < 11; k++) box(fz, 0.05, 1.0, 0.05, '#2a2a2e', [0, 0.5, -2.5 + k * 0.5]); box(fz, 0.06, 0.06, 5.2, '#2a2a2e', [0, 1.0, 0]); box(fz, 0.25, 0.4, 5.2, '#d8d4cc', [0, 0.2, 0]);
+      for (let k = 0; k < 3; k++) { const pz = z - 1.8 + k * 1.6; cyl(root, 0.18, 0.13, 0.3, '#b5653c', [s * 2.9, 0.55, pz], 12); mesh(new THREE.SphereGeometry(0.25, 10, 8), M(['#3d7a4a', '#4f8f3a', '#5aa04a'][k]), root, [s * 2.9, 0.85, pz]); }
+    }
+    const cl = new THREE.CatmullRomCurve3([V3(-3.0, 2.3, 4.5), V3(0, 2.05, 4.5), V3(3.0, 2.3, 4.5)]); mesh(new THREE.TubeGeometry(cl, 12, 0.01, 4), M('#eee'), root, [0, 0, 0], [0, 0, 0], [1, 1, 1], false);
+    ['#e94b3c', '#3a8fd1', '#f2c94c', '#f4f1ea'].forEach((c, k) => { const sh = box(root, 0.5, 0.65, 0.02, c, [-1.6 + k * 1.0, 1.75, 4.5]); dyn.push((t) => { sh.rotation.x = Math.sin(t * 1.4 + k) * 0.12; }); });
+    motorAt(-2.2, -4.5, 0.1); motorAt(2.2, 6.5, Math.PI + 0.1);
+    for (const z of [-9, 9]) { cyl(root, 0.08, 0.1, 6, '#8a8f96', [2.5, 3, z], 8); } wires(-2.5, 2.5, -9, 5.8);
+    const kid = buildPed(root, '#f2c94c', '#3a5f8f', '#c98e6a', '#1a1410', 0.7); dyn.push((t) => { const u = (t * 0.12) % 1; animPed(kid, Math.sin(t * 0.5) * 0.8, 14 - u * 28, Math.PI, t * 9, 1); });
+    PROPS.kucing(root, -1.8, 2.2, 0.8, dyn);
+  } else if (kind === 'ruko') {
+    floor(root, 160, M('#bdb8ae', { map: tiles('#bdb8ae', '#b2ada3', 5), roughness: 1 })).material.map.repeat.set(24, 24);
+    asphalt(160, 8, 0, 7.5); box(root, 160, 0.18, 0.3, '#d8d4cc', [0, 0.09, 3.4]);
+    // a row of three-storey shophouses with different shops, signs and awnings; parked motorbikes and a street vendor
+    const shops = [['APOTEK', '#2f8f4e', '#e9e9ec'], ['FOTOKOPI', '#3a5f8f', '#f2d7c4'], ['TOKO EMAS', '#b8860b', '#f4ecd8'], ['LAUNDRY', '#2f9fd1', '#d9e6ef'], ['BAKSO', '#c0392b', '#f0e2c2'], ['CELULER', '#7a3fa0', '#e9e2f2']];
+    shops.forEach(([n, bg, col], i) => building(-15 + i * 6, -5.5, 0, { w: 5.8, d: 6, floors: 3, color: col, trim: '#8a8578', shop: true, balcony: i % 2 === 0, awning: i % 2 ? '#c0392b' : '#2f8f4e', sign: n, signBg: bg }));
+    for (let k = 0; k < 7; k++) motorAt(-9 + k * 1.1, 1.6, Math.PI / 2 + 0.15 * (k % 2));
+    PROPS.gerobak ? PROPS.gerobak(root, 5.2, 1.8, 0.2) : null;
+    pole(-12, 3.6); pole(12, 3.6); wires(-12, 12, 3.6);
+    car(root, -6, 9, Math.PI / 2, '#f2c94c'); const bus = car(root, 20, 6.4, -Math.PI / 2, '#3a8fd1'); dyn.push((t) => { bus.position.x = 30 - ((t * 5) % 60); });
+    const shopper = buildPed(root, '#e9577a', '#2d2d33', '#c98e6a', '#1a1410', 0.93); dyn.push((t) => { const u = (t * 0.06) % 1; animPed(shopper, -16 + u * 32, 2.6, Math.PI / 2, t * 7, 1); });
+  } else if (kind === 'jembatan') {
+    // no ground plane here: the river lies below y=0 and the banks rise to y=0 on both sides
+    { const bed = mesh(new THREE.PlaneGeometry(200, 80), M('#3d5a3a', { roughness: 1 }), root, [0, -2.2, 0], [-Math.PI / 2, 0, 0]); bed.castShadow = false; }
+    // the characters stand on a bridge deck crossing a river (river runs along x below)
+    const river = mesh(new THREE.PlaneGeometry(200, 14, 40, 6), M(night ? '#1c3156' : '#4f86a8', { roughness: 0.2, metalness: 0.1 }), root, [0, -1.6, 0], [-Math.PI / 2, 0, 0]); river.castShadow = false;
+    dyn.push((t) => { const p = river.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 0.4 + t * 1.6) * 0.06); p.needsUpdate = true; });
+    for (const s of [-1, 1]) { const bank = mesh(new THREE.BoxGeometry(200, 2, 30), M('#6f9a4a', { map: noiseTex('#6f9a4a', ['#5f8a40', '#7aa655'], 2200, 41), roughness: 1 }), root, [0, -1.0, s * 22]); bank.material.map.repeat.set(30, 5); bank.receiveShadow = true; }
+    box(root, 4.2, 0.4, 40, '#9a958c', [0, -0.2, 0]);                                                   // deck (y=0 top)
+    for (const s of [-1, 1]) { box(root, 0.12, 1.05, 40, '#c0392b', [s * 2.0, 0.52, 0]); for (let k = 0; k < 40; k++) box(root, 0.06, 1.0, 0.06, '#c0392b', [s * 2.0, 0.5, -20 + k]); box(root, 0.18, 0.08, 40, '#e9e9ec', [s * 2.0, 1.06, 0]); }
+    for (const z of [-7, 7]) { const pier = cyl(root, 0.6, 0.7, 3, '#8a857b', [0, -1.8, z], 16); }
+    for (const z of [-12, 12]) { cyl(root, 0.08, 0.1, 4, '#2a2a2e', [1.9, 2, z]); mesh(new THREE.SphereGeometry(0.2, 10, 8), M('#fff3d0', { emissive: '#ffd890', emissiveIntensity: night ? 1.6 : 0.2 }), root, [1.9, 4.05, z]); }
+    const boat = group(root, [-12, -1.55, 3]); box(boat, 3, 0.35, 0.9, '#8b5a3c', [0, 0.2, 0]); box(boat, 0.8, 0.6, 0.7, '#e9e1d3', [0.4, 0.6, 0]); dyn.push((t) => { boat.position.x = -30 + ((t * 1.2) % 60); boat.rotation.z = Math.sin(t * 1.5) * 0.04; });
+    for (const [x, z, s] of [[-9, -16, 1.3], [8, -18, 1.2], [-14, 17, 1.4], [12, 16, 1.1], [-20, -14, 1.2], [20, 19, 1.3]]) tree(root, x, z, s, Math.abs(x + z));
+    building(-14, 24, Math.PI, { w: 8, d: 6, floors: 3, color: '#e9dcc4', trim: '#8a7a64', balcony: true });
+    building(14, -26, 0, { w: 9, d: 6, floors: 4, color: '#d9e6ef', trim: '#8aa0b2' });
+    const cyc = buildPed(root, '#6b8f5a', '#2d2d33', '#c98e6a', '#1a1410', 0.95); dyn.push((t) => { const u = (t * 0.07) % 1; animPed(cyc, -1.2, -18 + u * 36, 0, t * 8, 1); });
+  } else if (kind === 'padepokan') {
+    floor(root, 160, M('#b49a72', { map: noiseTex('#b49a72', ['#a88e66', '#c0a77e', '#9a8260'], 2600, 51), roughness: 1 })).material.map.repeat.set(26, 26);
+    // open pendopo (wooden pavilion) with a training mat, banners, weapon rack, drum and training dummies — for fight scenes
+    const pd = group(root, [0, 0, 0]);
+    box(pd, 11, 0.3, 9, '#8b5a3c', [0, 0.15, 0]);
+    const mat = mesh(new THREE.PlaneGeometry(6.5, 6.5), M('#2f5d82', { roughness: 0.9 }), pd, [0, 0.31, 0], [-Math.PI / 2, 0, 0]); mat.castShadow = false;
+    mesh(new THREE.RingGeometry(2.4, 2.55, 48), M('#f4f1ea'), pd, [0, 0.32, 0], [-Math.PI / 2, 0, 0]).castShadow = false;
+    for (const x of [-5, -1.7, 1.7, 5]) for (const z of [-4, 4]) cyl(pd, 0.14, 0.16, 4.2, '#6b4a32', [x, 2.4, z], 10);
+    const roof = mesh(new THREE.ConeGeometry(8.6, 2.6, 4), M('#7a3f2a', { roughness: 0.9 }), pd, [0, 5.8, 0], [0, Math.PI / 4, 0], [1, 1, 0.82]);
+    box(pd, 11.6, 0.3, 9.6, '#5a3c28', [0, 4.55, 0]);
+    for (const [x, c] of [[-3.2, '#c0392b'], [3.2, '#f2c94c']]) { const bn = box(pd, 0.9, 2.6, 0.02, c, [x, 3.0, -3.95]); dyn.push((t) => { bn.rotation.y = Math.sin(t * 1.1 + x) * 0.06; }); }
+    sign(pd, 'PERGURUAN SILAT', '#5a3c28', '#f2c94c', 4.6, 0.8, [0, 4.15, -4.12]);
+    const rack = group(pd, [-4.6, 0.3, -1.5]); box(rack, 0.1, 1.6, 1.6, '#5a3c28', [0, 0.8, 0]); for (let k = 0; k < 4; k++) { const st = cyl(rack, 0.03, 0.03, 1.7, '#c9a27a', [0.12, 0.9, -0.6 + k * 0.4], 6); st.rotation.x = 0.1; }
+    const drum = group(pd, [4.4, 0.3, -2.6]); box(drum, 0.12, 1.2, 0.12, '#5a3c28', [-0.6, 0.6, 0]); box(drum, 0.12, 1.2, 0.12, '#5a3c28', [0.6, 0.6, 0]); cyl(drum, 0.5, 0.5, 1.0, '#8b5a3c', [0, 1.1, 0], 20).rotation.z = Math.PI / 2;
+    const dummy = (x, z) => { const d = group(pd, [x, 0.3, z]); cyl(d, 0.08, 0.08, 1.0, '#5a3c28', [0, 0.5, 0], 8); cyl(d, 0.22, 0.22, 0.8, '#c9a27a', [0, 1.3, 0], 12); mesh(new THREE.SphereGeometry(0.17, 12, 10), M('#c9a27a'), d, [0, 1.85, 0]); for (const s of [-1, 1]) { const a = cyl(d, 0.04, 0.04, 0.45, '#5a3c28', [s * 0.3, 1.45, 0.05], 6); a.rotation.z = Math.PI / 2; } dyn.push((t) => { d.rotation.y = Math.sin(t * 2 + x) * 0.08; }); };
+    dummy(4.6, 1.8); dummy(4.6, 3.0);
+    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.6; cyl(root, 0.06, 0.06, 2.2, '#5a3c28', [Math.cos(a) * 7.5, 1.1, Math.sin(a) * 7.5]); const L = new THREE.PointLight('#ffb060', night ? 3 : 0, 8, 2); L.position.set(Math.cos(a) * 7.5, 2.4, Math.sin(a) * 7.5); root.add(L); const fl = mesh(new THREE.ConeGeometry(0.12, 0.35, 8), M('#ffb347', { emissive: '#ff8a00', emissiveIntensity: 1.5 }), root, [Math.cos(a) * 7.5, 2.35, Math.sin(a) * 7.5]); dyn.push((t) => { fl.scale.y = 1 + Math.sin(t * 13 + k) * 0.15; }); }
+    for (const [x, z, s] of [[-10, -8, 1.4], [10, -9, 1.3], [-12, 7, 1.2], [11, 8, 1.5], [0, -13, 1.4]]) tree(root, x, z, s, Math.abs(x * 3 + z));
+    person(root, -6.6, 2.5, 1.3, '#1b1b1e', 21); person(root, -6.8, 3.6, 1.6, '#1b1b1e', 22);
+  }
   const halteGround = (x, z) => (z > -3 && z < 2 ? 0.12 : 0);
   const bounds = SET_INFO[kind] && !OUTDOOR.has(kind) ? 3.85 : 0;
-  return { CURB: -1e9, ROADW: 0, cat: null, bounds, groundAt: kind === 'halte' ? halteGround : () => 0, update(t) { dyn.forEach(f => f(t)); } };
+  return { CURB: -1e9, ROADW: 0, cat: null, bounds, groundAt: kind === 'halte' ? halteGround : kind === 'padepokan' ? (x, z) => (Math.abs(x) < 5.5 && Math.abs(z) < 4.5 ? 0.3 : 0) : () => 0, update(t) { dyn.forEach(f => f(t)); } };
 }
 
 // ---------------------------------------------------------------- scene props (chosen per scene by the script)
@@ -425,6 +574,39 @@ Object.assign(PROPS, {
   ambulans(root, x, z, yaw, dyn) { const g = g0(root, x, z, yaw + Math.PI / 2); box(g, 2.0, 2.2, 5.2, M('#f6f6f4', { roughness: 0.4 }), [0, 1.4, 0], [0, 0, 0], { round: true }); box(g, 2.02, 0.25, 5.22, '#e3262e', [0, 1.2, 0]); box(g, 1.8, 0.7, 0.05, '#2b3440', [0, 1.9, 2.61]); const sir = [box(g, 0.4, 0.15, 0.25, new THREE.MeshBasicMaterial({ color: '#ff2a2a' }), [-0.3, 2.6, 1.8]), box(g, 0.4, 0.15, 0.25, new THREE.MeshBasicMaterial({ color: '#2a6aff' }), [0.3, 2.6, 1.8])]; for (const zz of [1.7, -1.7]) for (const xx of [-0.95, 0.95]) wheelV(g, xx, zz, 0.4); dyn && dyn.push((t) => { sir[0].visible = Math.sin(t * 12) > 0; sir[1].visible = !sir[0].visible; }); },
   bus(root, x, z, yaw) { const g = g0(root, x, z, yaw + Math.PI / 2); box(g, 2.5, 2.8, 10, M('#e9b44c', { roughness: 0.4 }), [0, 1.8, 0], [0, 0, 0], { round: true }); box(g, 2.52, 0.9, 8.6, '#2b3440', [0, 2.3, -0.3]); box(g, 2.3, 1.2, 0.05, '#2b3440', [0, 2.2, 5.01]); for (const zz of [3.4, -3.4]) for (const xx of [-1.2, 1.2]) wheelV(g, xx, zz, 0.5); },
   truk(root, x, z, yaw) { const g = g0(root, x, z, yaw + Math.PI / 2); box(g, 2.3, 2.2, 2.2, M('#c0392b', { roughness: 0.4 }), [0, 1.6, 2.6], [0, 0, 0], { round: true }); box(g, 2.0, 0.8, 0.05, '#2b3440', [0, 2.1, 3.71]); box(g, 2.5, 2.8, 5.6, '#e9e5dc', [0, 2.0, -1.4]); for (const zz of [2.6, -0.6, -3.2]) for (const xx of [-1.1, 1.1]) wheelV(g, xx, zz, 0.48); },
+  transpadang(root, x, z, yaw, dyn) { // city bus with a "TRANS PADANG" livery (generic shapes)
+    const g = g0(root, x, z, yaw + Math.PI / 2); box(g, 2.5, 2.9, 11, M('#2f6fb8', { roughness: 0.35 }), [0, 1.85, 0], [0, 0, 0], { round: true }); box(g, 2.52, 0.5, 11.02, '#f2c94c', [0, 0.75, 0]);
+    box(g, 2.54, 1.0, 9.4, M('#1f2a36', { roughness: 0.1, metalness: 0.4 }), [0, 2.35, -0.3]); box(g, 2.2, 1.2, 0.05, M('#1f2a36', { roughness: 0.1 }), [0, 2.3, 5.5]);
+    const lt = canvasTex(512, 64, (c, w, h) => { c.fillStyle = '#2f6fb8'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffffff'; c.font = 'bold 44px sans-serif'; c.textAlign = 'center'; c.fillText('TRANS PADANG', w / 2, 48); });
+    for (const sx of [-1, 1]) { const m = mesh(new THREE.PlaneGeometry(4.5, 0.55), new THREE.MeshStandardMaterial({ map: lt }), g, [sx * 1.27, 1.45, 0.5], [0, sx * Math.PI / 2, 0]); m.castShadow = false; }
+    const rt = canvasTex(256, 48, (c, w, h) => { c.fillStyle = '#111'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffb000'; c.font = 'bold 30px monospace'; c.fillText('KORIDOR 1', 20, 36); }); mesh(new THREE.PlaneGeometry(1.8, 0.32), new THREE.MeshBasicMaterial({ map: rt }), g, [0, 3.05, 5.53]);
+    for (const zz of [3.6, -3.6]) for (const xx of [-1.15, 1.15]) wheelV(g, xx, zz, 0.5);
+    box(g, 0.05, 1.9, 1.1, '#9fb7c9', [1.27, 1.6, 2.8]);
+    for (const xx of [-0.8, 0.8]) box(g, 0.3, 0.15, 0.05, new THREE.MeshBasicMaterial({ color: '#fff4d6' }), [xx, 0.9, 5.52]);
+  },
+  bendi(root, x, z, yaw, dyn) { // horse-drawn cart (bendi)
+    const g = g0(root, x, z, yaw); const cart = group(g, [0, 0, -1.2]);
+    box(cart, 1.3, 0.12, 1.5, '#8b2a1a', [0, 0.9, 0]); box(cart, 1.3, 0.6, 0.08, '#8b2a1a', [0, 1.25, -0.72]); for (const sx of [-1, 1]) { mesh(new THREE.TorusGeometry(0.55, 0.05, 6, 20), M('#5a3c28'), cart, [sx * 0.75, 0.55, 0], [0, Math.PI / 2, 0]); box(cart, 0.05, 1.2, 0.05, '#f2c94c', [sx * 0.6, 1.5, 0.6]); }
+    mesh(new THREE.BoxGeometry(1.5, 0.06, 1.7), M('#c0392b'), cart, [0, 2.1, 0]); for (let i = 0; i < 6; i++) mesh(new THREE.SphereGeometry(0.04, 8, 6), M('#f2c94c'), cart, [-0.6 + i * 0.24, 2.05, 0.85]);
+    for (const sx of [-1, 1]) box(g, 0.05, 0.05, 1.8, '#5a3c28', [sx * 0.35, 0.95, 0.4]);
+    const horse = group(g, [0, 0, 1.4]); const hm = M('#7a4a2a', { roughness: 0.8 });
+    mesh(new THREE.CapsuleGeometry(0.28, 0.9, 6, 12), hm, horse, [0, 1.25, 0], [Math.PI / 2, 0, 0]); const neck = group(horse, [0, 1.45, 0.55]); neck.rotation.x = -0.6; mesh(new THREE.CapsuleGeometry(0.14, 0.5, 6, 10), hm, neck, [0, 0.3, 0]); mesh(new THREE.CapsuleGeometry(0.12, 0.35, 6, 10), hm, neck, [0, 0.62, 0.18], [1.4, 0, 0]);
+    box(neck, 0.06, 0.5, 0.12, '#2a1a10', [0, 0.35, -0.12]); const legs = [];
+    for (const [lx, lz] of [[-0.18, 0.45], [0.18, 0.45], [-0.18, -0.45], [0.18, -0.45]]) { const L = group(horse, [lx, 1.05, lz]); mesh(new THREE.CylinderGeometry(0.06, 0.05, 1.0, 8), hm, L, [0, -0.5, 0]); box(L, 0.12, 0.08, 0.14, '#1b1b1e', [0, -1.0, 0.02]); legs.push(L); }
+    mesh(new THREE.ConeGeometry(0.08, 0.5, 8), M('#2a1a10'), horse, [0, 1.25, -0.7], [-2.4, 0, 0]);
+    dyn && dyn.push((t) => { legs.forEach((L, i) => { L.rotation.x = Math.sin(t * 2 + (i % 2 ? Math.PI : 0) + (i > 1 ? 1 : 0)) * 0.12; }); neck.rotation.x = -0.6 + Math.sin(t * 1.3) * 0.05; });
+  },
+  kasir(root, x, z, yaw) { const g = g0(root, x, z, yaw); box(g, 1.6, 1.0, 0.6, '#e9e1d3', [0, 0.5, 0]); box(g, 1.7, 0.05, 0.7, '#8b5a3c', [0, 1.02, 0]); box(g, 0.35, 0.12, 0.3, '#2a2a2e', [-0.4, 1.1, 0]); box(g, 0.3, 0.22, 0.03, '#1b1b1e', [-0.4, 1.3, -0.08], [-0.3, 0, 0]); mesh(new THREE.PlaneGeometry(0.26, 0.17), M('#6fb8e8', { emissive: '#6fb8e8', emissiveIntensity: 0.5 }), g, [-0.4, 1.31, -0.06], [-0.3 + Math.PI, 0, 0]); box(g, 0.25, 0.08, 0.2, '#c9ccd2', [0.4, 1.08, 0]); },
+  etalase(root, x, z, yaw) { const g = g0(root, x, z, yaw); box(g, 1.8, 0.5, 0.6, '#8b5a3c', [0, 0.25, 0]); box(g, 1.8, 0.7, 0.6, M('#dff0f7', { transparent: true, opacity: 0.35, roughness: 0.05 }), [0, 0.85, 0]); for (let i = 0; i < 8; i++) mesh(new THREE.SphereGeometry(0.08, 10, 8), M(['#e9b44c', '#c0392b', '#6b8f5a', '#f4f1ea'][i % 4]), g, [-0.7 + (i % 4) * 0.46, 0.6 + Math.floor(i / 4) * 0.3, 0]); },
+  tong_sampah(root, x, z, yaw) { const g = g0(root, x, z, yaw); [['#2f8f4e', -0.3], ['#e9b44c', 0.3]].forEach(([c, xx]) => { cyl(g, 0.22, 0.2, 0.75, c, [xx, 0.38, 0], 14); cyl(g, 0.24, 0.24, 0.06, '#2a2a2e', [xx, 0.78, 0], 14); }); },
+  lampu_lalu_lintas(root, x, z, yaw, dyn) { const g = g0(root, x, z, yaw); cyl(g, 0.07, 0.08, 3.4, '#2a2a2e', [0, 1.7, 0], 8); box(g, 0.35, 1.0, 0.3, '#1b1b1e', [0, 3.3, 0.15]); const ls = ['#ff3b30', '#ffcc00', '#34c759'].map((c, i) => mesh(new THREE.SphereGeometry(0.1, 12, 8), new THREE.MeshBasicMaterial({ color: c }), g, [0, 3.62 - i * 0.32, 0.31])); dyn && dyn.push((t) => { const k = Math.floor((t % 12) / 4); ls.forEach((l, i) => { l.material.color.set(i === [2, 1, 0][k] ? ['#ff3b30', '#ffcc00', '#34c759'][i] : '#333'); }); }); },
+  bendera(root, x, z, yaw, dyn) { const g = g0(root, x, z, yaw); cyl(g, 0.04, 0.05, 4.5, '#cfcfd4', [0, 2.25, 0], 8); const f = group(g, [0, 4.1, 0]); box(f, 1.2, 0.35, 0.02, '#e3262e', [0.62, 0.17, 0]); box(f, 1.2, 0.35, 0.02, '#f4f4f2', [0.62, -0.18, 0]); dyn && dyn.push((t) => { f.rotation.y = Math.sin(t * 2) * 0.25; }); },
+  tikar(root, x, z, yaw) { const g = g0(root, x, z, yaw); const m = mesh(new THREE.PlaneGeometry(1.8, 1.4), M('#e9c46a', { map: tex(64, 64, (c, w, h) => { c.fillStyle = '#e9c46a'; c.fillRect(0, 0, w, h); c.fillStyle = '#c0392b'; for (let i = 0; i < w; i += 8) c.fillRect(i, 0, 3, h); }, 3, 3) }), g, [0, 0.01, 0], [-Math.PI / 2, 0, 0]); m.castShadow = false; box(g, 0.35, 0.25, 0.25, '#8b5a3c', [0.5, 0.13, 0.3]); cyl(g, 0.12, 0.1, 0.1, '#f4f1ea', [-0.4, 0.05, -0.2], 14); },
+  kursi_roda(root, x, z, yaw) { const g = g0(root, x, z, yaw); for (const sx of [-1, 1]) { mesh(new THREE.TorusGeometry(0.3, 0.025, 6, 20), M('#2a2a2e'), g, [sx * 0.3, 0.32, 0], [0, Math.PI / 2, 0]); box(g, 0.03, 0.5, 0.03, '#9aa0a8', [sx * 0.25, 0.75, -0.2]); } box(g, 0.5, 0.06, 0.45, '#2f5d82', [0, 0.5, 0]); box(g, 0.5, 0.45, 0.05, '#2f5d82', [0, 0.78, -0.22]); },
+  tabung_gas(root, x, z, yaw) { const g = g0(root, x, z, yaw); [0, 0.38].forEach((xx) => { cyl(g, 0.15, 0.15, 0.45, '#5aa04a', [xx, 0.25, 0], 16); cyl(g, 0.05, 0.05, 0.1, '#c9ccd2', [xx, 0.53, 0], 8); }); },
+  papan_tulis(root, x, z, yaw) { const g = g0(root, x, z, yaw); for (const sx of [-1, 1]) box(g, 0.05, 1.8, 0.05, '#9aa0a8', [sx * 0.75, 0.9, 0]); box(g, 1.6, 1.0, 0.04, '#f4f4f2', [0, 1.3, 0]); box(g, 1.66, 1.06, 0.03, '#9aa0a8', [0, 1.3, -0.02]); for (let i = 0; i < 4; i++) box(g, 0.6 + (i % 2) * 0.4, 0.03, 0.01, ['#2f5d82', '#c0392b'][i % 2], [-0.2, 1.6 - i * 0.18, 0.03]); },
+  rak_buku(root, x, z, yaw) { const g = g0(root, x, z, yaw); box(g, 1.2, 1.9, 0.35, '#7a5236', [0, 0.95, 0]); for (let r = 0; r < 4; r++) { box(g, 1.1, 0.03, 0.32, '#5a3c28', [0, 0.25 + r * 0.45, 0.02]); for (let i = 0; i < 9; i++) box(g, 0.08, 0.3, 0.24, ['#c0392b', '#2f5d82', '#e9b44c', '#6b8f5a', '#f4f1ea'][(i + r) % 5], [-0.48 + i * 0.12, 0.42 + r * 0.45, 0.04]); } },
+  kulkas(root, x, z, yaw) { const g = g0(root, x, z, yaw); box(g, 0.7, 1.7, 0.65, '#e9e9ec', [0, 0.85, 0], [0, 0, 0], { round: true }); box(g, 0.66, 0.02, 0.02, '#9aa0a8', [0, 1.15, 0.33]); box(g, 0.03, 0.3, 0.03, '#9aa0a8', [0.28, 1.4, 0.35]); box(g, 0.03, 0.4, 0.03, '#9aa0a8', [0.28, 0.75, 0.35]); },
   becak(root, x, z, yaw) { const g = g0(root, x, z, yaw); box(g, 1.0, 0.6, 0.8, '#c0392b', [0, 0.75, 0.3], [0, 0, 0], { round: true }); box(g, 1.0, 0.8, 0.1, '#c0392b', [0, 1.2, -0.05]); mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.0, 12, 1, true, 0, Math.PI), M('#1e3a5a', { side: THREE.DoubleSide }), g, [0, 1.45, 0.3], [0, 0, Math.PI / 2]); for (const s of [-0.5, 0.5]) mesh(new THREE.TorusGeometry(0.3, 0.03, 6, 16), M('#1b1b1e'), g, [s, 0.3, 0.3], [0, Math.PI / 2, 0]); mesh(new THREE.TorusGeometry(0.3, 0.03, 6, 16), M('#1b1b1e'), g, [0, 0.3, -1.0], [0, Math.PI / 2, 0]); box(g, 0.05, 0.05, 1.1, '#333', [0, 0.6, -0.5]); box(g, 0.25, 0.05, 0.25, '#1b1b1e', [0, 1.0, -0.9]); },
   kereta(root, x, z, yaw, dyn) { const g = g0(root, x, z, yaw + Math.PI / 2); for (let c = 0; c < 3; c++) { const car = group(g, [0, 0, c * -7.4]); box(car, 2.7, 3.0, 7.2, c ? '#e9e9ec' : '#c0392b', [0, 1.9, 0], [0, 0, 0], { round: true }); box(car, 2.72, 0.35, 7.22, c ? '#c0392b' : '#f4f1ea', [0, 1.1, 0]); for (let w = 0; w < 5; w++) box(car, 2.74, 0.8, 0.9, '#2b3440', [0, 2.3, -2.8 + w * 1.4]); } dyn && dyn.push((t) => { g.children.forEach(() => { }); g.position.z = z + Math.sin(t * 0.15) * 2; }); },
   perahu(root, x, z, yaw, dyn) { const g = g0(root, x, z, yaw, -0.15); box(g, 3.2, 0.5, 1.1, '#2f8f5a', [0, 0.25, 0], [0, 0, 0], { round: true }); for (const s of [-1, 1]) mesh(new THREE.ConeGeometry(0.55, 0.9, 4), M('#2f8f5a'), g, [s * 1.9, 0.35, 0], [0, 0, -s * Math.PI / 2], [1, 1, 0.9]); box(g, 0.08, 0.6, 0.08, '#6b4a32', [0.3, 0.8, 0]); dyn && dyn.push((t) => { g.position.y = -0.15 + Math.sin(t * 1.2 + x) * 0.05; g.rotation.z = Math.sin(t + x) * 0.04; }); },
@@ -438,9 +620,9 @@ Object.assign(PROPS, {
   drone(root, x, z, yaw, dyn) { const g = g0(root, x, z, yaw, 2.6); box(g, 0.25, 0.08, 0.25, '#2a2a2e', [0, 0, 0]); const ps = []; for (const [a, b] of [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22]]) { box(g, 0.32, 0.02, 0.02, '#2a2a2e', [a / 2, 0, b / 2], [0, Math.atan2(a, b), 0]); const p = group(g, [a, 0.05, b]); box(p, 0.2, 0.005, 0.03, '#888', [0, 0, 0]); ps.push(p); } box(g, 0.06, 0.06, 0.06, '#111', [0, -0.07, 0.1]); dyn && dyn.push((t) => { ps.forEach(p => p.rotation.y = t * 40); g.position.y = 2.6 + Math.sin(t * 1.3) * 0.15; g.position.x = x + Math.sin(t * 0.5) * 0.4; }); },
 });
 export const PROP_NAMES = Object.keys(PROPS);
-const FAR = new Set(['mobil', 'taksi', 'pickup', 'ambulans', 'bus', 'truk', 'kereta', 'ferry', 'pinisi', 'speedboat', 'perahu', 'jetski']);
+const FAR = new Set(['transpadang', 'bendi', 'mobil', 'taksi', 'pickup', 'ambulans', 'bus', 'truk', 'kereta', 'ferry', 'pinisi', 'speedboat', 'perahu', 'jetski']);
 const SKY = new Set(['pesawat', 'helikopter', 'balon_udara']);
-const TALL = new Set(['drone', 'becak', 'angkot', 'sate_padang', 'balon', 'payung', 'gitar', 'lampu', 'tanaman', 'bunga', 'sepeda', 'tenda', 'piano', 'kipas', 'gerobak', 'motor', 'lampion', 'akuarium', 'tv']);
+const TALL = new Set(['kasir', 'etalase', 'lampu_lalu_lintas', 'bendera', 'papan_tulis', 'rak_buku', 'kulkas', 'kursi_roda', 'drone', 'becak', 'angkot', 'sate_padang', 'balon', 'payung', 'gitar', 'lampu', 'tanaman', 'bunga', 'sepeda', 'tenda', 'piano', 'kipas', 'gerobak', 'motor', 'lampion', 'akuarium', 'tv']);
 // place the chosen props around the characters: low ones in front/side, tall ones behind
 export function addSceneProps(scene, names, P, groundY = 0, time = 'noon') {
   const list = (names || []).filter(n => PROPS[n]).slice(0, 5); if (!list.length) return () => { };
