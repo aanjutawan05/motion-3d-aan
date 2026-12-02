@@ -2,6 +2,7 @@
 // Floors sit at y=0. Walls are inward-facing planes, so a camera outside a room sees straight in.
 import { THREE, RoundedBoxGeometry, M, mesh, group, rng, canvasTex } from './core.js';
 import { buildPed, animPed } from './world.js';
+import { angkot, sateCart } from './nusantara.js';
 
 const tex = (w, h, draw, rx = 1, ry = 1) => { const t = canvasTex(w, h, draw); t.repeat.set(rx, ry); return t; };
 const planks = (c1, c2) => tex(256, 256, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? c1 : c2; g.fillRect(0, i * 32, w, 32); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, i * 32, w, 2); g.fillRect(((i * 97) % 200) + 20, i * 32, 2, 32); } });
@@ -381,6 +382,8 @@ export function buildSet(scene, cfg = {}) {
 // ---------------------------------------------------------------- scene props (chosen per scene by the script)
 const g0 = (root, x, z, yaw = 0, y = 0) => { const g = group(root, [x, y, z]); g.rotation.y = yaw; return g; };
 export const PROPS = {
+  angkot(root, x, z, yaw, dyn) { angkot(root, [x, 0, z], yaw + Math.PI / 2, dyn); },
+  sate_padang(root, x, z, yaw, dyn) { sateCart(root, [x, 0, z], yaw, dyn); },
   bunga(root, x, z, yaw) { const g = g0(root, x, z, yaw); cyl(g, 0.2, 0.22, 0.6, '#6b4a32', [0, 0.3, 0]); cyl(g, 0.08, 0.1, 0.25, '#3a8fd1', [0, 0.72, 0], 14); for (let i = 0; i < 7; i++) { const a = i * 0.9; cyl(g, 0.006, 0.006, 0.3, '#4f8f4a', [Math.sin(a) * 0.04, 0.95, Math.cos(a) * 0.04], 4); mesh(new THREE.SphereGeometry(0.05, 8, 6), M(['#e8577a', '#f2c94c', '#ffffff', '#e94b3c'][i % 4]), g, [Math.sin(a) * 0.07, 1.1 + (i % 3) * 0.04, Math.cos(a) * 0.07]); } },
   kue(root, x, z, yaw, dyn) { const g = g0(root, x, z, yaw); cyl(g, 0.3, 0.3, 0.04, '#f4f1ea', [0, 0.7, 0], 24); cyl(g, 0.035, 0.035, 0.68, '#2d2d31', [0, 0.34, 0]); cyl(g, 0.2, 0.2, 0.16, '#f6d6e0', [0, 0.8, 0], 24); cyl(g, 0.21, 0.21, 0.03, '#e8577a', [0, 0.89, 0], 24); const fl = []; for (let i = 0; i < 5; i++) { const a = i * 1.256; cyl(g, 0.01, 0.01, 0.08, ['#3a8fd1', '#f2c94c', '#6b8f5a'][i % 3], [Math.sin(a) * 0.12, 0.95, Math.cos(a) * 0.12], 6); fl.push(mesh(new THREE.SphereGeometry(0.014, 6, 4), new THREE.MeshBasicMaterial({ color: '#ffd27a' }), g, [Math.sin(a) * 0.12, 1.0, Math.cos(a) * 0.12], [0, 0, 0], [1, 1.6, 1], false)); } const L = new THREE.PointLight('#ffb347', 0.6, 2, 2); L.position.set(0, 1.05, 0); g.add(L); dyn && dyn.push((t) => fl.forEach((f, i) => f.scale.set(1, 1.4 + Math.sin(t * 17 + i) * 0.3, 1))); },
   balon(root, x, z, yaw, dyn) { const g = g0(root, x, z, yaw); box(g, 0.12, 0.08, 0.12, '#888', [0, 0.04, 0]); const bs = []; for (let i = 0; i < 4; i++) { const b = group(g, [0, 0, 0]); cyl(b, 0.004, 0.004, 1.5 + i * 0.12, '#eee', [(i - 1.5) * 0.08, 0.8 + i * 0.06, 0], 4); mesh(new THREE.SphereGeometry(0.17, 14, 12), M(['#e94b3c', '#f2c94c', '#3a8fd1', '#e8577a'][i], { roughness: 0.25 }), b, [(i - 1.5) * 0.16, 1.65 + i * 0.12, 0], [0, 0, 0], [1, 1.2, 1]); bs.push(b); } dyn && dyn.push((t) => bs.forEach((b, i) => { b.rotation.z = Math.sin(t * 1.2 + i) * 0.05; b.rotation.x = Math.cos(t + i) * 0.04; })); },
@@ -413,7 +416,7 @@ export const PROPS = {
   lampion(root, x, z, yaw, dyn) { const g = g0(root, x, z, yaw); cyl(g, 0.03, 0.03, 2.2, '#5a3c28', [0, 1.1, 0], 6); box(g, 0.5, 0.03, 0.03, '#5a3c28', [0.25, 2.2, 0]); const lp = mesh(new THREE.SphereGeometry(0.2, 14, 10), M('#e3262e', { emissive: '#ff5a3a', emissiveIntensity: 0.8 }), g, [0.48, 1.85, 0], [0, 0, 0], [1, 1.25, 1]); const L = new THREE.PointLight('#ff7a4a', 1.2, 4, 2); L.position.set(0.48, 1.85, 0); g.add(L); dyn && dyn.push((t) => { lp.rotation.z = Math.sin(t * 1.4) * 0.08; }); },
 };
 export const PROP_NAMES = Object.keys(PROPS);
-const TALL = new Set(['balon', 'payung', 'gitar', 'lampu', 'tanaman', 'bunga', 'sepeda', 'tenda', 'piano', 'kipas', 'gerobak', 'motor', 'lampion', 'akuarium', 'tv']);
+const TALL = new Set(['angkot', 'sate_padang', 'balon', 'payung', 'gitar', 'lampu', 'tanaman', 'bunga', 'sepeda', 'tenda', 'piano', 'kipas', 'gerobak', 'motor', 'lampion', 'akuarium', 'tv']);
 // place the chosen props around the characters: low ones in front/side, tall ones behind
 export function addSceneProps(scene, names, P, groundY = 0, time = 'noon') {
   const list = (names || []).filter(n => PROPS[n]).slice(0, 5); if (!list.length) return () => { };

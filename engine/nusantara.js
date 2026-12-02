@@ -6,6 +6,7 @@ import { buildPed, animPed } from './world.js';
 
 export const NUSANTARA_INFO = {
   monas: {}, kotatua: {}, gedungsate: {}, malioboro: {}, tugujogja: {}, borobudur: {}, prambanan: {}, bromo: {}, joglo: {}, angkringan: { sit: true },
+  pantaipadang: {}, sitinurbaya: {}, masjidraya: {}, alhakim: {}, airmanis: {}, batangarau: {}, mandeh: {}, pasumpahan: {}, rumahmakan: { sit: true }, pasarraya: {},
   jamgadang: {}, rumahgadang: {}, danautoba: {}, ampera: {}, pura: {}, pasarterapung: {}, toraja: {}, komodo: {}, rajaampat: {}, honai: {},
 };
 
@@ -36,6 +37,30 @@ function gonjong(p, w, d, h, c, pos) { // curved horn roof (Minang): two stretch
   return g;
 }
 function boatShape(p, len, c, pos, rotY = 0) { const g = group(p, pos); g.rotation.y = rotY; box(g, len, 0.4, 0.9, c, [0, 0.2, 0], [0, 0, 0], { round: true }); for (const s of [-1, 1]) cone(g, 0.45, 0.7, c, [s * len / 2, 0.3, 0], 4, [0, 0, -s * Math.PI / 2], [1, 1, 0.9]); return g; }
+
+// ---- Padang helpers
+export function angkot(p, pos, rotY = 0, dyn) { // angkot Padang: loud colours, stickers, big rims, roof spoiler and lights
+  const g = group(p, pos); g.rotation.y = rotY; const body = ['#e8577a', '#3a8fd1', '#f2c94c', '#7fd04a'][Math.abs(Math.round(pos[0] * 3 + pos[2])) % 4];
+  box(g, 1.7, 1.5, 3.8, body, [0, 1.15, 0], [0, 0, 0], { round: true, roughness: 0.3, metalness: 0.3 }); box(g, 1.72, 0.55, 2.6, '#1b2430', [0, 1.55, -0.3]); box(g, 1.6, 0.5, 0.05, '#1b2430', [0, 1.55, 1.9]);
+  box(g, 1.74, 0.12, 3.82, '#ffffff', [0, 0.75, 0]); box(g, 1.74, 0.08, 3.82, '#1b1b1e', [0, 0.95, 0]);
+  const stk = canvasTex(256, 64, (c, w, h) => { c.fillStyle = body; c.fillRect(0, 0, w, h); c.font = 'bold 26px sans-serif'; c.fillStyle = '#ffffff'; c.strokeStyle = '#1b1b1e'; c.lineWidth = 4; c.strokeText('PADANG ★ BOSS', 14, 42); c.fillText('PADANG ★ BOSS', 14, 42); });
+  for (const s of [-1, 1]) mesh(new THREE.PlaneGeometry(2.6, 0.5), new THREE.MeshStandardMaterial({ map: stk }), g, [s * 0.87, 0.55, 0], [0, s * Math.PI / 2, 0], [1, 1, 1], false);
+  box(g, 1.5, 0.12, 0.6, '#1b1b1e', [0, 2.0, -1.7]); const lights = []; for (let i = 0; i < 6; i++) lights.push(ball(g, 0.06, new THREE.MeshBasicMaterial({ color: ['#ff3a3a', '#3affff', '#ffd23a'][i % 3] }), [-0.7 + i * 0.28, 1.95, 1.9]));
+  for (const [a, b] of [[-0.85, 1.2], [0.85, 1.2], [-0.85, -1.2], [0.85, -1.2]]) { cyl(g, 0.4, 0.4, 0.28, '#1b1b1e', [a, 0.4, b], 16, [0, 0, Math.PI / 2]); cyl(g, 0.26, 0.26, 0.3, M('#d9d9de', { metalness: 0.8, roughness: 0.2 }), [a, 0.4, b], 12, [0, 0, Math.PI / 2]); }
+  dyn && dyn.push((t) => lights.forEach((l, i) => l.visible = Math.sin(t * 8 + i) > 0));
+  return g;
+}
+export function sateCart(p, pos, rotY = 0, dyn) {
+  const g = group(p, pos); g.rotation.y = rotY; box(g, 1.6, 0.9, 0.7, '#c0392b', [0, 0.75, 0]); box(g, 1.7, 0.06, 0.8, '#f4f1ea', [0, 1.22, 0]); for (const a of [-0.7, 0.7]) box(g, 0.05, 0.9, 0.05, '#555', [a, 1.7, 0.3]); box(g, 1.8, 0.4, 0.06, '#f2c94c', [0, 2.2, 0.32]);
+  mesh(new THREE.PlaneGeometry(1.7, 0.36), new THREE.MeshStandardMaterial({ map: label('SATE PADANG', '#f2c94c', '#8b1a1a') }), g, [0, 2.2, 0.36], [0, 0, 0], [1, 1, 1], false);
+  box(g, 0.9, 0.1, 0.3, '#2a2a2e', [0.2, 1.3, -0.1]); for (let i = 0; i < 7; i++) { box(g, 0.02, 0.02, 0.35, '#c9a27a', [-0.1 + i * 0.08, 1.4, -0.1]); for (let k = 0; k < 3; k++) ball(g, 0.025, '#6b3a1a', [-0.1 + i * 0.08, 1.42, -0.2 + k * 0.08]); }
+  const smoke = []; const sm = M('#e9e6e1', { transparent: true, opacity: 0.4 }); for (let i = 0; i < 5; i++) smoke.push(ball(g, 0.15, sm, [0.2, 1.5, -0.1]));
+  dyn && dyn.push((t) => smoke.forEach((s, i) => { const u = (t * 0.4 + i / 5) % 1; s.position.set(0.2 + Math.sin(i + t) * 0.1, 1.45 + u * 1.2, -0.1); s.scale.setScalar(0.6 + u * 1.4); s.material.opacity = 0.4 * (1 - u); }));
+  for (let i = 0; i < 2; i++) mesh(new THREE.TorusGeometry(0.28, 0.05, 6, 16), M('#1b1b1e'), g, [-0.5 + i * 1.0, 0.28, 0.38]);
+  return g;
+}
+function bigLetters(p, text, pos, rotY, cols, h = 1.6) { const g = group(p, pos); g.rotation.y = rotY; [...text].forEach((ch, i) => { const t = canvasTex(64, 80, (c, w, H) => { c.fillStyle = cols[i % cols.length]; c.fillRect(0, 0, w, H); c.fillStyle = '#ffffff'; c.font = 'bold 64px sans-serif'; c.textAlign = 'center'; c.fillText(ch, w / 2, 64); }); box(g, h * 0.75, h, 0.3, new THREE.MeshStandardMaterial({ map: t }), [(i - (text.length - 1) / 2) * h * 0.82, h / 2 + 0.3, 0]); }); box(g, text.length * h * 0.82 + 0.4, 0.3, 0.6, '#9a958c', [0, 0.15, 0]); return g; }
+function mosqueAlHakim(p, pos, rotY = 0) { const g = group(p, pos); g.rotation.y = rotY; const w = M('#f6f4ef', { roughness: 0.6 }); box(g, 12, 6, 12, w, [0, 3, 0]); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) mesh(new THREE.PlaneGeometry(1.2, 3), M('#d4a017', { side: THREE.DoubleSide }), g, [-4.8 + i * 2.4, 3, s * 6.02], [0, 0, 0], [1, 1, 1], false); cyl(g, 3, 3, 1.4, w, [0, 6.7, 0], 24); ball(g, 3.2, w, [0, 8.2, 0], [1, 1.15, 1]); cone(g, 0.15, 1.4, '#d4a017', [0, 12.4, 0], 8); for (const [a, b] of [[-5, -5], [5, -5], [-5, 5], [5, 5]]) { ball(g, 1.3, w, [a, 6.6, b], [1, 1.1, 1]); const mn = group(g, [a * 1.4, 0, b * 1.4]); cyl(mn, 0.5, 0.6, 14, w, [0, 7, 0], 12); cyl(mn, 0.8, 0.8, 0.4, '#d4a017', [0, 11, 0], 12); ball(mn, 0.6, w, [0, 14.3, 0]); cone(mn, 0.08, 0.8, '#d4a017', [0, 15.2, 0], 6); } return g; }
 
 export function buildNusantara(scene, cfg = {}) {
   const kind = cfg.set, time = cfg.time || 'noon', night = time === 'night';
@@ -132,6 +157,86 @@ export function buildNusantara(scene, cfg = {}) {
     for (const p of seats) { const b = group(root, [p[0], 0, p[2]]); box(b, 0.5, 0.05, 0.4, '#8b5a3c', [0, 0.42, 0]); for (const [a, c] of [[-0.2, -0.15], [0.2, -0.15], [-0.2, 0.15], [0.2, 0.15]]) box(b, 0.04, 0.42, 0.04, '#5a3c28', [a, 0.21, c]); }
     people(root, [[-3.4, -2.2, 1.2], [3.2, 1.0, -2], [2.4, -2.5, 0.4]], dyn, null); for (let i = 0; i < 4; i++) lamp(-10 + i * 7, 3, 3.6);
     for (let i = 0; i < 6; i++) box(root, 5, 6, 5, ['#c9a98a', '#a9b8c9', '#d9c4a1'][i % 3], [-15 + i * 6, 3, -9]);
+  } else if (kind === 'pantaipadang') {
+    ground(root, paving('#cfc8b8', '#bcb4a2'), '#ffffff', 30);
+    const beach = mesh(new THREE.PlaneGeometry(200, 14), M('#d8c49a', { map: noise('#d8c49a', ['#cdb98c', '#e2d0a8'], 1600, 21), roughness: 1 }), root, [0, 0.005, 14], [-Math.PI / 2, 0, 0]); beach.castShadow = false;
+    water(root, '#2f86b5', [0, 60], [240, 80], dyn, -0.25); box(root, 200, 0.5, 0.4, '#9a958c', [0, 0.25, 6.6]);
+    bigLetters(root, 'PADANG', [14, 0, 4.8], -Math.PI / 2 + 0.4, ['#e3262e', '#f2c94c', '#3a8fd1', '#7fb35a', '#e8577a', '#f08a3c']);
+    const md = group(root, [24, 0, -4]); cyl(md, 2, 2.4, 1.2, '#e9e5dc', [0, 0.6, 0], 20); cyl(md, 0.5, 0.7, 9, '#f4f1ea', [0, 5.5, 0], 12); const dove = group(md, [0, 10.4, 0]); ball(dove, 0.7, '#ffffff', [0, 0, 0], [1.6, 0.8, 0.8]); ball(dove, 0.35, '#ffffff', [1.1, 0.35, 0]); for (const s of [-1, 1]) box(dove, 1.2, 0.08, 1.8, '#ffffff', [-0.2, 0.5, s * 0.9], [s * 0.5, 0, 0]);
+    for (let i = 0; i < 5; i++) { const x = -10 + i * 4.5, st = group(root, [x, 0, -4]); box(st, 2.4, 1.0, 1.0, '#8b5a3c', [0, 0.5, 0]); for (const a of [-1.1, 1.1]) box(st, 0.06, 2.4, 0.06, '#5a3c28', [a, 1.2, 0.45]); box(st, 2.8, 0.06, 1.4, ['#e94b3c', '#f2c94c', '#3a8fd1', '#7fb35a', '#e8577a'][i], [0, 2.4, 0.2], [0.15, 0, 0]); mesh(new THREE.PlaneGeometry(2.2, 0.4), new THREE.MeshStandardMaterial({ map: label(['JAGUNG BAKAR', 'KELAPA MUDO', 'PISANG BAKAR', 'ES TEBU', 'SATE PADANG'][i], '#fff3d6', '#8b1a1a') }), st, [0, 1.75, 0.52], [0, 0, 0], [1, 1, 1], false); }
+    for (let i = 0; i < 6; i++) { const u = group(root, [-12 + i * 5, 0, 10 + (i % 2)]); cyl(u, 0.03, 0.03, 2.2, '#eee', [0, 1.1, 0], 6); mesh(new THREE.ConeGeometry(1.2, 0.5, 10, 1, true), M(['#e94b3c', '#3a8fd1', '#f2c94c'][i % 3], { side: THREE.DoubleSide }), u, [0, 2.2, 0]); box(u, 1.4, 0.08, 0.6, '#7fb3c9', [0, 0.3, 0.8]); }
+    palm(root, -6, 7.8, 1.1, 0.2); palm(root, 6, 8.2, 1.2, -0.15); for (let i = 0; i < 4; i++) lamp(-9 + i * 6, 6.2, 3.4);
+    people(root, [[-3, -2.8, 0], [4, 9.5, 2.6], [-8, 11, 1.4], [10, 9, -2]], dyn, [0, 3, 10]);
+  } else if (kind === 'sitinurbaya') {
+    ground(root, paving('#b9b1a2', '#a79f8f'), '#ffffff', 30); water(root, '#4f6f6a', [0, 34], [240, 50], dyn, -0.6); box(root, 200, 1.0, 0.4, '#9a958c', [0, 0.2, 9]);
+    const br = group(root, [26, 0, 26]); br.rotation.y = 0; const deck = M('#9aa0a8'); box(br, 6, 0.8, 60, deck, [0, 6, 0]); for (const z of [-24, -8, 8, 24]) box(br, 2.4, 7, 2.4, '#7d838c', [0, 2.5, z]); for (const s of [-1, 1]) { for (let i = 0; i < 30; i++) box(br, 0.08, 1.0, 0.08, '#d4d4d8', [s * 2.9, 6.8, -29 + i * 2]); box(br, 0.1, 0.1, 60, '#d4d4d8', [s * 2.9, 7.3, 0]); }
+    const lights = []; for (let i = 0; i < 12; i++) for (const s of [-1, 1]) { const b = ball(br, 0.18, new THREE.MeshBasicMaterial({ color: ['#ff5a5a', '#ffd24a', '#6fd0ff', '#ff8ad8'][i % 4] }), [s * 2.9, 7.6, -27 + i * 5]); lights.push(b); } dyn.push((t) => lights.forEach((b, i) => b.visible = !night || Math.sin(t * 3 + i * 0.7) > -0.5));
+    const gp = group(root, [12, 0, 50]); ball(gp, 16, '#3f6a46', [0, -4, 0], [1.6, 1, 1]); hills(root, ['#4f7a52', '#5f8a5a'], 90, 10, 24, 21);
+    for (let i = 0; i < 5; i++) { const b = boatShape(root, 6, ['#2f5d82', '#c0392b', '#2f8f5a', '#e9b44c', '#7d4fa0'][i], [-14 + i * 6, -0.6, 16 + (i % 2) * 3], Math.PI / 2 * 0); box(b, 2.6, 1.2, 0.9, '#f4f1ea', [0.4, 0.9, 0]); dyn.push((t) => { b.position.y = -0.6 + Math.sin(t + i) * 0.05; }); }
+    for (let i = 0; i < 3; i++) { const st = group(root, [-6 + i * 3.6, 0, -3.6]); box(st, 1.6, 0.9, 0.8, '#5a3c28', [0, 0.45, 0]); cyl(st, 0.35, 0.35, 0.1, '#333', [0, 0.95, 0], 14); const L = new THREE.PointLight('#ff9a3c', night ? 2 : 0.5, 4, 2); L.position.set(0, 1.4, 0); st.add(L); for (let k = 0; k < 4; k++) cyl(st, 0.05, 0.05, 0.3, '#f2c94c', [-0.12 + k * 0.08, 1.05, 0], 8, [0, 0, Math.PI / 2]); }
+    sign(root, 'JEMBATAN SITI NURBAYA', [-8, 2.2, 2], 0.8, '#1e3a5a', '#ffffff', 5); for (let i = 0; i < 4; i++) lamp(-9 + i * 6, 8.4, 3.4); people(root, [[-6, -2.4, 0], [6, 7, -1.2], [-2, 7.5, 2.8]], dyn, [0, 4, 9]);
+  } else if (kind === 'masjidraya') {
+    ground(root, paving('#e9e5dc', '#d8d2c4'), '#ffffff', 40);
+    const m = group(root, [26, 0, 2]); const w = M('#f6f4ef'), tile = M('#3a3d42'), gold = M('#d4a017', { metalness: 0.5, roughness: 0.4 });
+    for (let i = 0; i < 4; i++) box(m, 26 - i * 1.2, 0.35, 26 - i * 1.2, '#d8d2c4', [0, 0.17 + i * 0.35, 0]);
+    box(m, 20, 8, 20, w, [0, 5.4, 0]); for (let i = 0; i < 6; i++) for (const [x, z, ry] of [[-10.02, 0, Math.PI / 2], [10.02, 0, -Math.PI / 2]]) mesh(new THREE.PlaneGeometry(1.6, 4), M('#2f5d82', { side: THREE.DoubleSide }), m, [x, 5.4, -7.5 + i * 3], [0, ry, 0], [1, 1, 1], false);
+    const geo = new THREE.BufferGeometry(); const top = 9.4, peak = 18, half = 11.5; const v = [-half, top, -half, half, top, -half, half, top, half, -half, top, half, 0, top + 3, 0, -half * 1.35, peak, -half * 1.35, half * 1.35, peak, -half * 1.35, half * 1.35, peak, half * 1.35, -half * 1.35, peak, half * 1.35];
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); geo.setIndex([0, 4, 1, 1, 4, 2, 2, 4, 3, 3, 4, 0, 0, 1, 5, 1, 6, 5, 1, 2, 6, 2, 7, 6, 2, 3, 7, 3, 8, 7, 3, 0, 8, 0, 5, 8]); geo.computeVertexNormals();
+    mesh(geo, M('#4f5866', { side: THREE.DoubleSide, roughness: 0.45, metalness: 0.3 }), m, [0, 0, 0]); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) cone(m, 0.25, 1.6, gold, [a * half * 1.35, peak + 0.6, b * half * 1.35], 8);
+    for (let i = 0; i < 8; i++) for (const s of [-1, 1]) mesh(new THREE.PlaneGeometry(2, 0.6), M('#d4a017', { side: THREE.DoubleSide }), m, [-8 + i * 2.3, 8.6, s * 10.03], [0, 0, 0], [1, 1, 1], false);
+    for (let i = 0; i < 8; i++) tree(root, -12 + i * 3.4, i % 2 ? -10 : 11, 1.1); people(root, [[6, -4, 0.5], [-5, 3, 2], [9, 5, -1.6]], dyn, [0, -7, 8]); sign(root, 'MASJID RAYA SUMATERA BARAT', [-6, 1.8, -3], 0.8, '#2f5d3a', '#ffffff', 5.5);
+  } else if (kind === 'alhakim') {
+    ground(root, paving('#e9e5dc', '#d8d2c4'), '#ffffff', 30);
+    const beach = mesh(new THREE.PlaneGeometry(200, 12), M('#d8c49a', { roughness: 1 }), root, [0, 0.005, 12], [-Math.PI / 2, 0, 0]); beach.castShadow = false; water(root, '#2f86b5', [0, 58], [240, 80], dyn, -0.25);
+    mosqueAlHakim(root, [24, 0, 0], 0); for (const [x, z] of [[-6, 7], [8, 8], [-10, -6]]) palm(root, x, z, 1.1); people(root, [[6, -3, 0.5], [-4, 4, 2]], dyn, [0, -6, 8]); sign(root, 'MASJID AL-HAKIM', [-6, 1.6, -3], 0.8, '#d4a017', '#ffffff', 3.6);
+  } else if (kind === 'airmanis') {
+    ground(root, noise('#cdb487', ['#c0a678', '#d9c398', '#a89270'], 3000, 22), '#ffffff', 30); water(root, '#3f8fb5', [0, 62], [240, 90], dyn, -0.2);
+    const rock = M('#6f6a62', { roughness: 1 }), rock2 = M('#5f5a54', { roughness: 1 });
+    const mk = group(root, [14, 0, 4]); mk.rotation.y = -Math.PI / 2; mk.scale.setScalar(1.7); ball(mk, 1.4, rock, [0, 0.7, 0], [1, 0.6, 1.6]); ball(mk, 0.9, rock, [0, 1.5, 0.6], [1, 1.2, 0.9]); ball(mk, 0.5, rock, [0, 2.5, 1.1]); for (const s of [-1, 1]) ball(mk, 0.3, rock, [s * 0.7, 1.6, 1.2], [0.8, 1.6, 0.8]); ball(mk, 0.9, rock2, [0, 0.4, -1.6], [1.2, 0.5, 1.4]);
+    for (let i = 0; i < 8; i++) box(root, 1.2 + (i % 3) * 0.6, 0.6 + (i % 2) * 0.5, 2.5, i % 2 ? rock : rock2, [18 + i * 1.6, 0.3, 8 + Math.sin(i) * 2], [0, i * 0.4, 0.1]);
+    for (let i = 0; i < 3; i++) box(root, 0.3, 3 + i, 0.3, rock2, [21 + i * 2, 1.5, 12], [0.2, 0, 0.3 - i * 0.2]);
+    const isl = group(root, [10, -1, 38]); ball(isl, 8, '#3f8a45', [0, 0, 0], [1.4, 0.6, 1]); palm(isl, -2, 0, 1.4); palm(isl, 3, -1, 1.2);
+    hills(root, ['#4f7a52', '#5f8a5a'], 60, 8, 26, 22, -3); for (const [x, z] of [[-6, -4], [-9, 5], [5, -8]]) palm(root, x, z, 1.1); people(root, [[8, 2, -1.6], [-4, 4, 2]], dyn, null); sign(root, 'BATU MALIN KUNDANG', [-5, 1.6, -2], 0.8, '#5a3c28', '#f2d9a6', 4);
+  } else if (kind === 'batangarau') {
+    ground(root, paving('#a9a091', '#978e7f'), '#ffffff', 30); water(root, '#5a6f66', [0, 30], [240, 40], dyn, -0.6); box(root, 200, 1.0, 0.4, '#8a857c', [0, 0.2, 9]);
+    const cols = ['#e9dcc2', '#d9c4a1', '#c9b8a0', '#f1e4c8'];
+    for (let i = 0; i < 6; i++) { const b = group(root, [8 + i * 6.2, 0, -6]); box(b, 6, 7, 5, cols[i % 4], [0, 3.5, 0]); mesh(new THREE.ConeGeometry(4.5, 2, 4), M('#7a4a3a'), b, [0, 8, 0], [0, Math.PI / 4, 0], [1, 1, 0.8]); for (let f = 0; f < 2; f++) for (let k = 0; k < 3; k++) box(b, 0.9, 1.6, 0.1, '#3f5a4a', [-1.8 + k * 1.8, 2 + f * 3, 2.55]); }
+    const kl = group(root, [-10, 0, -6]); box(kl, 7, 4, 5, '#c0392b', [0, 2, 0]); const rf = group(kl, [0, 4.6, 0]); box(rf, 8, 0.3, 6, '#2f6a3a', [0, 0, 0]); for (const s of [-1, 1]) cone(rf, 0.4, 1.4, '#2f6a3a', [s * 4.2, 0.5, 0], 6, [0, 0, -s * 1.2]); for (const x of [-2, 2]) { const ln = group(kl, [x, 3, 2.6]); cyl(ln, 0.01, 0.01, 0.4, '#222', [0, 0.4, 0], 4); ball(ln, 0.28, M('#e3262e', { emissive: '#ff3a2a', emissiveIntensity: 0.6 }), [0, 0, 0], [1, 1.2, 1]); }
+    for (let i = 0; i < 3; i++) { const b = boatShape(root, 5, ['#2f5d82', '#c0392b', '#e9b44c'][i], [-6 + i * 8, -0.6, 14], 0); dyn.push((t) => { b.position.y = -0.6 + Math.sin(t + i) * 0.05; }); }
+    for (let i = 0; i < 4; i++) lamp(-9 + i * 6, 8.4, 3.4, '#1b1b1e'); people(root, [[6, -2.8, 0], [-6, 2, 1.5]], dyn, [0, 5, 9]); sign(root, 'KOTA TUA PADANG', [-5, 1.8, 3], 0.8, '#3a2a20', '#f2d9a6', 3.6);
+  } else if (kind === 'mandeh') {
+    const top = mesh(new THREE.CircleGeometry(4.2, 32), M('#6f9a3e', { map: noise('#6f9a3e', ['#64903a', '#7aa648'], 1600, 23), roughness: 1 }), root, [0, 0, 0], [-Math.PI / 2, 0, 0]); top.castShadow = false;
+    const deck = box(root, 7, 0.2, 5, '#a97c52', [0, -0.1, 0]); for (let i = 0; i < 14; i++) box(root, 0.08, 1.0, 0.08, '#6b4a32', [3.4, 0.5, -2.4 + i * 0.36]); box(root, 0.1, 0.08, 5, '#6b4a32', [3.4, 1.0, 0]);
+    cyl(root, 4.3, 7, 40, M('#4f7a3e', { roughness: 1 }), [0, -20.05, 0], 28); cone(root, 30, 38, M('#4f7a3e', { roughness: 1 }), [-26, -21, 0], 24);
+    water(root, '#2ec4c4', [80, 0], [160, 240], dyn, -40); const deep = mesh(new THREE.PlaneGeometry(240, 240), M('#1f8fb0'), root, [60, -41, 0], [-Math.PI / 2, 0, 0]); deep.castShadow = false;
+    const r = rng(31); for (let i = 0; i < 16; i++) { const x = 30 + r() * 80, z = -60 + r() * 120, s = 3 + r() * 8; const g = group(root, [x, -40, z]); ball(g, s, '#3f8a45', [0, 0, 0], [1.4, 0.7, 1]); ball(g, s * 0.5, '#e9dcb0', [s * 0.8, -0.3 * s, 0], [1, 0.3, 1]); }
+    hills(root, ['#4f7a52', '#5f8a5a'], 120, 10, 30, 23, -40);
+    const sg = group(root, [-2, 0, -2.4]); for (const a of [-1.2, 1.2]) cyl(sg, 0.06, 0.06, 2.4, '#6b4a32', [a, 1.2, 0], 6); mesh(new THREE.PlaneGeometry(2.6, 0.6), new THREE.MeshStandardMaterial({ map: label('PUNCAK MANDEH', '#2f6a3a', '#ffffff'), side: THREE.DoubleSide }), sg, [0, 2.1, 0], [0, 0, 0], [1, 1, 1], false);
+  } else if (kind === 'pasumpahan') {
+    ground(root, noise('#f2ead6', ['#e9dfc6', '#fbf5e6'], 1600, 24), '#ffffff', 30);
+    water(root, '#3fd0c8', [0, 40], [240, 60], dyn, -0.15); water(root, '#3fd0c8', [40, 0], [60, 240], dyn, -0.15); const deep = mesh(new THREE.PlaneGeometry(400, 400), M('#1f8fb0'), root, [0, -1.2, 0], [-Math.PI / 2, 0, 0]); deep.castShadow = false;
+    for (const [x, z] of [[-6, -4], [-9, 2], [-4, -9], [-12, -8], [4, -8]]) palm(root, x, z, 1.1 + (x % 2) * 0.1, 0.12);
+    hills(root, ['#3f8a45'], 30, 3, 14, 24, -4); const isl = group(root, [30, -1, 22]); ball(isl, 6, '#3f8a45', [0, 0, 0], [1.6, 0.7, 1]);
+    for (let i = 0; i < 3; i++) { const b = boatShape(root, 4.5, ['#f4f1ea', '#3a8fd1', '#e9b44c'][i], [10 + i * 4, -0.3, 10 + i * 2], 0.4 + i * 0.3); dyn.push((t) => { b.position.y = -0.3 + Math.sin(t * 1.2 + i) * 0.05; }); }
+    const hm = group(root, [-6, 0, -4]); box(hm, 2.6, 0.04, 0.6, '#e8577a', [2.5, 1.0, 0.2], [0, 0.3, 0.1]); sign(root, 'PULAU PASUMPAHAN', [-4, 1.4, 3], 0.8, '#2f5d82', '#ffffff', 3.6); people(root, [[6, 6, -1.6], [-3, 5, 2]], dyn, null);
+  } else if (kind === 'rumahmakan') {
+    const fl = mesh(new THREE.PlaneGeometry(10, 10), M('#ffffff', { map: paving('#e9e1d3', '#d8cfbe') }), root, [0, 0, 0], [-Math.PI / 2, 0, 0]); fl.castShadow = false;
+    const wm = M('#f1e4c8'); for (const [w, pos, ry] of [[10, [0, 1.8, -5], 0], [10, [-5, 1.8, 0], Math.PI / 2], [10, [5, 1.8, 0], -Math.PI / 2], [10, [0, 1.8, 5], Math.PI]]) mesh(new THREE.PlaneGeometry(w, 3.6), wm, root, pos, [0, ry, 0], [1, 1, 1], false);
+    const front = group(root, [0, 0, -4.6]); box(front, 6, 1.0, 1.0, '#7a2a1a', [0, 0.5, 0]); box(front, 6, 1.3, 0.9, M('#dff0f7', { transparent: true, opacity: 0.35 }), [0, 1.65, 0]);
+    const dishes = [['#7a3a1a', 'rendang'], ['#e9b44c', 'gulai'], ['#c0392b', 'balado'], ['#6b8f5a', 'daun ubi'], ['#d4a017', 'ayam pop'], ['#8b5a3c', 'dendeng']];
+    for (let col = 0; col < 6; col++) for (let k = 0; k < 4; k++) { const x = -2.5 + col * 1.0, y = 1.05 + k * 0.28; cyl(front, 0.3 - k * 0.04, 0.26 - k * 0.04, 0.05, '#f4f1ea', [x, y, 0], 16); ball(front, 0.18 - k * 0.025, dishes[col][0], [x, y + 0.06, 0], [1, 0.45, 1]); }
+    gonjong(root, 9, 1.2, 1.6, '#7a2a1a', [0, 3.2, -4.8]); mesh(new THREE.PlaneGeometry(3.6, 0.6), new THREE.MeshStandardMaterial({ map: label('RUMAH MAKAN SEDERHANA', '#7a2a1a', '#f2c94c', 384) }), root, [0, 3.05, -4.95], [0, 0, 0], [1, 1, 1], false);
+    for (const [x, z] of [[3.2, 2.6], [-3.2, 2.8]]) { box(root, 1.6, 0.05, 0.8, '#8b5a3c', [x, 0.74, z]); for (const [a, b] of [[-0.7, -0.3], [0.7, -0.3], [-0.7, 0.3], [0.7, 0.3]]) box(root, 0.05, 0.74, 0.05, '#5a3c28', [x + a, 0.37, z + b]); for (let i = 0; i < 5; i++) { cyl(root, 0.1, 0.08, 0.03, '#f4f1ea', [x - 0.6 + i * 0.3, 0.78, z], 12); ball(root, 0.06, dishes[i][0], [x - 0.6 + i * 0.3, 0.8, z], [1, 0.5, 1]); } }
+    people(root, [[1.2, -3.9, 0]], dyn, null); people(root, [[3.2, 3.3, Math.PI], [-3.2, 3.5, Math.PI]], dyn, null);
+    for (const p of seats) { const c = group(root, [p[0], 0, p[2]]); box(c, 0.44, 0.05, 0.42, '#8b5a3c', [0, 0.42, 0]); for (const [a, b] of [[-0.18, -0.17], [0.18, -0.17], [-0.18, 0.17], [0.18, 0.17]]) box(c, 0.04, 0.42, 0.04, '#5a3c28', [a, 0.21, b]); }
+    if (seats.length) { const m = [(seats[0][0] + seats[1][0]) / 2, (seats[0][2] + seats[1][2]) / 2]; box(root, 0.7, 0.05, 0.7, '#8b5a3c', [m[0] + 0.45, 0.72, m[1] - 0.28]); cyl(root, 0.05, 0.05, 0.7, '#5a3c28', [m[0] + 0.45, 0.36, m[1] - 0.28], 8); for (let i = 0; i < 4; i++) { cyl(root, 0.09, 0.07, 0.03, '#f4f1ea', [m[0] + 0.3 + (i % 2) * 0.3, 0.76, m[1] - 0.4 + Math.floor(i / 2) * 0.25], 12); ball(root, 0.05, dishes[i][0], [m[0] + 0.3 + (i % 2) * 0.3, 0.78, m[1] - 0.4 + Math.floor(i / 2) * 0.25], [1, 0.5, 1]); } }
+    const L = new THREE.PointLight('#fff1de', 2.4, 14, 1.6); L.position.set(0, 3, 0); root.add(L);
+  } else if (kind === 'pasarraya') {
+    ground(root, paving('#9a958c', '#86817a'), '#ffffff', 30); const road = mesh(new THREE.PlaneGeometry(200, 8), M('#3d3f44'), root, [0, 0.01, 7], [-Math.PI / 2, 0, 0]); road.castShadow = false;
+    const pr = group(root, [22, 0, -2]); pr.rotation.y = -Math.PI / 2; box(pr, 30, 9, 10, '#e9dcc2', [0, 4.5, 0]); for (let f = 0; f < 2; f++) for (let i = 0; i < 10; i++) box(pr, 2, 2.4, 0.1, '#5a6f7a', [-13 + i * 2.9, 2.2 + f * 4, 5.05]); gonjong(pr, 14, 6, 4, '#7a2a1a', [0, 9.4, 0]); sign(pr, 'PASAR RAYA PADANG', [0, 8.3, 5.1], 0, '#7a2a1a', '#f2c94c', 6);
+    const tarp = ['#e94b3c', '#3a8fd1', '#f2c94c', '#6b8f5a']; for (let i = 0; i < 6; i++) { const st = group(root, [-10 + i * 3.4, 0, -3.8]); box(st, 2.6, 0.8, 1.0, '#8b5a3c', [0, 0.4, 0]); box(st, 3, 0.06, 1.6, tarp[i % 4], [0, 2.3, 0.2], [0.14, 0, 0]); for (const a of [-1.2, 1.2]) box(st, 0.06, 2.3, 0.06, '#5a3c28', [a, 1.15, 0.5]); for (let k = 0; k < 12; k++) ball(st, 0.08, ['#e94b3c', '#f2c94c', '#7fb35a', '#c0392b'][(k + i) % 4], [-1.0 + (k % 6) * 0.4, 0.88, -0.2 + Math.floor(k / 6) * 0.35]); }
+    const a1 = angkot(root, [-4, 0, 6.2], Math.PI / 2, dyn); const a2 = angkot(root, [5, 0, 8.2], -Math.PI / 2, dyn); dyn.push((t) => { a2.position.x = 30 - ((t * 5) % 60); });
+    people(root, [[-6, -2.2, 0], [3, -2.4, 0.4], [8, -1.5, -1], [-9, 1.5, 2]], dyn, [0, 2.8, 12]);
   } else if (kind === 'jamgadang') {
     ground(root, paving('#d8d2c4', '#c4bdae'), '#ffffff', 40);
     const g = group(root, [16, 0, 3]); box(g, 7, 1, 7, '#e9e5dc', [0, 0.5, 0]); box(g, 5, 22, 5, '#f4f1ea', [0, 12, 0]); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; const cg = group(g, [Math.sin(a) * 2.52, 18.5, Math.cos(a) * 2.52]); cg.rotation.y = a; cyl(cg, 1.6, 1.6, 0.1, '#ffffff', [0, 0, 0], 28, [Math.PI / 2, 0, 0]); box(cg, 0.12, 1.1, 0.05, '#1b1b1e', [0, 0.45, 0.08]); box(cg, 0.8, 0.12, 0.05, '#1b1b1e', [0.35, 0, 0.08]); }
@@ -212,5 +317,5 @@ export function buildNusantara(scene, cfg = {}) {
     const fire = group(root, [4, 0, 5]); const fl = cone(fire, 0.3, 0.8, new THREE.MeshBasicMaterial({ color: '#ffa23a' }), [0, 0.4, 0], 8); const L = new THREE.PointLight('#ff9a3c', 2.5, 8, 2); L.position.set(0, 0.8, 0); fire.add(L); dyn.push((t) => { fl.scale.y = 1 + Math.sin(t * 13) * 0.25; });
     people(root, [[6, -3, 0.5], [-4, 4, 2]], dyn, null);
   }
-  return { CURB: -1e9, ROADW: 0, cat: null, bounds: 0, groundAt: () => 0, update(t) { dyn.forEach(f => f(t)); } };
+  return { CURB: -1e9, ROADW: 0, cat: null, bounds: kind === 'rumahmakan' ? 4.4 : 0, groundAt: () => 0, update(t) { dyn.forEach(f => f(t)); } };
 }

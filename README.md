@@ -51,10 +51,10 @@ Koordinat: meter. Trotoar utama x −2.7…2.7 (karakter jalan ke arah +z). Toko
 `"world": {"set": "<set>", "time": "...", "seats": [[x,0,z],[x,0,z]], "pair": [[x,0,z],[x,0,z]], "sceneProps": ["kue","balon"]}`
 - Luar ruangan: `taman`, `pantai`, `halte`, `pasar`, `stasiun`, `rooftop`, `sawah`, `lapangan`, `kemah` (bisa duduk di batang kayu). Dalam ruangan (lantai y=0, dinding menghadap ke dalam, kamera dijepit di dalam ruangan): `rumah`, `kamar`, `dapur`, `kafe`, `warung`, `minimarket`, `perpustakaan`, `klinik`, `kelas`, `kantor`.
 - `seats`: posisi dua tokoh yang duduk; kursi otomatis diletakkan di bawahnya (pakai aksi `sit` dari t = -1).
-- `sceneProps` (maks 5, juga bisa di set `city`): bunga, kue, balon, gitar, laptop, buku, sepeda, payung, kado, belanja, bola, koper, kucing, anjing, sandal, tanaman, lampu, meja, lilin, api_unggun, tenda, piano, kipas, akuarium, kardus, motor, gerobak, boneka, tv, lampion.
+- `sceneProps` (maks 5, juga bisa di set `city`): bunga, kue, balon, gitar, laptop, buku, sepeda, payung, kado, belanja, bola, koper, kucing, anjing, sandal, tanaman, lampu, meja, lilin, api_unggun, tenda, piano, kipas, akuarium, kardus, motor, gerobak, boneka, tv, lampion, angkot (angkot Padang), sate_padang.
 
 ### Lokasi ikonik Indonesia (`engine/nusantara.js`)
-`"world": {"set": "<lokasi>", "time": "...", "seats": [...]}`: monas, kotatua, gedungsate, malioboro, tugujogja, borobudur, prambanan, bromo, joglo, angkringan (bisa duduk), jamgadang, rumahgadang, danautoba, ampera, pura, pasarterapung, toraja, komodo, rajaampat, honai. Tokoh berdiri dekat titik (0,0,0); ikon tempat ada di sisi +x. Untuk shot pembuka yang memperlihatkan ikonnya, pakai `custom` dengan `tgt` ke arah ikon dan `free: true`.
+`"world": {"set": "<lokasi>", "time": "...", "seats": [...]}`: Padang: pantaipadang, sitinurbaya, masjidraya, alhakim, airmanis (Batu Malin Kundang), batangarau, mandeh, pasumpahan, rumahmakan (bisa duduk), pasarraya. Lainnya: monas, kotatua, gedungsate, malioboro, tugujogja, borobudur, prambanan, bromo, joglo, angkringan (bisa duduk), jamgadang, rumahgadang, danautoba, ampera, pura, pasarterapung, toraja, komodo, rajaampat, honai. Tokoh berdiri dekat titik (0,0,0); ikon tempat ada di sisi +x. Untuk shot pembuka yang memperlihatkan ikonnya, pakai `custom` dengan `tgt` ke arah ikon dan `free: true`.
 
 ### Suasana dan kejadian (`engine/suasana.js`)
 `"world": {..., "atmos": {"suasana": "hujan", "inside": false, "center": [x,z], "events": [{"t": 4.2, "k": "petir"}]}}`
