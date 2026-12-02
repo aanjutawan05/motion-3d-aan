@@ -385,6 +385,48 @@ export class Character {
     }
   }
 
+  // ---------- vehicles and held items (built once, shown when used) ----------
+  vehicleMesh(type) {
+    this.veh = this.veh || {}; if (this.veh[type]) return this.veh[type];
+    const g = group(this.root); this.veh[type] = g; g.wheels = [];
+    const wheel = (z, r, c = '#1b1b1e') => { const w = group(g, [0, r, z]); mesh(new THREE.TorusGeometry(r, r * 0.16, 8, 22), M(c, { roughness: 0.7 }), w, [0, 0, 0], [0, Math.PI / 2, 0]); for (let i = 0; i < 6; i++) mesh(new THREE.BoxGeometry(0.008, r * 1.9, 0.008), M('#b9bcc2', { metalness: 0.8 }), w, [0, 0, 0], [i * Math.PI / 6, 0, 0]); g.wheels.push({ w, r }); };
+    if (type === 'sepeda') {
+      const fm = M('#2f86c4', { roughness: 0.4, metalness: 0.3 }); wheel(0.52, 0.32); wheel(-0.5, 0.32);
+      mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.95), fm, g, [0, 0.62, 0.02], [Math.PI / 2 - 0.25, 0, 0]); mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.62), fm, g, [0, 0.55, -0.22], [0.35, 0, 0]); mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.7), fm, g, [0, 0.62, 0.46], [-0.3, 0, 0]);
+      mesh(new RoundedBoxGeometry(0.11, 0.04, 0.24, 2, 0.015), M('#1b1b1e'), g, [0, 0.9, -0.22]); mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.5), M('#2a2a2e'), g, [0, 1.0, 0.4], [0, 0, Math.PI / 2]);
+      g.crank = group(g, [0, 0.32, 0.0]); mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 16), M('#b9bcc2', { metalness: 0.8 }), g.crank, [0, 0, 0], [0, 0, Math.PI / 2]);
+      g.seatY = 0.93; g.seatZ = -0.22; g.grip = [0.24, 1.0, 0.4]; g.pedal = true; g.lean = 0.32;
+    } else if (type === 'motor') {
+      const bm = M('#c0392b', { roughness: 0.35, metalness: 0.3 }); wheel(0.62, 0.29); wheel(-0.62, 0.29);
+      mesh(new RoundedBoxGeometry(0.34, 0.32, 1.0, 3, 0.08), bm, g, [0, 0.52, 0.02]); mesh(new RoundedBoxGeometry(0.3, 0.1, 0.62, 2, 0.04), M('#1b1b1e'), g, [0, 0.74, -0.16]); mesh(new RoundedBoxGeometry(0.3, 0.4, 0.16, 2, 0.05), bm, g, [0, 0.72, 0.5], [-0.35, 0, 0]);
+      mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.66), M('#2a2a2e'), g, [0, 0.98, 0.52], [0, 0, Math.PI / 2]); mesh(new THREE.SphereGeometry(0.06, 12, 8), M('#fff3d0', { emissive: '#ffd890', emissiveIntensity: 0.6 }), g, [0, 0.8, 0.64]);
+      mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.4), M('#b9bcc2', { metalness: 0.8 }), g, [0.14, 0.32, -0.45], [Math.PI / 2, 0, 0]);
+      g.seatY = 0.8; g.seatZ = -0.16; g.grip = [0.3, 0.98, 0.5]; g.peg = [0.19, 0.32, 0.04]; g.lean = 0.2;
+    } else if (type === 'skuter') {
+      wheel(0.42, 0.1, '#2a2a2e'); wheel(-0.36, 0.1, '#2a2a2e'); mesh(new RoundedBoxGeometry(0.14, 0.04, 0.72, 2, 0.015), M('#2a2a2e'), g, [0, 0.14, 0.03]);
+      mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.95), M('#c9ccd2', { metalness: 0.7 }), g, [0, 0.6, 0.42], [-0.1, 0, 0]); mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.46), M('#1b1b1e'), g, [0, 1.06, 0.47], [0, 0, Math.PI / 2]);
+      g.stand = 0.15; g.grip = [0.22, 1.05, 0.46]; g.lean = 0.08;
+    } else {
+      mesh(new RoundedBoxGeometry(0.22, 0.03, 0.8, 2, 0.012), M('#e94b3c'), g, [0, 0.1, 0]); for (const z of [-0.28, 0.28]) for (const x of [-0.07, 0.07]) mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 10), M('#f2f2f0'), g, [x, 0.04, z], [0, 0, Math.PI / 2]);
+      g.stand = 0.12; g.lean = 0.12; g.board = true;
+    }
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
+  }
+  itemMesh(item) {
+    this.itm = this.itm || {}; if (this.itm[item]) return this.itm[item];
+    const R = this.arms.find(a => a.sx < 0).hand, ch = this.chest; let g;
+    if (['telepon', 'main_hp', 'selfie'].includes(item)) { g = group(R, [0, -0.06, 0.03]); mesh(new RoundedBoxGeometry(0.045, 0.09, 0.01, 2, 0.005), M('#1b1b1e', { roughness: 0.3 }), g, [0, 0, 0], [0.2, 0, 0]); mesh(new THREE.PlaneGeometry(0.038, 0.078), M('#6fb8e8', { emissive: '#6fb8e8', emissiveIntensity: 0.6 }), g, [0, 0, 0.006], [0.2, 0, 0], [1, 1, 1], false); }
+    else if (item === 'minum') { g = group(R, [0, -0.07, 0.04]); mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.1, 14), M('#f4f1ea'), g, [0, 0, 0]); mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.01, 14), M('#6b3a1a'), g, [0, 0.045, 0]); }
+    else if (item === 'makan_es') { g = group(R, [0, -0.06, 0.04]); mesh(new THREE.ConeGeometry(0.03, 0.1, 12), M('#d9a45a'), g, [0, 0, 0], [Math.PI, 0, 0]); mesh(new THREE.SphereGeometry(0.035, 12, 8), M('#f6b6c8'), g, [0, 0.06, 0]); }
+    else if (item === 'bawa_bunga') { g = group(R, [0, -0.06, 0.05]); mesh(new THREE.ConeGeometry(0.06, 0.2, 10), M('#e9d8c0'), g, [0, 0, 0], [Math.PI, 0, 0]); for (let i = 0; i < 7; i++) mesh(new THREE.SphereGeometry(0.03, 8, 6), M(['#e94b3c', '#f2c94c', '#e8577a', '#ffffff'][i % 4]), g, [Math.sin(i) * 0.04, 0.1 + (i % 2) * 0.02, Math.cos(i) * 0.04]); }
+    else if (item === 'baca_buku') { g = group(ch, [0, 0.1, 0.3]); mesh(new THREE.BoxGeometry(0.24, 0.17, 0.02), M('#2f5d82'), g, [0, 0, 0], [-0.7, 0, 0]); mesh(new THREE.BoxGeometry(0.22, 0.155, 0.022), M('#f6f1e6'), g, [0, 0.004, 0.006], [-0.7, 0, 0]); }
+    else if (item === 'bawa_kotak') { g = group(ch, [0, -0.02, 0.3]); mesh(new RoundedBoxGeometry(0.34, 0.24, 0.26, 2, 0.01), M('#c9a27a'), g, [0, 0, 0]); mesh(new THREE.BoxGeometry(0.345, 0.03, 0.05), M('#a98a5a'), g, [0, 0.12, 0]); }
+    else if (item === 'bawa_payung') { g = group(ch, [-0.14, 0.32, 0.18]); mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.85, 6), M('#2a2a2e'), g, [0, 0.35, 0]); mesh(new THREE.ConeGeometry(0.55, 0.28, 12, 1, true), M('#3a8fd1', { side: THREE.DoubleSide }), g, [0, 0.85, 0]); }
+    else if (item === 'main_gitar') { g = group(ch, [0.02, -0.02, 0.2]); g.rotation.set(0, 0, -0.9); mesh(new THREE.SphereGeometry(0.15, 16, 12), M('#c98e4a', { roughness: 0.4 }), g, [0, -0.1, 0], [0, 0, 0], [1, 1.1, 0.35]); mesh(new THREE.SphereGeometry(0.11, 16, 12), M('#c98e4a', { roughness: 0.4 }), g, [0, 0.08, 0], [0, 0, 0], [1, 1, 0.35]); mesh(new THREE.BoxGeometry(0.05, 0.42, 0.025), M('#5a3c28'), g, [0, 0.38, 0]); }
+    else g = group(R);
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.visible = false; this.itm[item] = g; return g;
+  }
+
   // ---------- pose ----------
   // S: {pos, yaw, s, w, pathAt(s)->{p,dir}, crouch, sit, look, face:{smile,open,brow,squint,wide,blush,angry,sad}, mouth, blink, g:{...}, hpOn, t}
   pose(t, S) {
@@ -399,11 +441,17 @@ export class Character {
     const sit = S.sit || 0;
     // human gait: body is lowest at heel strike (double support) and highest mid-stance, knees stay soft
     const hb = -Math.cos(ph * 2);
+    const RW = S.ride || 0; const VH = RW > 0 ? this.vehicleMesh(S.vehicle) : null;
+    if (this.veh) for (const k in this.veh) this.veh[k].visible = RW > 0.02 && k === S.vehicle;
+    if (VH) { const rs = S.rideS || 0; VH.wheels.forEach(o => o.w.rotation.x = rs / o.r); if (VH.crank) VH.crank.rotation.x = rs * 1.6; }
     const hipY = 0.915 - 0.008 * W - 0.02 * (0.5 - 0.5 * hb) * W - S.crouch * 0.44 - sit * 0.43 + (1 - W) * 0.01 + Math.abs(Math.sin(t * 12)) * 0.01 * laugh;
     this.pelvis.position.set(Math.sin(ph) * 0.03 * W, hipY, -S.crouch * 0.08 - sit * 0.05 + 0.01 * W);
     this.pelvis.rotation.set(-sit * 0.05 + 0.04 * W, Math.sin(ph) * 0.16 * W, -Math.sin(ph) * 0.065 * W);
+    if (VH) { const p = this.pelvis.position; if (VH.seatY) { p.y = lerp(p.y, VH.seatY + 0.02, RW); p.z = lerp(p.z, VH.seatZ, RW); } else { p.y = lerp(p.y, 0.9 + VH.stand, RW); p.z = lerp(p.z, -0.05, RW); } }
+    if (S.jump) this.root.position.y += S.jump * 0.35 * sc;
+    if (S.hold > 0 && S.item === 'joget') { const k = S.hold; this.pelvis.position.x += Math.sin(t * 6) * 0.04 * k; this.pelvis.position.y -= Math.abs(Math.sin(t * 6)) * 0.03 * k; this.pelvis.rotation.y += Math.sin(t * 3) * 0.25 * k; }
     const shrug = g.shrug || 0, talk = g.talk || 0;
-    this.chest.rotation.set(0.07 * W + Math.cos(ph * 2) * 0.015 * W + S.crouch * 0.42 - (g.lookUp || 0) * 0.1 - laugh * 0.12 + (g.bow || 0) * 0.5 + talk * Math.sin(t * 3.1) * 0.03, -Math.sin(ph) * 0.24 * W + talk * Math.sin(t * 1.7) * 0.05, Math.sin(ph) * 0.06 * W);
+    this.chest.rotation.set((VH ? VH.lean * RW : 0) + 0.07 * W + Math.cos(ph * 2) * 0.015 * W + S.crouch * 0.42 - (g.lookUp || 0) * 0.1 - laugh * 0.12 + (g.bow || 0) * 0.5 + talk * Math.sin(t * 3.1) * 0.03, -Math.sin(ph) * 0.24 * W + talk * Math.sin(t * 1.7) * 0.05, Math.sin(ph) * 0.06 * W);
     const breath = (g.breath || 0);
     const [bx, by, bz] = this.torsoBase;
     this.torso.scale.set(bx * (1 + 0.04 * breath), by * (1 + 0.03 * breath + 0.006 * breathe), bz * (1 + 0.05 * breath));
@@ -426,6 +474,13 @@ export class Character {
       const standLocal = V(sx * (0.11 + S.crouch * 0.05 + sit * 0.04), ANK, (sx > 0 ? 0.04 : -0.06) + S.crouch * (sx > 0 ? 0.1 : -0.12) + sit * 0.42).multiplyScalar(sc);
       const standPos = standLocal.applyQuaternion(yawQ).add(S.pos);
       const fp = walkPos && W > 0.001 ? standPos.clone().lerp(walkPos, W) : standPos;
+      if (VH && RW > 0) {
+        let lf;
+        if (VH.pedal) { const a = (S.rideS || 0) * 1.6 + (sx > 0 ? 0 : Math.PI); lf = V(sx * 0.12, 0.32 + Math.cos(a) * 0.16 + ANK, Math.sin(a) * 0.16); }
+        else if (VH.peg) lf = V(sx * VH.peg[0], VH.peg[1] + ANK, VH.peg[2]);
+        else lf = V(VH.board ? sx * 0.12 : 0.03 * sx, VH.stand + ANK, sx > 0 ? 0.18 : -0.2);
+        fp.lerp(lf.multiplyScalar(sc).applyQuaternion(yawQ).add(S.pos), RW);
+      }
       if (walkPos && W > 0.001) fp.y = S.pos.y + (ANK + lift * W) * sc;
       const hipW = new THREE.Vector3(); L.hip.getWorldPosition(hipW);
       const pole = hipW.clone().add(fwd.clone().multiplyScalar(1.0)).add(V(sx * 0.12, -0.3, 0).applyQuaternion(yawQ));
@@ -464,6 +519,9 @@ export class Character {
     }
     // ponytail sway
     if (this.tail) this.tail.forEach((n, i) => { n.rotation.x = 0.25 + Math.sin(t * 3 - i * 0.6) * 0.05 * (1 + W); n.rotation.z = Math.sin(ph * 0.5 - i * 0.5) * 0.08 * W; });
+    // held items
+    if (this.itm) for (const k in this.itm) this.itm[k].visible = false;
+    if (S.hold > 0.25 && S.item) this.itemMesh(S.item).visible = true;
     // arms
     this.arms.forEach((A, i) => {
       const sx = A.sx, side = sx > 0 ? 'L' : 'R';
@@ -481,7 +539,27 @@ export class Character {
       // IK gestures
       let ikW = 0, target = null;
       const shW = new THREE.Vector3(); A.sh.getWorldPosition(shW);
-      if ((g.headphones || 0) > 0 && this.hp) { ikW = g.headphones; const cw = new THREE.Vector3(); this.hp.cups[sx > 0 ? 1 : 0].getWorldPosition(cw); target = cw.add(V(sx * 0.035 * sc, 0, 0).applyQuaternion(this.hp.quaternion)); }
+      const HI = S.hold > 0 ? S.item : null, HW = S.hold || 0;
+      const chW = () => { const c = new THREE.Vector3(); this.chest.getWorldPosition(c); return c; };
+      const loc = (x, y, z) => V(x, y, z).multiplyScalar(sc).applyQuaternion(yawQ);
+      if (VH && RW > 0 && VH.grip) { ikW = RW; target = V(sx * VH.grip[0], VH.grip[1], VH.grip[2]).multiplyScalar(sc).applyQuaternion(yawQ).add(S.pos); }
+      else if (VH && RW > 0 && VH.board) { A.up.quaternion.slerp(qE(-0.2, 0, sx * 1.0), RW); }
+      else if (HI && (sx < 0 || ['baca_buku', 'bawa_kotak', 'main_gitar', 'tepuk_tangan', 'joget'].includes(HI))) {
+        ikW = HW; const hd = new THREE.Vector3(); this.neck.getWorldPosition(hd); hd.y += 0.17 * sc;
+        if (HI === 'telepon') target = hd.clone().add(loc(sx * 0.13, -0.02, 0.02));
+        else if (HI === 'main_hp') target = chW().add(loc(-0.04, 0.1, 0.3));
+        else if (HI === 'selfie') target = chW().add(loc(-0.15, 0.38, 0.48));
+        else if (HI === 'minum' || HI === 'makan_es') { const m = Math.max(0, Math.sin(t * 1.6)); target = chW().add(loc(-0.08, 0.08, 0.28)).lerp(hd.clone().add(loc(0, -0.1, 0.12)), m); }
+        else if (HI === 'bawa_bunga') target = chW().add(loc(-0.06, 0.06, 0.3));
+        else if (HI === 'baca_buku') target = chW().add(loc(sx * 0.11, 0.08, 0.3));
+        else if (HI === 'bawa_kotak') target = chW().add(loc(sx * 0.17, -0.04, 0.3));
+        else if (HI === 'bawa_payung') target = chW().add(loc(-0.14, 0.42, 0.2));
+        else if (HI === 'main_gitar') target = sx < 0 ? chW().add(loc(0.02, -0.08 + Math.sin(t * 9) * 0.03, 0.27)) : chW().add(loc(0.3, 0.16, 0.22));
+        else if (HI === 'tepuk_tangan') target = chW().add(loc(sx * (0.02 + Math.max(0, Math.sin(t * 9)) * 0.07), 0.08, 0.33));
+        else if (HI === 'joget') { A.up.quaternion.slerp(qE(-1.2 - Math.sin(t * 6 + (sx > 0 ? 0 : 3)) * 0.8, 0, sx * 0.6), HW); A.lo.quaternion.slerp(qE(-1.1, 0, 0), HW); ikW = 0; }
+        else ikW = 0;
+      }
+      else if ((g.headphones || 0) > 0 && this.hp) { ikW = g.headphones; const cw = new THREE.Vector3(); this.hp.cups[sx > 0 ? 1 : 0].getWorldPosition(cw); target = cw.add(V(sx * 0.035 * sc, 0, 0).applyQuaternion(this.hp.quaternion)); }
       else if ((g.straps || 0) > 0) { ikW = g.straps; const aw = new THREE.Vector3(); this.strapAnch[sx > 0 ? 0 : 1].getWorldPosition(aw); target = aw.add(V(0, -Math.max(0, Math.sin(t * 10)) * 0.04 * sc, 0)); }
       else if ((g.hips || 0) > 0) { ikW = g.hips; target = new THREE.Vector3(); this.pelvis.getWorldPosition(target); target.add(V(sx * 0.2 * sc, 0.06 * sc, 0.02 * sc).applyQuaternion(yawQ)); }
       else if ((g.crossArms || 0) > 0) { ikW = g.crossArms; target = new THREE.Vector3(); this.chest.getWorldPosition(target); target.add(V(-sx * 0.12 * sc, 0.13 * sc + (sx > 0 ? 0.02 : 0) * sc, 0.2 * sc).applyQuaternion(yawQ)); }

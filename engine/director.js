@@ -29,9 +29,9 @@ export class Director {
     let pos = V(...(c.start || [0, 0, 0])); let tcur = 0;
     const segs = []; let sAcc = 0;
     for (const e of this.ev(id)) {
-      if (e.do !== 'walk' && e.do !== 'run') continue;
+      if (e.do !== 'walk' && e.do !== 'run' && !(e.do === 'ride' && (e.path || e.to))) continue;
       const pts = e.path ? e.path.map(p => V(...p)) : [V(...e.to)];
-      let v = e.speed || (e.do === 'run' ? 3.0 : 1.25);
+      let v = e.speed || (e.do === 'run' ? 3.0 : e.do === 'ride' ? ({ sepeda: 4, motor: 7, skuter: 3.5, skateboard: 3.2 }[e.vehicle] || 4) : 1.25);
       let t0 = Math.max(e.t, tcur);
       // whole path as one move with accel/decel at its ends
       const poly = [pos.clone(), ...pts]; let Ltot = 0; for (let i = 1; i < poly.length; i++) Ltot += poly[i].distanceTo(poly[i - 1]);
@@ -114,6 +114,12 @@ export class Director {
     const pos = this.pos(id, t).setY(0.12);
     const st = { pos, yaw: this.yaw(id, t), s, w: clamp(v / 1.25, 0, 1), pathAt: (ss) => { const q = P.pathAt(ss); return { p: (q.raw || q.p).setY(0.12), dir: q.dir }; }, t };
     st.crouch = this.weight(id, t, 'crouch'); st.sit = this.weight(id, t, 'sit');
+    // riding a vehicle: the body follows the path, the legs stop walking and ride instead
+    st.ride = 0; for (const e of evs) if (e.do === 'ride') { const d = e.dur ?? 999; const w = t < e.t ? 0 : t > e.t + d ? 1 - clamp((t - e.t - d) / 0.4, 0, 1) : 1; if (w > st.ride) { st.ride = w; st.vehicle = e.vehicle || 'sepeda'; } }
+    if (st.ride > 0) { st.rideS = s; st.rideV = v; st.w *= 1 - st.ride; }
+    // holding an object / doing an action with the hands
+    st.hold = 0; for (const e of evs) if (e.do === 'hold') { const d = e.dur ?? 3; const w = pulse(t, e.t, e.t + 0.35, e.t + d - 0.35, e.t + d); if (w > st.hold) { st.hold = w; st.item = e.item; } }
+    if (st.hold > 0 && st.item === 'lompat') { const u = clamp((t - (evs.find(e => e.do === 'hold' && e.item === 'lompat' && t >= e.t && t <= e.t + (e.dur ?? 3))?.t ?? t)) / 0.7, 0, 3); st.jump = Math.max(0, Math.sin(Math.PI * (u % 1))) * (u < 2 ? 1 : 0); }
     // gestures
     const g = {};
     for (const e of evs) {

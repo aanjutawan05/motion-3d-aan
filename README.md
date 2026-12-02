@@ -56,6 +56,11 @@ Koordinat: meter. Trotoar utama x −2.7…2.7 (karakter jalan ke arah +z). Toko
 ### Lokasi ikonik Indonesia (`engine/nusantara.js`)
 `"world": {"set": "<lokasi>", "time": "...", "seats": [...]}`: Padang: pantaipadang, sitinurbaya, masjidraya, alhakim, airmanis (Batu Malin Kundang), batangarau, mandeh, pasumpahan, rumahmakan (bisa duduk), pasarraya, mall, mallindoor (dalam mal), miepedas (resto mi pedas, bisa duduk), kantorgubernur, balaikota, perkantoran, unand (kampus), bandara, lembahanai, bukitnobita, carocok. Lainnya: monas, kotatua, gedungsate, malioboro, tugujogja, borobudur, prambanan, bromo, joglo, angkringan (bisa duduk), jamgadang, rumahgadang, danautoba, ampera, pura, pasarterapung, toraja, komodo, rajaampat, honai. Tokoh berdiri dekat titik (0,0,0); ikon tempat ada di sisi +x. Untuk shot pembuka yang memperlihatkan ikonnya, pakai `custom` dengan `tgt` ke arah ikon dan `free: true`.
 
+### Aksi dan kendaraan
+- `{"do": "ride", "vehicle": "sepeda|motor|skuter|skateboard", "path": [[x,0,z]], "dur": 20}`: tokoh mengendarai kendaraan sepanjang `path` (tanpa `path` = duduk/berdiri diam di atas kendaraan). Kaki mengayuh atau bertumpu, tangan memegang setang.
+- `{"do": "hold", "item": "...", "dur": 3}`: telepon, main_hp, selfie, baca_buku, minum, makan_es, bawa_kotak, bawa_payung, bawa_bunga, main_gitar, tepuk_tangan, joget, lompat.
+- Properti kendaraan (`sceneProps`): darat mobil, taksi, pickup, ambulans, bus, truk, becak, kereta, motor, sepeda, angkot; laut perahu, speedboat, jetski, ferry, pinisi; udara pesawat, helikopter, balon_udara, drone. Kendaraan besar ditaruh jauh di belakang tokoh, kendaraan udara di langit.
+
 ### Suasana dan kejadian (`engine/suasana.js`)
 `"world": {..., "atmos": {"suasana": "hujan", "inside": false, "center": [x,z], "events": [{"t": 4.2, "k": "petir"}]}}`
 - `suasana`: cerah, mendung, gerimis, hujan, badai, kabut, salju, daun, kelopak, kunang, pesta, romantis, seram. Cuaca berpartikel hanya di luar ruangan (`inside: false`); di dalam ruangan suasana mengatur cahaya dan kabut.
