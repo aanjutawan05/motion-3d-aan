@@ -1,0 +1,79 @@
+# motion-3D aan — mesin animasi 3D cartoon (render di Claude)
+
+Mesin animasi 3D berbasis three.js yang dirender headless (Chrome + SwiftShader) menjadi MP4 9:16.
+Satu video = satu file naskah JSON di `scripts/`.
+
+## Setup (sekali per sesi)
+```
+unzip motion-3D-aan.zip -d /home/claude/engine && cd /home/claude/engine
+npm i three@0.170.0          # jika node_modules belum ada
+pip install playwright scipy numpy --break-system-packages   # biasanya sudah ada
+```
+
+## Alur kerja
+1. Tulis naskah `scripts/<id>.json` (format di bawah).
+2. `python3 tools/prepare.py scripts/<id>.json`: suara dialog, lip-sync, dan subtitle.
+3. `python3 tools/render.py scripts/<id>.json --stills 1,5,9 --res 540x960`: cek frame dulu.
+4. `python3 tools/render.py scripts/<id>.json --video --chunk 10 --workers 2`: render per potongan. Potongan yang sudah ada dilewati, jadi bisa dilanjutkan. Batasi tiap perintah dengan `timeout 590`, lalu ulangi sampai semua potongan selesai.
+5. `python3 tools/render.py scripts/<id>.json --meta --res 270x480 --fast`, lalu `python3 tools/mix.py scripts/<id>.json` menghasilkan `build/<id>/<title>.mp4`.
+
+Kecepatan di workspace (2 CPU, tanpa GPU), dengan bloom dan DOF: sekitar 1,5 detik per frame per worker. Dengan 2 worker, 1 menit video butuh sekitar 22 menit render. Pakai `--fast` (tanpa DOF/bloom) atau `"fps": 24` untuk mempercepat.
+
+## Suara ElevenLabs: satu file untuk seluruh naskah
+Pengguna cukup membuat **satu file audio** berisi semua dialog berurutan sesuai naskah (misalnya mode Dialogue atau Studio di ElevenLabs, multi-voice). Jeda antarkalimat minimal sekitar 0,3 detik.
+- Simpan file ke `voices/` lalu isi `"audio": {"dialogueTrack": "voices/ep01.mp3"}`. Opsional: `trackStart` (detik dialog pertama mulai).
+- `tools/prepare.py` memecah file menjadi N baris sesuai jumlah `say` (memakai N−1 jeda terpanjang). Setiap baris diberi audio dan durasi aslinya, lalu **seluruh timeline dan shot digeser otomatis** mengikuti jadwal suara. Durasi video ikut menyesuaikan, dan naskah asli disimpan sebagai `<id>.orig.json`. Prepare bisa dijalankan ulang; ia selalu bekerja dari file `.orig`.
+- Jumlah kalimat di audio harus sama dengan jumlah `say` di naskah. Kalau tidak cocok, prepare berhenti dengan pesan.
+- Alternatif: satu file per kalimat lewat `"audio"` di setiap `say`.
+
+## Format naskah
+```json
+{
+  "id": "ep01", "title": "Judul", "duration": 30, "fps": 30,
+  "world": { "set": "city", "time": "morning|noon|sunset|night", "curbZ": 30, "extras": 8,
+             "signalGreenAt": 27,
+             "props": [ {"type":"kiosk","pos":[1.75,0,9],"label":"KOPI"}, {"type":"cat","pos":[0.75,0,11.6],"yaw":-150},
+                        {"type":"bench","pos":[-2,0,13],"yaw":90}, {"type":"table","pos":[..]}, {"type":"car","pos":[..],"color":"#.."}, {"type":"tree","pos":[..]} ] },
+  "fx": { "bloom": true, "dof": true },
+  "cast": {
+    "raka": { "preset": "hero", "start": [0,0,0], "yaw": 0, "headphonesOn": true,
+              "outfit": { "top": {"color": "#..."} }, "mood": "neutral", "voice": {"pitch": 1.0} },
+    "sari": { "preset": "girl", "start": [1,0,10], "yaw": -100 }
+  },
+  "timeline": [ { "t": 0, "who": "raka", "do": "walk", "path": [[0,0,4],[0.3,0,9]] }, ... ],
+  "shots": [ { "t": 0, "cam": "crane", "subject": "raka" }, ... ],
+  "audio": { "music": "warm|upbeat|sad|tense|dreamy|none", "bpm": 96, "ambience": "city|night|none", "subtitles": true }
+}
+```
+Koordinat: meter. Trotoar utama x −2.7…2.7 (karakter jalan ke arah +z). Toko di x < −3, jalan raya x 2.9…11, persimpangan dan zebra cross di z = curbZ … curbZ+8, gedung tinggi di belakangnya. `yaw` dalam derajat (0 = menghadap +z).
+
+### Karakter (`preset` + `outfit` untuk mengganti apa saja)
+- Preset: `hero` (karakter utama sesuai referensi), `girl`, `friend`, `elder`.
+- `body`: male/female · `height` · `skin` · `eyes`
+- `hair`: `{style: messy|short|long|bun|ponytail, color}`
+- `top`: `{type: hoodie|tshirt|jacket|cardigan|shirt|dress, color, color2, inner, logo}`
+- `bottom`: `{type: cargo|jeans|pants|shorts|skirt, color, strap}`
+- `shoes`: `{color, accent}`
+- `acc`: [headphones, backpack, watch, glasses, cap, beanie, scarf, earrings, necklace, shoulderbag], ditambah `capColor`, `beanieColor`, `scarfColor`, `bagColor`.
+
+### Aksi timeline (`who`, `t`, `do`)
+- `walk`/`run`: `to` atau `path`, `speed`. Kaki menapak otomatis dan badan berbelok mengikuti jalur.
+- `face` / `turn`: `target`: id karakter | `camera` | `cat` | [x,y,z]. `turn` memakai `yaw` (derajat).
+- `lookAt`: `target`, `dur`
+- `say`: `text`, `dur`, `audio` (opsional, file wav/mp3 dari ElevenLabs atau sejenisnya), `to`, `still`, `gesture` (0–1). Tanpa `audio`, suara dibuat otomatis berupa ocehan lucu yang mengikuti suku kata.
+- `mood`: `mood` (neutral, happy, laugh, surprised, sad, angry, thinking, shy, awe, determined, worried, smirk) atau `face` {smile, open, brow, squint, wide, blush, angry, sad}, `dur`
+- `wave` (`hand` L/R) · `point` (`hand`, `target`) · `gesture` `name`: shrug, nod, shake, think, cheer, hips, crossArms, laugh, breath, tilt, lookUp, bow, straps
+- `crouch` / `sit` (`dur`) · `headphones` (`on` true/false) · `groove` (`dur`)
+- `outfit`: `set` {top/bottom/acc/...}, `fx`: "spin" untuk efek putar
+- `sfx` (tanpa `who`): `name` meow|purr|whoosh|click|chime|swish|pop|horn|birds|sparkle, `gain`, `pan`
+- `catBlink` (tanpa `who`)
+
+### Shot kamera (cut keras di setiap `t`; `blend` detik untuk transisi halus)
+`crane`, `wide`, `full`, `medium`/`track`, `closeup`, `extreme`, `feet`, `feetToFace`, `orbit` (a0, a1), `lookUp`, `twoShot` (a, b, angle, side, zoom), `ots` (from, to, side, shoulder), `custom` (keys [{t,pos,tgt,fov}]).
+Parameter umum: `subject`, `angle` (derajat relatif arah hadap subjek; 0 = depan), `dist`, `height`, `fov`, `push`, `arc`, `rise`, `handheld`, `dof`, `offset`, `lookOffset`, `free` (bebas dari batas jalan).
+
+## Pelajaran framing 9:16
+- Two-shot vertikal butuh posisi miring: `angle` −45 dan jarak antartokoh sekitar 1,1 m.
+- Kamera otomatis dijepit di x −2.75…12.5 supaya tidak masuk ke dalam gedung.
+- Cek penghalang (kios, tokoh lain, pohon) dengan `--stills` sebelum render penuh. Kalau terhalang, ubah `angle` kamera.
+- Rambut `messy` otomatis dirapikan saat memakai cap atau beanie.
