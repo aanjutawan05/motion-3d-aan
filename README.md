@@ -49,9 +49,14 @@ Koordinat: meter. Trotoar utama x −2.7…2.7 (karakter jalan ke arah +z). Toko
 
 ### Set lokasi lain (`engine/sets.js`)
 `"world": {"set": "<set>", "time": "...", "seats": [[x,0,z],[x,0,z]], "pair": [[x,0,z],[x,0,z]], "sceneProps": ["kue","balon"]}`
-- Luar ruangan: `taman`, `pantai`, `halte`. Dalam ruangan (lantai y=0, dinding menghadap ke dalam, kamera dijepit di dalam ruangan): `rumah`, `kamar`, `dapur`, `kafe`, `warung`, `minimarket`, `perpustakaan`, `klinik`, `kelas`, `kantor`.
+- Luar ruangan: `taman`, `pantai`, `halte`, `pasar`, `stasiun`, `rooftop`, `sawah`, `lapangan`, `kemah` (bisa duduk di batang kayu). Dalam ruangan (lantai y=0, dinding menghadap ke dalam, kamera dijepit di dalam ruangan): `rumah`, `kamar`, `dapur`, `kafe`, `warung`, `minimarket`, `perpustakaan`, `klinik`, `kelas`, `kantor`.
 - `seats`: posisi dua tokoh yang duduk; kursi otomatis diletakkan di bawahnya (pakai aksi `sit` dari t = -1).
-- `sceneProps` (maks 4, juga bisa di set `city`): bunga, kue, balon, gitar, laptop, buku, sepeda, payung, kado, belanja, bola, koper, kucing, anjing, sandal, tanaman, lampu, meja. Ditaruh otomatis di sekitar `pair`; benda tinggi di belakang tokoh.
+- `sceneProps` (maks 5, juga bisa di set `city`): bunga, kue, balon, gitar, laptop, buku, sepeda, payung, kado, belanja, bola, koper, kucing, anjing, sandal, tanaman, lampu, meja, lilin, api_unggun, tenda, piano, kipas, akuarium, kardus, motor, gerobak, boneka, tv, lampion.
+
+### Suasana dan kejadian (`engine/suasana.js`)
+`"world": {..., "atmos": {"suasana": "hujan", "inside": false, "center": [x,z], "events": [{"t": 4.2, "k": "petir"}]}}`
+- `suasana`: cerah, mendung, gerimis, hujan, badai, kabut, salju, daun, kelopak, kunang, pesta, romantis, seram. Cuaca berpartikel hanya di luar ruangan (`inside: false`); di dalam ruangan suasana mengatur cahaya dan kabut.
+- `events` (detik dalam naskah): petir, kembang_api, konfeti, lampu_padam, hujan_mulai, angin, gempa, kilau. Ditaruh otomatis di sekitar `pair`; benda tinggi di belakang tokoh.
 
 ### Karakter (`preset` + `outfit` untuk mengganti apa saja)
 - Preset: `hero` (karakter utama sesuai referensi), `girl`, `friend`, `elder`.
