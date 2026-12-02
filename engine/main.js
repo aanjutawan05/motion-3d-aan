@@ -3,7 +3,7 @@ import { THREE, V, makeRenderer, makeEnv, makeComposer, clamp } from './core.js'
 import { Character, PRESETS, mergeSpec } from './character.js';
 import { buildLighting, buildCity, LIGHTING } from './world.js';
 import { Director } from './director.js';
-import { buildSet, SET_INFO } from './sets.js';
+import { buildSet, SET_INFO, addSceneProps } from './sets.js';
 
 const q = new URLSearchParams(location.search);
 const RW = +(q.get('w') || 1080), RH = +(q.get('h') || 1920);
@@ -22,6 +22,7 @@ makeEnv(renderer, scene, fx.env ?? 0.3);
 const light = buildLighting(scene, time);
 const world = SET_INFO[S.world?.set] ? buildSet(scene, S.world) : buildCity(scene, S.world || {});
 const dir = new Director(S, lip);
+const propsTick = addSceneProps(scene, S.world?.sceneProps, S.world?.pair || [[0, 0, 0]], S.world?.set === 'city' || S.world?.set === 'halte' ? 0.12 : 0, time);
 const { comp, bokeh } = makeComposer(renderer, scene, camera, RW, RH, fx);
 
 const groundAt = world.groundAt || ((x, z) => { if (z > world.CURB && z < world.CURB + world.ROADW) return 0.055; if (x > 2.88 && x < 11.1) return 0.04; return 0.12; });
@@ -39,6 +40,7 @@ const ctx = {
 window.renderAt = function (t) {
   const cam = dir.camera(t);
   if (cam.pos.z < world.CURB - 0.3 && !dir.shotAt(t).sh.free) cam.pos.x = clamp(cam.pos.x, -2.75, 12.5);
+  if (world.bounds) { cam.pos.x = clamp(cam.pos.x, -world.bounds, world.bounds); cam.pos.z = clamp(cam.pos.z, -world.bounds, world.bounds); }
   camera.position.copy(cam.pos); camera.lookAt(cam.tgt); camera.fov = cam.fov; camera.updateProjectionMatrix();
   for (const id of dir.ids) {
     const st = dir.charState(id, t, cast[id]);
@@ -48,7 +50,7 @@ window.renderAt = function (t) {
     const pa = st.pathAt; st.pathAt = (s) => { const r = pa(s); r.p.y = groundAt(r.p.x, r.p.z); return r; };
     cast[id].pose(t, st);
   }
-  world.update(t, ctx);
+  world.update(t, ctx); propsTick(t);
   const focusId = (dir.shotAt(t).sh.subject || dir.shotAt(t).sh.a || dir.shotAt(t).sh.to || dir.ids[0]);
   const focus = dir.pos(focusId, t).setY(1);
   light.update(focus, camera.position);
