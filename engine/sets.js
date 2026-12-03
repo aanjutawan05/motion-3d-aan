@@ -30,7 +30,7 @@ function room(root, W, D, H, floorMat, wallColor, opts = {}) {
   return wm;
 }
 // window: glass that glows with the outdoor light, plus frame
-function windowOn(root, pos, rotY, w = 1.6, h = 1.3, time = 'noon') {
+export function windowOn(root, pos, rotY, w = 1.6, h = 1.3, time = 'noon') {
   const g = group(root, pos); g.rotation.y = rotY;
   const sky = { morning: ['#bcd6f2', '#ffd9a8'], noon: ['#a9cdf5', '#e6f1fb'], sunset: ['#6f6cb8', '#ffb070'], night: ['#0e1430', '#2b3260'] }[time] || ['#a9cdf5', '#e6f1fb'];
   const t = canvasTex(64, 64, (c, W, H) => { const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, sky[0]); gr.addColorStop(1, sky[1]); c.fillStyle = gr; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(80,110,80,.55)'; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(i * 13, H - 4, 10, 0, Math.PI * 2); c.fill(); } });
@@ -40,7 +40,7 @@ function windowOn(root, pos, rotY, w = 1.6, h = 1.3, time = 'noon') {
   const cm = M(time === 'night' ? '#5a4a7a' : '#d9c2a0', { roughness: 0.95 });
   for (const s of [-1, 1]) box(g, 0.32, h + 0.5, 0.05, cm, [s * (w / 2 + 0.22), 0.05, 0.08]);
 }
-function frame(root, pos, rotY, w, h, colors, seed = 1) {
+export function frame(root, pos, rotY, w, h, colors, seed = 1) {
   const g = group(root, pos); g.rotation.y = rotY;
   box(g, w + 0.08, h + 0.08, 0.04, '#3b2c22', [0, 0, 0.02]);
   const t = canvasTex(128, 96, (c, W, H) => { const r = rng(seed); c.fillStyle = colors[0]; c.fillRect(0, 0, W, H); for (let i = 1; i < colors.length; i++) { c.fillStyle = colors[i]; c.beginPath(); c.ellipse(r() * W, H * 0.4 + r() * H * 0.5, 20 + r() * 40, 10 + r() * 25, 0, 0, Math.PI * 2); c.fill(); } });
@@ -72,7 +72,7 @@ function armchair(root, p, yaw, c) {
   for (const s of [-1, 1]) box(g, 0.14, 0.3, 0.7, c, [s * 0.4, 0.52, -0.06], [0, 0, 0], { round: true, roughness: 0.95 });
   return g;
 }
-function table(root, p, top = '#e9e1d3', h = 0.72, r = 0.32) {
+export function table(root, p, top = '#e9e1d3', h = 0.72, r = 0.32) {
   const g = group(root, [p[0], 0, p[2]]);
   cyl(g, r, r, 0.04, top, [0, h, 0], 28); cyl(g, 0.035, 0.035, h, '#2d2d31', [0, h / 2, 0]); cyl(g, 0.2, 0.22, 0.03, '#2d2d31', [0, 0.015, 0]);
   return g;
@@ -645,10 +645,10 @@ Object.assign(PROPS, {
   drone(root, x, z, yaw, dyn) { const g = g0(root, x, z, yaw, 2.6); box(g, 0.25, 0.08, 0.25, '#2a2a2e', [0, 0, 0]); const ps = []; for (const [a, b] of [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22]]) { box(g, 0.32, 0.02, 0.02, '#2a2a2e', [a / 2, 0, b / 2], [0, Math.atan2(a, b), 0]); const p = group(g, [a, 0.05, b]); box(p, 0.2, 0.005, 0.03, '#888', [0, 0, 0]); ps.push(p); } box(g, 0.06, 0.06, 0.06, '#111', [0, -0.07, 0.1]); dyn && dyn.push((t) => { ps.forEach(p => p.rotation.y = t * 40); g.position.y = 2.6 + Math.sin(t * 1.3) * 0.15; g.position.x = x + Math.sin(t * 0.5) * 0.4; }); },
 });
 export const PROP_NAMES = Object.keys(PROPS);
-const BG = new Set(['gedung_kaca', 'apartemen', 'rumah_genteng', 'masjid_kubah', 'menara_air', 'sekolah', 'pabrik']);
-const FAR = new Set(['lumba', 'kapal_layar', 'sapi', 'kuda', 'transpadang', 'bendi', 'mobil', 'taksi', 'pickup', 'ambulans', 'bus', 'truk', 'kereta', 'ferry', 'pinisi', 'speedboat', 'perahu', 'jetski']);
-const SKY = new Set(['burung', 'layangan', 'awan', 'pesawat', 'helikopter', 'balon_udara']);
-const TALL = new Set(['kambing', 'kupu', 'ikan', 'bebek', 'penyu', 'monyet', 'ayam', 'kasir', 'etalase', 'lampu_lalu_lintas', 'bendera', 'papan_tulis', 'rak_buku', 'kulkas', 'kursi_roda', 'drone', 'becak', 'angkot', 'sate_padang', 'balon', 'payung', 'gitar', 'lampu', 'tanaman', 'bunga', 'sepeda', 'tenda', 'piano', 'kipas', 'gerobak', 'motor', 'lampion', 'akuarium', 'tv']);
+export const BG = new Set(['gedung_kaca', 'apartemen', 'rumah_genteng', 'masjid_kubah', 'menara_air', 'sekolah', 'pabrik']);
+export const FAR = new Set(['lumba', 'kapal_layar', 'sapi', 'kuda', 'transpadang', 'bendi', 'mobil', 'taksi', 'pickup', 'ambulans', 'bus', 'truk', 'kereta', 'ferry', 'pinisi', 'speedboat', 'perahu', 'jetski']);
+export const SKY = new Set(['burung', 'layangan', 'awan', 'pesawat', 'helikopter', 'balon_udara']);
+export const TALL = new Set(['kambing', 'kupu', 'ikan', 'bebek', 'penyu', 'monyet', 'ayam', 'kasir', 'etalase', 'lampu_lalu_lintas', 'bendera', 'papan_tulis', 'rak_buku', 'kulkas', 'kursi_roda', 'drone', 'becak', 'angkot', 'sate_padang', 'balon', 'payung', 'gitar', 'lampu', 'tanaman', 'bunga', 'sepeda', 'tenda', 'piano', 'kipas', 'gerobak', 'motor', 'lampion', 'akuarium', 'tv']);
 // place the chosen props around the characters: low ones in front/side, tall ones behind
 export function addSceneProps(scene, names, P, groundY = 0, time = 'noon') {
   const list = (names || []).filter(n => PROPS[n]).slice(0, 5); if (!list.length) return () => { };

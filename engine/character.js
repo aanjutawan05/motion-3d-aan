@@ -45,6 +45,19 @@ export const PRESETS = {
   nadia: { name: 'Nadia', body: 'female', height: 0.93, skin: '#f0c4a4', eyes: '#3b2416', voice: { pitch: 1.65 }, hair: { style: 'bob', color: '#3a2418' }, top: { type: 'tshirt', color: '#f2c94c' }, bottom: { type: 'jeans', color: '#3d5a8a' }, shoes: { color: '#ffffff', accent: '#f2c94c' }, acc: ['earrings', 'watch'] },
   dimas: { name: 'Dimas', body: 'male', height: 1.0, skin: '#c98e68', eyes: '#2c1a10', voice: { pitch: 0.9 }, hair: { style: 'curly', color: '#141010' }, top: { type: 'shirt', color: '#6b8f5a' }, bottom: { type: 'jeans', color: '#2f3c58' }, shoes: { color: '#2a2a2e', accent: '#e9e5dd' }, acc: ['watch'] },
   bayu: { name: 'Bayu', body: 'male', height: 1.02, skin: '#b77a58', eyes: '#2c1a10', voice: { pitch: 0.85 }, hair: { style: 'buzz', color: '#121010' }, top: { type: 'tshirt', color: '#2a2a2e' }, bottom: { type: 'shorts', color: '#5a6f52' }, shoes: { color: '#f4f3f0', accent: '#2a2a2e' }, acc: ['cap'], capColor: '#c0392b' },
+  // new cast with different body models (film look, chibi, kids, big, tall, elderly, flat 2D cartoon)
+  ucok: { name: 'Ucok', model: 'chibi', body: 'male', height: 1, skin: '#e3ad86', eyes: '#3b2416', voice: { pitch: 1.35 }, hair: { style: 'messy', color: '#1a1210' }, top: { type: 'tshirt', color: '#f2a03d' }, bottom: { type: 'shorts', color: '#3d5a8a' }, shoes: { color: '#ffffff', accent: '#f2a03d' }, acc: ['cap'], capColor: '#2e9a44' },
+  dinda: { name: 'Dinda', model: 'anak', body: 'female', height: 1, skin: '#f0c4a4', eyes: '#3b2416', voice: { pitch: 1.9 }, hair: { style: 'twinbun', color: '#2a1d17' }, top: { type: 'dress', color: '#f28cb1' }, bottom: { type: 'skirt', color: '#f28cb1' }, shoes: { color: '#ffffff', accent: '#f28cb1' }, acc: ['bow'], accColor: '#ffffff' },
+  adit: { name: 'Adit', model: 'anak', body: 'male', height: 1, skin: '#c98e68', eyes: '#2c1a10', voice: { pitch: 1.8 }, hair: { style: 'short', color: '#141010' }, top: { type: 'tshirt', color: '#3a8ad6' }, bottom: { type: 'shorts', color: '#2a2a30' }, shoes: { color: '#ffffff', accent: '#3a8ad6' }, acc: ['backpack'] },
+  jago: { name: 'Bang Jago', model: 'gemuk', body: 'male', height: 1, skin: '#c48a62', eyes: '#2c1a10', voice: { pitch: 0.75 }, hair: { style: 'buzz', color: '#141010' }, top: { type: 'shirt', color: '#8a4f7d' }, bottom: { type: 'pants', color: '#3a3226' }, shoes: { color: '#3b2a20', accent: '#3b2a20' }, acc: ['peci', 'watch'] },
+  rio: { name: 'Rio', model: 'kekar', body: 'male', height: 1, skin: '#b77a58', eyes: '#2c1a10', voice: { pitch: 0.8 }, hair: { style: 'sidepart', color: '#141010' }, top: { type: 'tshirt', color: '#1b1b1e' }, bottom: { type: 'cargo', color: '#5a6f52' }, shoes: { type: 'boots', color: '#3a2a20' }, acc: ['sunglasses', 'watch'] },
+  rosa: { name: 'Tante Rosa', model: 'jangkung', body: 'female', height: 1, skin: '#f2cbb0', eyes: '#3b2416', voice: { pitch: 1.4 }, hair: { style: 'wavy', color: '#5a2a1a' }, top: { type: 'gown', color: '#2a7a6f', color2: '#e8f2ef', trim: '#d9b14a', sleeves: true }, bottom: { type: 'pants', color: '#1b1b1e' }, shoes: { type: 'boots', color: '#1b1b1e' }, acc: ['earrings', 'necklace', 'shoulderbag'] },
+  ijah: { name: 'Nek Ijah', model: 'lansia', body: 'female', height: 1, skin: '#d9a07c', eyes: '#2c1a10', voice: { pitch: 1.15 }, hair: { style: 'hijab', color: '#6b7a5a', color2: '#55634a' }, top: { type: 'shirt', color: '#a8794f' }, bottom: { type: 'skirt', color: '#4a3a2a' }, shoes: { color: '#3b2a20', accent: '#3b2a20' }, acc: ['glasses'] },
+  joni: { name: 'Joni', model: 'remaja', body: 'male', height: 1, skin: '#efc6a6', eyes: '#3b2416', voice: { pitch: 1.15 }, hair: { style: 'wavyshort', color: '#2a1d17' }, top: { type: 'hoodie', color: '#2e8b7a', color2: '#e8f2ef', inner: '#1b1b1e' }, bottom: { type: 'jeans', color: '#2f3c58' }, shoes: { color: '#ffffff', accent: '#2e8b7a' }, acc: ['headphones'] },
+  mila: { name: 'Mila', model: '2d', body: 'female', height: 0.95, skin: '#f4cfb6', eyes: '#2a4a8a', voice: { pitch: 1.6 }, hair: { style: 'ponytail', color: '#e2a03a' }, top: { type: 'tshirt', color: '#e94b6a' }, bottom: { type: 'skirt', color: '#2a4a8a' }, shoes: { color: '#ffffff', accent: '#e94b6a' }, acc: ['bow'], accColor: '#2a4a8a' },
+  beni: { name: 'Beni', model: '2d', body: 'male', height: 1.0, skin: '#e3ad86', eyes: '#2c1a10', voice: { pitch: 1.0 }, hair: { style: 'messy', color: '#3a2418' }, top: { type: 'jacket', color: '#3a73c4', inner: '#f2f0ea' }, bottom: { type: 'cargo', color: '#e9b44c' }, shoes: { color: '#1b1b1e', accent: '#e94b3c' }, acc: ['watch'] },
+  kiki: { name: 'Kiki', model: '2d-chibi', body: 'female', height: 1, skin: '#f4cfb6', eyes: '#5a3a7a', voice: { pitch: 1.95 }, hair: { style: 'bob', color: '#7a3fb0' }, top: { type: 'hoodie', color: '#f2c94c', color2: '#fff3c4', inner: '#ffffff' }, bottom: { type: 'shorts', color: '#7a3fb0' }, shoes: { color: '#ffffff', accent: '#7a3fb0' }, acc: ['hairpin'] },
+  tono: { name: 'Tono', model: '2d-chibi', body: 'male', height: 1, skin: '#c98e68', eyes: '#2c1a10', voice: { pitch: 1.5 }, hair: { style: 'curly', color: '#141010' }, top: { type: 'tshirt', color: '#2e9a44' }, bottom: { type: 'shorts', color: '#e94b3c' }, shoes: { color: '#ffffff', accent: '#2e9a44' }, acc: [] },
   elder: {
     name: 'Pak Darto', body: 'male', height: 0.97, skin: '#d7a07c', eyes: '#2c1a10', voice: { pitch: 0.7 },
     hair: { style: 'short', color: '#9a9a9a' },
@@ -65,6 +78,53 @@ export function mergeSpec(base, over) {
 }
 
 const glow = (c) => new THREE.MeshBasicMaterial({ color: c });
+
+// body models: head and eye size, overall height and build. 'film' is the default animated-film look;
+// 'klasik' keeps the earlier toy-like proportions; '2d' draws flat cartoon colours with black outlines.
+const TWO_HAND = new Set(['baca_buku', 'bawa_kotak', 'main_gitar', 'tepuk_tangan', 'joget', 'kamera', 'surat', 'peluk', 'berdoa', 'menangis', 'gemetar', 'dorong', 'menulis', 'mengetik', 'makan', 'masak', 'angkat_barbel', 'menguap', 'olahraga']);
+export const MODEL = {
+  film: { label: 'Film animasi', head: 1.2, eye: 1.22, h: 1 },
+  klasik: { label: 'Klasik (mainan)', head: 1, eye: 1, h: 1, klasik: true },
+  chibi: { label: 'Chibi (kepala besar)', head: 1.6, eye: 1.35, h: 0.78 },
+  anak: { label: 'Anak-anak', head: 1.42, eye: 1.3, h: 0.7 },
+  remaja: { label: 'Remaja', head: 1.28, eye: 1.25, h: 0.9 },
+  gemuk: { label: 'Gemuk', head: 1.22, eye: 1.18, h: 0.98, wide: 1.4 },
+  kekar: { label: 'Kekar / berotot', head: 1.12, eye: 1.1, h: 1.06, wide: 1.25, shoulder: 1.18 },
+  jangkung: { label: 'Jangkung', head: 1.1, eye: 1.15, h: 1.12, wide: 0.9 },
+  lansia: { label: 'Lansia', head: 1.18, eye: 1.1, h: 0.92, bend: 0.12 },
+  '2d': { label: 'Kartun 2D (garis hitam)', head: 1.3, eye: 1.3, h: 1, toon: true },
+  '2d-chibi': { label: 'Kartun 2D chibi', head: 1.65, eye: 1.4, h: 0.78, toon: true },
+};
+// professions: clothes and accessories to merge into a character, plus job-only pieces drawn by buildJob
+export const JOBS = {
+  dokter: { label: 'Dokter', o: { top: { type: 'coat', color: '#f7f7f5', inner: '#7fb3d5', collar: '' }, bottom: { type: 'pants', color: '#3a4a5e' }, shoes: { color: '#2a2a2e', accent: '#2a2a2e' } }, x: ['stetoskop', 'lencana'] },
+  perawat: { label: 'Perawat', o: { top: { type: 'shirt', color: '#8fcfe0' }, bottom: { type: 'pants', color: '#8fcfe0' }, shoes: { color: '#f4f4f2', accent: '#f4f4f2' } }, x: ['topi_perawat', 'lencana'] },
+  polisi: { label: 'Polisi', o: { top: { type: 'shirt', color: '#7a6545' }, bottom: { type: 'pants', color: '#3e3427' }, shoes: { type: 'boots', color: '#141416' } }, x: ['topi_polisi', 'lencana', 'sabuk'] },
+  satpam: { label: 'Satpam', o: { top: { type: 'shirt', color: '#f1f1ef' }, bottom: { type: 'pants', color: '#1d1f2a' }, shoes: { color: '#141416', accent: '#141416' } }, x: ['topi_satpam', 'dasi', 'lencana', 'sabuk'] },
+  guru: { label: 'Guru', o: { top: { type: 'shirt', color: '#b9a57a' }, bottom: { type: 'pants', color: '#4a3f30' }, shoes: { color: '#2a2a2e', accent: '#2a2a2e' }, acc: ['glasses', 'watch'] }, x: ['lencana', 'buku'] },
+  koki: { label: 'Koki / chef', o: { top: { type: 'shirt', color: '#f7f6f2' }, bottom: { type: 'pants', color: '#2a2a2e' }, acc: ['chefhat', 'apron'] }, x: ['syal_koki'] },
+  pemadam: { label: 'Pemadam kebakaran', o: { top: { type: 'jacket', color: '#d35a1a', inner: '#2a2a2e' }, bottom: { type: 'pants', color: '#d35a1a' }, shoes: { type: 'boots', color: '#141416' } }, x: ['helm_pemadam', 'garis_reflektor'] },
+  petani: { label: 'Petani', o: { top: { type: 'shirt', color: '#6f8f5a' }, bottom: { type: 'pants', color: '#4a3f30' }, shoes: { color: '#5a4a3a', accent: '#5a4a3a' }, acc: ['caping'] }, x: ['handuk_leher'] },
+  pilot: { label: 'Pilot', o: { top: { type: 'shirt', color: '#f7f7f5' }, bottom: { type: 'pants', color: '#1d2440' }, shoes: { color: '#141416', accent: '#141416' } }, x: ['topi_pilot', 'dasi', 'epolet'] },
+  pramugari: { label: 'Pramugari', o: { top: { type: 'jacket', color: '#1d3a6b', inner: '#f7f7f5' }, bottom: { type: 'skirt', color: '#1d3a6b' } }, x: ['syal_pramugari', 'lencana'] },
+  montir: { label: 'Montir', o: { top: { type: 'shirt', color: '#2f5a8a' }, bottom: { type: 'pants', color: '#2f5a8a' }, shoes: { type: 'boots', color: '#2a2a2e' } }, x: ['noda_oli', 'kunci_pas'] },
+  ojol: { label: 'Driver ojek online', o: { top: { type: 'jacket', color: '#2e9a44', inner: '#1b1b1e' }, bottom: { type: 'jeans', color: '#2f3c58' }, acc: ['helm'], helmColor: '#2e9a44' }, x: ['garis_ojol'] },
+  kurir: { label: 'Kurir paket', o: { top: { type: 'tshirt', color: '#e0442b' }, bottom: { type: 'cargo', color: '#2a2a2e' }, acc: ['cap'], capColor: '#e0442b' }, x: ['kotak_paket'] },
+  nelayan: { label: 'Nelayan', o: { top: { type: 'tshirt', color: '#d9822b' }, bottom: { type: 'shorts', color: '#3a4a5e' }, acc: ['caping'] }, x: ['handuk_leher'] },
+  karyawan: { label: 'Karyawan kantor', o: { top: { type: 'shirt', color: '#f7f7f5' }, bottom: { type: 'pants', color: '#22252e' }, shoes: { color: '#141416', accent: '#141416' } }, x: ['dasi', 'id_card'] },
+  pedagang: { label: 'Pedagang', o: { top: { type: 'tshirt', color: '#c9a27a' }, bottom: { type: 'pants', color: '#3a3226' }, acc: ['apron', 'tas_pinggang'] }, x: ['handuk_leher'] },
+  ustadz: { label: 'Ustadz', o: { top: { type: 'shirt', color: '#f7f6f0' }, bottom: { type: 'pants', color: '#f2efe6' }, acc: ['peci', 'sarung'] }, x: ['tasbih'] },
+  pelajar_sd: { label: 'Pelajar SD', model: 'anak', o: { top: { type: 'shirt', color: '#f7f7f5' }, bottom: { type: 'shorts', color: '#b3262e' } }, x: ['dasi_merah', 'topi_sekolah'] },
+  pelajar_sma: { label: 'Pelajar SMA', o: { top: { type: 'shirt', color: '#f7f7f5' }, bottom: { type: 'pants', color: '#8a8d93' } }, x: ['dasi_abu'] },
+  mahasiswa: { label: 'Mahasiswa (jas almamater)', o: { top: { type: 'jacket', color: '#1f4f8a', inner: '#f7f7f5' }, bottom: { type: 'pants', color: '#22252e' }, acc: ['backpack'] }, x: ['lencana'] },
+  dokter_gigi: { label: 'Dokter gigi', o: { top: { type: 'coat', color: '#f7f7f5', inner: '#9ad0c2' }, bottom: { type: 'pants', color: '#9ad0c2' }, acc: ['masker'] }, x: ['lencana'] },
+  konten_kreator: { label: 'Konten kreator', o: { top: { type: 'hoodie', color: '#7a3fb0', color2: '#e9dcf5', inner: '#1b1b1e' }, bottom: { type: 'cargo', color: '#1f1f24' }, acc: ['headphones'] }, x: ['ring_light'] },
+  astronot: { label: 'Astronot', o: { top: { type: 'jacket', color: '#f2f2f0', inner: '#d0d3d8' }, bottom: { type: 'cargo', color: '#f2f2f0' }, shoes: { type: 'boots', color: '#d0d3d8' }, acc: ['backpack'] }, x: ['helm_astronot', 'bendera_lengan'] },
+};
+export function applyJob(spec, job) { const J = JOBS[job]; if (!J) return spec; const out = mergeSpec(spec, J.o); const hat = (J.x || []).some(k => /^(topi_|helm_)/.test(k)) || (J.o.acc || []).some(a => ['cap', 'helm', 'caping', 'chefhat', 'peci'].includes(a)); if (hat && out.hair && out.hair.style !== 'hijab') out.hair = Object.assign({}, out.hair, { style: spec.body === 'female' ? 'ponytail' : 'short' }); out.acc = [...new Set([...(spec.acc || []).filter(a => !['headphones', 'cap', 'beanie', 'helm', 'caping', 'chefhat', 'peci', 'topi_koboi', 'crown', 'backpack'].includes(a)), ...(J.o.acc || [])])]; out.job = job; if (J.model && !spec.model) out.model = J.model; return out; }
+let _grad = null;
+const toonGrad = () => { if (_grad) return _grad; const d = new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 255, 255, 255, 255]); _grad = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat); _grad.minFilter = _grad.magFilter = THREE.NearestFilter; _grad.needsUpdate = true; return _grad; };
+const INK = new THREE.MeshBasicMaterial({ color: '#141014', side: THREE.BackSide });
 
 export class Character {
   constructor(scene, spec, id) {
@@ -98,7 +158,9 @@ export class Character {
     this.root.scale.setScalar(spec.height || 1);
     const shoulderX = fem ? 0.172 : 0.2;
     this.arms.forEach(a => a.sh.position.x = a.sx * shoulderX);
-    const skin = M(spec.skin, { roughness: 0.55, emissive: '#5a2a18', emissiveIntensity: 0.1 });
+    const model = MODEL[spec.model] ? spec.model : 'film'; this.model = model; const MK = MODEL[model];
+    const skin = MK.klasik ? M(spec.skin, { roughness: 0.55, emissive: '#5a2a18', emissiveIntensity: 0.1 })
+      : new THREE.MeshPhysicalMaterial({ color: spec.skin, roughness: 0.48, metalness: 0, sheen: 0.7, sheenColor: new THREE.Color('#ff9f8f'), sheenRoughness: 0.55, emissive: '#7a2a18', emissiveIntensity: 0.13 });
     this.mats = { skin };
     const top = spec.top || {}, bot = spec.bottom || {};
     const cTop = M(top.color || '#888', { roughness: 0.82 }), cTop2 = M(top.color2 || top.color || '#ddd', { roughness: 0.8 }), cIn = M(top.inner || '#222', { roughness: 0.85 });
@@ -190,7 +252,75 @@ export class Character {
     });
     this.buildHead(spec, skin, fem);
     this.buildAcc(spec, fem);
+    this.buildJob(spec, fem);
+    this.applyModel(spec, MK);
     this.root.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+  }
+
+  applyModel(spec, MK) {
+    this.head.scale.setScalar(MK.head);
+    this.eyeK = MK.eye;
+    this.root.scale.setScalar((spec.height || 1) * MK.h);
+    const wide = MK.wide || 1, sh = MK.shoulder || 1;
+    this.torsoBase = [this.torsoBase[0] * wide * (sh > 1 ? 1.05 : 1), this.torsoBase[1], this.torsoBase[2] * (wide > 1 ? 1 + (wide - 1) * 0.8 : wide)];
+    this.torso.scale.set(...this.torsoBase);
+    const fem = spec.body === 'female';
+    this.arms.forEach(a => a.sh.position.x = a.sx * (fem ? 0.172 : 0.2) * Math.max(wide * 0.85 + 0.15, 1) * sh);
+    if (wide !== 1) for (const m of this.parts) if (m.isMesh && (m.parent === this.pelvis || m.parent === this.chest) && m !== this.torso && m.geometry?.type !== 'BoxGeometry') { m.scale.x *= wide; m.scale.z *= 1 + (wide - 1) * 0.8; m.position.x *= wide; m.position.z *= 1 + (wide - 1) * 0.8; }
+    if (wide > 1) for (const L of [...this.arms.map(a => a.up), ...this.arms.map(a => a.lo), ...this.legs.map(l => l.th), ...this.legs.map(l => l.sn)]) for (const m of L.children) if (m.isMesh && m.geometry?.type === 'CapsuleGeometry') { m.scale.x *= 1 + (wide - 1) * 0.7; m.scale.z *= 1 + (wide - 1) * 0.7; }
+    this.bend = MK.bend || 0;
+    if (MK.toon) this.toonify();
+  }
+
+  // flat cartoon look: cel-shaded colours plus a black inverted-hull outline around the body parts
+  toonify() {
+    const cache = new Map();
+    const list = []; this.root.traverse(o => { if (o.isMesh && !o.userData.ink) list.push(o); });
+    for (const m of list) {
+      const src = m.material;
+      if (!src || src.isMeshBasicMaterial || src.transparent) continue;
+      let t = cache.get(src);
+      if (!t) { t = new THREE.MeshToonMaterial({ color: src.color.clone(), gradientMap: toonGrad(), side: src.side, map: src.map || null, emissive: src.emissive ? src.emissive.clone().multiplyScalar(0.4) : undefined }); cache.set(src, t); }
+      m.material = t;
+      if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+      const r = m.geometry.boundingSphere.radius * Math.max(m.scale.x, m.scale.y, m.scale.z);
+      if (r < 0.03 || m.parent?.parent === this.eyes?.[0]?.e || this.eyes?.some(E => E.e === m.parent || E.ir === m.parent)) continue;
+      const o = new THREE.Mesh(m.geometry, INK); o.userData.ink = true; o.castShadow = false;
+      const k = 1 + Math.min(0.13, 0.019 / Math.max(r, 0.02));
+      o.scale.setScalar(k); m.add(o); this.parts.push(o);
+    }
+  }
+
+  buildJob(spec, fem) {
+    const J = JOBS[spec.job]; if (!J) return;
+    const x = new Set(J.x || []), h = this.head, c = this.chest;
+    const gold = M('#d9b14a', { metalness: 0.7, roughness: 0.3 }), dark = M('#1b1b1e', { roughness: 0.6 });
+    const cap = (col, band, visor = true, tall = 0.05) => { const m = M(col, { roughness: 0.7 }); this.add(new THREE.CylinderGeometry(0.17, 0.16, tall + 0.05, 24), m, h, [0, 0.12, -0.005], [-0.08, 0, 0], [1, 1, 1.05]); this.add(new THREE.CylinderGeometry(0.19, 0.17, 0.035, 24), m, h, [0, 0.165 + tall * 0.5, -0.02], [-0.12, 0, 0], [1, 1, 1.1]); if (band) this.add(new THREE.CylinderGeometry(0.172, 0.172, 0.03, 24), M(band, { roughness: 0.5 }), h, [0, 0.105, -0.004], [-0.08, 0, 0], [1, 1, 1.05]); if (visor) this.add(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 20, 1, false, -Math.PI / 2, Math.PI), dark, h, [0, 0.085, 0.13], [0.3, 0, 0], [1, 1, 0.9]); this.add(new THREE.CircleGeometry(0.02, 12), gold, h, [0, 0.13, 0.172], [-0.15, 0, 0], [1, 1, 1], false); };
+    if (x.has('stetoskop')) { const sm = M('#2a2a30', { roughness: 0.4 }); this.add(new THREE.TorusGeometry(0.1, 0.008, 6, 28, Math.PI * 1.2), sm, c, [0, 0.3, 0.06], [Math.PI / 2 - 0.5, 0, -Math.PI * 0.1], [1, 1.15, 1]); for (const sx of [-1, 1]) this.add(new THREE.CylinderGeometry(0.006, 0.006, 0.2, 6), sm, c, [sx * 0.06, 0.2, 0.15], [0.1, 0, sx * 0.2]); this.add(new THREE.CylinderGeometry(0.022, 0.022, 0.012, 16), M('#c9ccd2', { metalness: 0.8, roughness: 0.3 }), c, [0.02, 0.09, 0.16], [Math.PI / 2, 0, 0]); }
+    if (x.has('lencana')) { this.add(new THREE.BoxGeometry(0.05, 0.022, 0.006), gold, c, [-0.08, 0.27, 0.14], [-0.1, -0.3, 0]); this.add(new THREE.BoxGeometry(0.055, 0.016, 0.006), M('#f4f4f2'), c, [0.085, 0.27, 0.138], [-0.1, 0.3, 0]); }
+    if (x.has('sabuk')) { this.add(new THREE.TorusGeometry(0.16, 0.018, 6, 28), dark, this.pelvis, [0, 0.05, 0], [Math.PI / 2, 0, 0], [1.12, 0.82, 1]); this.add(new THREE.BoxGeometry(0.05, 0.035, 0.012), gold, this.pelvis, [0, 0.05, 0.135]); }
+    if (x.has('topi_polisi')) cap('#6b5a3a', '#2a2a2e');
+    if (x.has('topi_satpam')) cap('#1d1f2a', '#1d1f2a');
+    if (x.has('topi_pilot')) cap('#1d2440', '#d9b14a');
+    if (x.has('topi_sekolah')) cap('#b3262e', null, true, 0.0);
+    if (x.has('topi_perawat')) { this.add(new RoundedBoxGeometry(0.16, 0.06, 0.08, 2, 0.02), M('#ffffff'), h, [0, 0.17, 0.05], [-0.4, 0, 0]); this.add(new THREE.BoxGeometry(0.02, 0.035, 0.004), M('#d7263d'), h, [0, 0.18, 0.093], [-0.4, 0, 0]); }
+    if (x.has('helm_pemadam')) { const m = M('#d6a21a', { roughness: 0.35, metalness: 0.2 }); this.add(new THREE.SphereGeometry(0.19, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), m, h, [0, 0.04, -0.01], [-0.08, 0, 0], [1, 1.02, 1.08]); this.add(new THREE.CylinderGeometry(0.24, 0.27, 0.02, 28), m, h, [0, 0.03, -0.04], [-0.12, 0, 0], [1, 1, 1.2]); this.add(new THREE.BoxGeometry(0.06, 0.07, 0.01), M('#c9ccd2', { metalness: 0.7 }), h, [0, 0.16, 0.18], [-0.4, 0, 0]); }
+    if (x.has('helm_astronot')) { this.add(new THREE.SphereGeometry(0.235, 28, 20), M('#cfe6ff', { transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.2 }), h, [0, 0.0, 0.0]); this.add(new THREE.TorusGeometry(0.15, 0.03, 10, 28), M('#d0d3d8'), this.neck, [0, 0.04, 0], [Math.PI / 2, 0, 0]); }
+    if (x.has('bendera_lengan')) { this.add(new THREE.BoxGeometry(0.004, 0.025, 0.04), M('#d7263d'), this.arms[0].up, [0.066, -0.07, 0]); this.add(new THREE.BoxGeometry(0.004, 0.025, 0.04), M('#ffffff'), this.arms[0].up, [0.066, -0.095, 0]); }
+    const tie = (col) => { this.add(new THREE.BoxGeometry(0.035, 0.03, 0.012), M(col), c, [0, 0.33, 0.13]); this.add(new THREE.ConeGeometry(0.03, 0.22, 4), M(col), c, [0, 0.21, 0.142], [Math.PI, Math.PI / 4, 0], [1, 1, 0.35]); };
+    if (x.has('dasi')) tie('#7a1f2b'); if (x.has('dasi_abu')) tie('#6c7078');
+    if (x.has('dasi_merah')) { this.add(new THREE.BoxGeometry(0.03, 0.025, 0.012), M('#b3262e'), c, [0, 0.33, 0.13]); this.add(new THREE.ConeGeometry(0.025, 0.12, 4), M('#b3262e'), c, [0, 0.26, 0.14], [Math.PI, Math.PI / 4, 0], [1, 1, 0.35]); }
+    if (x.has('epolet')) for (const sx of [-1, 1]) this.add(new THREE.BoxGeometry(0.09, 0.012, 0.05), dark, c, [sx * 0.15, 0.34, 0], [0, 0, sx * -0.3]);
+    if (x.has('garis_reflektor') || x.has('garis_ojol')) { const rm = x.has('garis_ojol') ? M('#f2f2f0') : M('#e9f257', { emissive: '#c9d23a', emissiveIntensity: 0.4 }); this.add(new THREE.TorusGeometry(0.165, 0.016, 6, 28), rm, c, [0, 0.08, 0], [Math.PI / 2, 0, 0], [this.torsoBase[0] * 1.02, 0.86, 1]); if (x.has('garis_reflektor')) for (const A of this.arms) this.add(new THREE.TorusGeometry(0.066, 0.012, 6, 18), rm, A.lo, [0, -0.1, 0], [Math.PI / 2, 0, 0]); }
+    if (x.has('id_card')) { this.add(new THREE.TorusGeometry(0.08, 0.004, 4, 24, Math.PI), M('#2a5ab0'), c, [0, 0.3, 0.12], [Math.PI / 2 + 0.6, 0, Math.PI], [1, 1.3, 1]); this.add(new THREE.BoxGeometry(0.045, 0.06, 0.005), M('#f4f4f2'), c, [0, 0.18, 0.155]); }
+    if (x.has('syal_koki') || x.has('syal_pramugari')) this.add(new THREE.TorusGeometry(0.07, 0.018, 8, 18), M(x.has('syal_koki') ? '#d7263d' : '#e0b23a'), c, [0, 0.36, 0.03], [Math.PI / 2 - 0.3, 0, 0], [1.1, 1, 1]);
+    if (x.has('handuk_leher')) this.add(new THREE.TorusGeometry(0.075, 0.025, 8, 18), M('#f2efe6', { roughness: 1 }), c, [0, 0.36, 0], [Math.PI / 2 - 0.25, 0, 0], [1.15, 1, 1]);
+    if (x.has('noda_oli')) for (const [px, py] of [[0.06, 0.2], [-0.05, 0.08], [0.02, 0.3]]) this.add(new THREE.CircleGeometry(0.018, 8), M('#1b1b1e', { roughness: 0.4 }), c, [px, py, 0.145], [0, 0, 0], [1.3, 1, 1], false);
+    if (x.has('kunci_pas')) this.add(new THREE.BoxGeometry(0.02, 0.16, 0.01), M('#c9ccd2', { metalness: 0.8, roughness: 0.3 }), this.pelvis, [0.12, -0.05, 0.1], [0, 0, 0.1]);
+    if (x.has('buku')) this.add(new THREE.BoxGeometry(0.03, 0.2, 0.15), M('#2a5ab0'), this.arms[1].hand, [0, -0.06, 0.04]);
+    if (x.has('kotak_paket')) this.add(new RoundedBoxGeometry(0.24, 0.16, 0.18, 2, 0.01), M('#c69a64'), c, [0, 0.12, -0.22]);
+    if (x.has('tasbih')) this.add(new THREE.TorusGeometry(0.03, 0.006, 6, 16), M('#6b3a1f'), this.arms[0].hand, [0, -0.06, 0.02], [Math.PI / 2, 0, 0]);
+    if (x.has('ring_light')) {}
   }
 
   buildShoe(ft, s, fem) {
@@ -212,16 +342,22 @@ export class Character {
     const lash = M('#16100d', { roughness: 0.6 }), browM = M(spec.hair?.color === '#9a9a9a' ? '#777' : '#16100d', { roughness: 0.6 });
     this.eyes = [];
     for (const sx of [-1, 1]) {
-      const e = group(h, [sx * 0.056, 0.005, 0.128]); this.parts.push(e);
+      const kl = MODEL[spec.model]?.klasik; const e = group(h, [sx * (kl ? 0.056 : 0.058), kl ? 0.005 : -0.014, kl ? 0.128 : 0.124]); this.parts.push(e);
       this.add(new THREE.SphereGeometry(0.037, 20, 16), eyeW, e, [0, 0, 0], [0, 0, 0], [1, 1.12, 0.55], false);
       const ir = group(e, [0, 0, 0.016]); this.parts.push(ir);
-      this.add(new THREE.SphereGeometry(0.026, 18, 14), iris, ir, [0, -0.002, 0], [0, 0, 0], [1, 1.1, 0.45], false);
+      const kl0 = MODEL[spec.model]?.klasik, irK = kl0 ? 1 : 0.86; ir.scale.setScalar(irK);
+      this.add(new THREE.SphereGeometry(0.026, 18, 14), kl0 ? iris : M(new THREE.Color(spec.eyes || '#4a2a17').lerp(new THREE.Color('#9a6a3a'), 0.3), { roughness: 0.25 }), ir, [0, -0.002, 0], [0, 0, 0], [1, 1.1, 0.45], false);
       this.add(new THREE.SphereGeometry(0.014, 12, 10), pupil, ir, [0, -0.002, 0.006], [0, 0, 0], [1, 1.1, 0.45], false);
-      this.add(new THREE.SphereGeometry(0.0075, 8, 6), hl, ir, [0.008, 0.01, 0.012], [0, 0, 0], [1, 1, 1], false);
+      if (!MODEL[spec.model]?.klasik) {
+        const lite = new THREE.Color(spec.eyes || '#4a2a17').lerp(new THREE.Color('#e8b878'), 0.45);
+        this.add(new THREE.SphereGeometry(0.017, 14, 10), M(lite, { roughness: 0.3, emissive: lite, emissiveIntensity: 0.15 }), ir, [0, -0.009, 0.004], [0, 0, 0], [1, 0.75, 0.4], false);
+        this.add(new THREE.TorusGeometry(0.025, 0.002, 6, 24), M('#2a160c', { roughness: 0.4 }), ir, [0, -0.002, 0.004], [0, 0, 0], [1, 1.1, 1], false);
+        this.add(new THREE.SphereGeometry(0.0105, 10, 8), hl, ir, [0.009, 0.011, 0.013], [0, 0, 0], [1, 1.1, 0.6], false);
+      } else this.add(new THREE.SphereGeometry(0.0075, 8, 6), hl, ir, [0.008, 0.01, 0.012], [0, 0, 0], [1, 1, 1], false);
       this.add(new THREE.SphereGeometry(0.0035, 8, 6), hl, ir, [-0.007, -0.009, 0.012], [0, 0, 0], [1, 1, 1], false);
-      this.add(new THREE.TorusGeometry(0.037, fem ? 0.0065 : 0.005, 6, 20, Math.PI * 0.9), lash, e, [0, 0.003, 0.012], [0, 0, Math.PI * 0.05], [1.05, 1.15, 1], false);
+      this.add(new THREE.TorusGeometry(0.037, fem ? 0.0065 : (kl0 ? 0.005 : 0.0035), 6, 20, Math.PI * 0.9), lash, e, [0, 0.003, 0.012], [0, 0, Math.PI * 0.05], [1.05, 1.15, 1], false);
       if (fem) this.add(new THREE.ConeGeometry(0.008, 0.022, 5), lash, e, [sx * 0.036, 0.022, 0.01], [0, 0, -sx * 1.0], [1, 1, 0.5], false);
-      const brow = this.add(new RoundedBoxGeometry(fem ? 0.055 : 0.062, fem ? 0.011 : 0.016, 0.014, 2, 0.005), browM, h, [sx * 0.06, 0.062, 0.138], [0, 0, 0], [1, 1, 1], false);
+      const brow = this.add(new RoundedBoxGeometry(fem ? 0.055 : 0.062, fem ? 0.011 : 0.016, 0.014, 2, 0.005), browM, h, [sx * 0.06, 0.062, MODEL[spec.model]?.klasik ? 0.138 : 0.15], [0, 0, 0], [1, 1, 1], false);
       this.eyes.push({ sx, e, ir, brow });
     }
     this.smileM = this.add(new THREE.TorusGeometry(0.03, 0.0055, 8, 20, Math.PI), M(fem ? '#b8434d' : '#7a2b2b', { roughness: 0.5 }), h, [0, -0.083, 0.142], [0, 0, Math.PI], [1, 0.5, 1], false);
@@ -445,8 +581,13 @@ export class Character {
     else if (item === 'bawa_kotak') { g = group(ch, [0, -0.02, 0.3]); mesh(new RoundedBoxGeometry(0.34, 0.24, 0.26, 2, 0.01), M('#c9a27a'), g, [0, 0, 0]); mesh(new THREE.BoxGeometry(0.345, 0.03, 0.05), M('#a98a5a'), g, [0, 0.12, 0]); }
     else if (item === 'bawa_payung') { g = group(ch, [-0.14, 0.32, 0.18]); mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.85, 6), M('#2a2a2e'), g, [0, 0.35, 0]); mesh(new THREE.ConeGeometry(0.55, 0.28, 12, 1, true), M('#3a8fd1', { side: THREE.DoubleSide }), g, [0, 0.85, 0]); }
     else if (item === 'main_gitar') { g = group(ch, [0.02, -0.02, 0.2]); g.rotation.set(0, 0, -0.9); mesh(new THREE.SphereGeometry(0.15, 16, 12), M('#c98e4a', { roughness: 0.4 }), g, [0, -0.1, 0], [0, 0, 0], [1, 1.1, 0.35]); mesh(new THREE.SphereGeometry(0.11, 16, 12), M('#c98e4a', { roughness: 0.4 }), g, [0, 0.08, 0], [0, 0, 0], [1, 1, 0.35]); mesh(new THREE.BoxGeometry(0.05, 0.42, 0.025), M('#5a3c28'), g, [0, 0.38, 0]); }
+    else if (item === 'menulis') { g = group(R, [0, -0.06, 0.03]); mesh(new THREE.CylinderGeometry(0.006, 0.004, 0.13, 6), M('#2f5d82'), g, [0, 0.02, 0], [0.5, 0, 0]); const L = this.arms.find(a => a.sx > 0).hand, pd = group(L, [0, -0.06, 0.04]); mesh(new THREE.BoxGeometry(0.16, 0.21, 0.01), M('#fbf8f0'), pd, [0, 0, 0], [0.9, 0, 0]); g.userData.twin = pd; }
+    else if (item === 'mengetik') { g = group(ch, [0, -0.2, 0.36]); mesh(new RoundedBoxGeometry(0.36, 0.02, 0.25, 2, 0.006), M('#b9bcc4', { metalness: 0.5, roughness: 0.4 }), g, [0, 0, 0]); const sc2 = group(g, [0, 0.01, -0.12]); sc2.rotation.x = -0.25; mesh(new RoundedBoxGeometry(0.36, 0.24, 0.015, 2, 0.006), M('#b9bcc4', { metalness: 0.5, roughness: 0.4 }), sc2, [0, 0.12, 0]); mesh(new THREE.PlaneGeometry(0.32, 0.2), M('#6fb8e8', { emissive: '#6fb8e8', emissiveIntensity: 0.6 }), sc2, [0, 0.12, 0.009], [0, 0, 0], [1, 1, 1], false); }
+    else if (item === 'makan') { g = group(R, [0, -0.06, 0.03]); mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.14, 6), M('#c9ccd2', { metalness: 0.8, roughness: 0.3 }), g, [0, 0.03, 0.02], [0.6, 0, 0]); const L = this.arms.find(a => a.sx > 0).hand, pl = group(L, [0, -0.06, 0.05]); mesh(new THREE.CylinderGeometry(0.12, 0.08, 0.03, 18), M('#f4f1ea'), pl, [0.06, 0, 0]); mesh(new THREE.SphereGeometry(0.07, 12, 8), M('#f6efe0'), pl, [0.06, 0.02, 0], [0, 0, 0], [1, 0.4, 1]); g.userData.twin = pl; }
+    else if (item === 'masak') { g = group(R, [0, -0.05, 0.02]); mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.25, 6), M('#a0703c'), g, [0, -0.02, 0.1], [1.4, 0, 0]); mesh(new THREE.SphereGeometry(0.04, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), M('#c9ccd2', { metalness: 0.7, side: THREE.DoubleSide }), g, [0, -0.03, 0.24], [Math.PI, 0, 0]); }
+    else if (item === 'angkat_barbel') { const db = (par) => { const d = group(par, [0, -0.06, 0.02]); mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 8), M('#5a5a62', { metalness: 0.8 }), d, [0, 0, 0], [0, 0, Math.PI / 2]); for (const x of [-0.11, 0.11]) mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.05, 14), M('#1b1b1e'), d, [x, 0, 0], [0, 0, Math.PI / 2]); return d; }; g = db(R); g.userData.twin = db(this.arms.find(a => a.sx > 0).hand); }
     else g = group(R);
-    g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.visible = false; this.itm[item] = g; return g;
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.visible = false; if (g.userData.twin) g.userData.twin.visible = false; this.itm[item] = g; return g;
   }
 
   // ---------- pose ----------
@@ -476,8 +617,15 @@ export class Character {
     if (VH) { const p = this.pelvis.position; if (VH.seatY) { p.y = lerp(p.y, VH.seatY + 0.02, RW); p.z = lerp(p.z, VH.seatZ, RW); } else { p.y = lerp(p.y, 0.9 + VH.stand, RW); p.z = lerp(p.z, -0.05, RW); } }
     if (S.jump) this.root.position.y += S.jump * 0.35 * sc;
     if (S.hold > 0 && S.item === 'joget') { const k = S.hold; this.pelvis.position.x += Math.sin(t * 6) * 0.04 * k; this.pelvis.position.y -= Math.abs(Math.sin(t * 6)) * 0.03 * k; this.pelvis.rotation.y += Math.sin(t * 3) * 0.25 * k; }
+    const BI = S.hold > 0 ? S.item : null, BK = S.hold || 0;
+    if (BI === 'olahraga') { const j = Math.abs(Math.sin(t * 6)); this.pelvis.position.y += j * 0.05 * BK; }
+    if (BI === 'gemetar') { this.pelvis.position.x += Math.sin(t * 47) * 0.006 * BK; this.pelvis.position.y -= 0.03 * BK; }
+    if (BI === 'menangis') this.pelvis.position.y += Math.max(0, Math.sin(t * 7)) * 0.008 * BK;
+    if (BI === 'angkat_barbel') this.pelvis.position.y -= (0.5 + 0.5 * Math.sin(t * 3)) * 0.03 * BK;
     const shrug = g.shrug || 0, talk = g.talk || 0;
     this.chest.rotation.set((VH ? VH.lean * RW : 0) + 0.07 * W + Math.cos(ph * 2) * 0.015 * W + S.crouch * 0.42 - (g.lookUp || 0) * 0.1 - laugh * 0.12 + (g.bow || 0) * 0.5 + talk * Math.sin(t * 3.1) * 0.03, -Math.sin(ph) * 0.24 * W + talk * Math.sin(t * 1.7) * 0.05, Math.sin(ph) * 0.06 * W);
+    if (BI) { const lean = { dorong: 0.3, menangis: 0.25, facepalm: 0.15, berdoa: 0.12, gemetar: 0.18, menguap: -0.2, mengetik: 0.12, menulis: 0.15, peluk: 0.1, salaman: 0.08, makan: 0.1 }[BI]; if (lean) this.chest.rotation.x += lean * BK; if (BI === 'menangis') this.chest.rotation.x += Math.sin(t * 7) * 0.03 * BK; if (BI === 'gemetar') this.chest.rotation.z += Math.sin(t * 41) * 0.02 * BK; }
+    if (this.bend) this.chest.rotation.x += this.bend;
     if (fight || fH || fD) { this.chest.rotation.x += fight * 0.12 - hitW * 0.42 - fT * kickU * 0.3; this.chest.rotation.z += fD * 0.38 * dodgeS; this.chest.rotation.y += fP * Math.sin(t * 9) * 0.22 + fK * 0.25; this.pelvis.rotation.y += fK * 0.35; }
     const breath = (g.breath || 0);
     const [bx, by, bz] = this.torsoBase;
@@ -548,8 +696,8 @@ export class Character {
     // ponytail sway
     if (this.tail) this.tail.forEach((n, i) => { n.rotation.x = 0.25 + Math.sin(t * 3 - i * 0.6) * 0.05 * (1 + W); n.rotation.z = Math.sin(ph * 0.5 - i * 0.5) * 0.08 * W; });
     // held items
-    if (this.itm) for (const k in this.itm) this.itm[k].visible = false;
-    if (S.hold > 0.25 && S.item) this.itemMesh(S.item).visible = true;
+    if (this.itm) for (const k in this.itm) { this.itm[k].visible = false; if (this.itm[k].userData.twin) this.itm[k].userData.twin.visible = false; }
+    if (S.hold > 0.25 && S.item) { const im = this.itemMesh(S.item); im.visible = true; if (im.userData.twin) im.userData.twin.visible = true; }
     // arms
     this.arms.forEach((A, i) => {
       const sx = A.sx, side = sx > 0 ? 'L' : 'R';
@@ -582,7 +730,7 @@ export class Character {
         } else if (fH > 0.01 && fight < 0.2) { ikW = fH; target = chest.add(loc(sx * 0.22, 0.05, 0.25)); }
         else { ikW = fight; target = chest.add(loc(sx * 0.1, 0.26, sx < 0 ? 0.3 : 0.2)); }
       }
-      else if (HI && (sx < 0 || ['baca_buku', 'bawa_kotak', 'main_gitar', 'tepuk_tangan', 'joget', 'kamera', 'surat'].includes(HI))) {
+      else if (HI && (sx < 0 || TWO_HAND.has(HI))) {
         ikW = HW; const hd = new THREE.Vector3(); this.neck.getWorldPosition(hd); hd.y += 0.17 * sc;
         if (HI === 'telepon') target = hd.clone().add(loc(sx * 0.13, -0.02, 0.02));
         else if (HI === 'main_hp') target = chW().add(loc(-0.04, 0.1, 0.3));
@@ -601,6 +749,23 @@ export class Character {
         else if (HI === 'bawa_payung') target = chW().add(loc(-0.14, 0.42, 0.2));
         else if (HI === 'main_gitar') target = sx < 0 ? chW().add(loc(0.02, -0.08 + Math.sin(t * 9) * 0.03, 0.27)) : chW().add(loc(0.3, 0.16, 0.22));
         else if (HI === 'tepuk_tangan') target = chW().add(loc(sx * (0.02 + Math.max(0, Math.sin(t * 9)) * 0.07), 0.08, 0.33));
+        else if (HI === 'peluk') target = chW().add(loc(sx * 0.3, 0.12, 0.42));
+        else if (HI === 'salaman') target = chW().add(loc(-0.14, -0.06 + Math.sin(t * 9) * 0.03, 0.46));
+        else if (HI === 'hormat') target = hd.clone().add(loc(-0.11, 0.08, 0.17));
+        else if (HI === 'berdoa') target = chW().add(loc(sx * 0.012, 0.14, 0.26));
+        else if (HI === 'facepalm') target = hd.clone().add(loc(-0.02, 0.02, 0.21));
+        else if (HI === 'menangis') target = hd.clone().add(loc(sx * 0.06, 0.0, 0.2));
+        else if (HI === 'garuk_kepala') target = hd.clone().add(loc(-0.12 + Math.sin(t * 14) * 0.02, 0.13, 0.07));
+        else if (HI === 'gemetar') target = chW().add(loc(-sx * 0.13, 0.1, 0.17));
+        else if (HI === 'dorong') target = chW().add(loc(sx * 0.2, 0.18, 0.56));
+        else if (HI === 'menulis') target = sx < 0 ? chW().add(loc(-0.03 + Math.sin(t * 7) * 0.03, 0.0, 0.33)) : chW().add(loc(0.07, 0.0, 0.3));
+        else if (HI === 'mengetik') target = chW().add(loc(sx * 0.1 + Math.sin(t * 13 + sx) * 0.012, -0.17 + Math.max(0, Math.sin(t * 13 + sx * 2)) * 0.02, 0.36));
+        else if (HI === 'makan') { const m = Math.max(0, Math.sin(t * 1.8)); target = sx < 0 ? chW().add(loc(-0.02, -0.02, 0.34)).lerp(hd.clone().add(loc(0, -0.1, 0.12)), m) : chW().add(loc(0.06, -0.06, 0.32)); }
+        else if (HI === 'masak') target = sx < 0 ? chW().add(loc(-0.06 + Math.cos(t * 7) * 0.05, -0.05 + Math.sin(t * 14) * 0.02, 0.38)) : chW().add(loc(0.13, -0.04, 0.3));
+        else if (HI === 'angkat_barbel') target = chW().add(loc(sx * 0.2, -0.22 + 0.48 * (0.5 + 0.5 * Math.sin(t * 3)), 0.16));
+        else if (HI === 'menguap') { A.up.quaternion.slerp(qE(-2.85, 0, sx * 0.3), HW); A.lo.quaternion.slerp(qE(-0.35, 0, 0), HW); ikW = 0; }
+        else if (HI === 'angkat_tangan') { A.up.quaternion.slerp(qE(-2.9, 0, -0.12), HW); A.lo.quaternion.slerp(qE(-0.15 - Math.max(0, Math.sin(t * 8)) * 0.3, 0, 0), HW); ikW = 0; }
+        else if (HI === 'olahraga') { const k = 0.5 + 0.5 * Math.sin(t * 6 - Math.PI / 2); A.up.quaternion.slerp(qE(0, 0, sx * (0.2 + 2.6 * k)), HW); A.lo.quaternion.slerp(qE(-0.15, 0, 0), HW); ikW = 0; }
         else if (HI === 'joget') { A.up.quaternion.slerp(qE(-1.2 - Math.sin(t * 6 + (sx > 0 ? 0 : 3)) * 0.8, 0, sx * 0.6), HW); A.lo.quaternion.slerp(qE(-1.1, 0, 0), HW); ikW = 0; }
         else ikW = 0;
       }
@@ -632,8 +797,8 @@ export class Character {
     if (tw > 0.02 && !this.tearM) { this.tearM = [-1, 1].map(sx => mesh(new THREE.SphereGeometry(0.014, 10, 8), M('#8fd3ff', { roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.85 }), this.head, [sx * 0.058, -0.03, 0.15], [0, 0, 0], [0.8, 1.4, 0.8], false)); }
     if (this.tearM) this.tearM.forEach((m, i) => { const u = ((t * 0.9 + i * 0.5) % 1); m.visible = tw > 0.02; m.position.y = -0.02 - u * 0.09; m.material.opacity = 0.85 * tw * (1 - u * 0.6); });
     this.eyes.forEach(E => {
-      E.e.scale.y = clamp(1 - lidClose * 0.92 + wide * 0.12, 0.08, 1.15);
-      E.brow.position.y = 0.062 + brow * 0.012 + wide * 0.006 - angry * 0.008;
+      const ek = this.eyeK || 1; E.e.scale.set(ek, ek * clamp(1 - lidClose * 0.92 + wide * 0.12, 0.08, 1.15), ek);
+      E.brow.position.y = (this.model === 'klasik' ? 0.062 : 0.054) + brow * 0.012 + wide * 0.006 - angry * 0.008;
       E.brow.rotation.z = E.sx * (-0.12 * brow + 0.05) + E.sx * (0.35 * angry - 0.3 * sad);
       E.e.updateMatrixWorld(true);
       const lp = E.e.worldToLocal(look.clone()).normalize();
@@ -646,6 +811,6 @@ export class Character {
     this.smileM.scale.set(0.85 + Math.abs(sm) * 0.45 - lipW * 0.15, lerp(0.15, 1.0, Math.min(1, Math.abs(sm))) * (1 - open * 0.6), 1);
     this.mouthOpen.scale.set(0.55 + Math.max(0, sm) * 0.5 + lipW * 0.1, open, 1);
     this.mouthOpen.visible = open > 0.03;
-    this.blushMat.opacity = (f.blush || 0.1) * 0.45;
+    this.blushMat.opacity = (f.blush || 0.1) * 0.45 + (this.model !== 'klasik' ? 0.12 : 0);
   }
 }

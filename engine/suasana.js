@@ -1,8 +1,8 @@
 // suasana.js — atmosphere (weather, mood lighting) and timed events for motion-3D aan scenes
 import { THREE, M, mesh, group, rng, canvasTex, clamp } from './core.js';
 
-export const SUASANA = ['cerah', 'mendung', 'gerimis', 'hujan', 'badai', 'kabut', 'salju', 'daun', 'kelopak', 'kunang', 'pesta', 'romantis', 'seram', 'pelangi', 'bintang', 'gelembung', 'debu', 'emas', 'mistis'];
-export const KEJADIAN = ['petir', 'kembang_api', 'konfeti', 'lampu_padam', 'hujan_mulai', 'angin', 'gempa', 'kilau'];
+export const SUASANA = ['cerah', 'mendung', 'gerimis', 'hujan', 'badai', 'kabut', 'salju', 'daun', 'kelopak', 'kunang', 'pesta', 'romantis', 'seram', 'pelangi', 'bintang', 'gelembung', 'debu', 'emas', 'mistis', 'horor', 'horor_merah', 'mencekam'];
+export const KEJADIAN = ['petir', 'kembang_api', 'konfeti', 'lampu_padam', 'hujan_mulai', 'angin', 'gempa', 'kilau', 'hantu_lewat', 'lampu_kedip', 'bayangan', 'jeritan'];
 
 const glowTex = () => canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
 const pulse = (t, a, b, c, d) => clamp((t - a) / Math.max(1e-3, b - a), 0, 1) * (1 - clamp((t - c) / Math.max(1e-3, d - c), 0, 1));
@@ -125,6 +125,25 @@ export function addAtmosphere(scene, W, light) {
   if (kind === 'emas') { if (light?.sun) { light.sun.color.set('#ffb35a'); light.sun.intensity *= 1.15; } if (scene.fog) scene.fog.color.set('#ffc98a'); base = 1.05; const L = new THREE.PointLight('#ffb35a', 1.2, 14, 2); L.position.set(C[0] - 3, 3, C[1] + 2); root.add(L); }
   if (kind === 'mistis') { if (scene.fog) { scene.fog.near = 4; scene.fog.far = 40; scene.fog.color.set('#5a4a7a'); } base = 0.75; if (light?.sun) light.sun.intensity *= 0.4; const L = new THREE.PointLight('#b48aff', 1.6, 12, 2); L.position.set(C[0], 2.6, C[1]); root.add(L); }
   const myst = kind === 'mistis' ? particles(root, 110, 'kunang', C, 15) : null;
+  // ---- horror moods ----
+  const horror = ['horor', 'horor_merah', 'mencekam'].includes(kind);
+  let hor = null;
+  if (horror) {
+    const red = kind === 'horor_merah', cold = kind === 'mencekam';
+    base = red ? 0.62 : cold ? 0.7 : 0.5;
+    if (scene.fog) { scene.fog.near = inside ? 2 : 2.5; scene.fog.far = inside ? 16 : red ? 30 : 22; scene.fog.color.set(red ? '#3a0e12' : cold ? '#2a3442' : '#15161c'); }
+    if (light?.sun) { light.sun.intensity *= red ? 0.3 : 0.2; light.sun.color.set(red ? '#ff6a5a' : cold ? '#9ab8ff' : '#8a9ab8'); }
+    if (light?.hemi) light.hemi.intensity *= 0.45;
+    const L = new THREE.PointLight(red ? '#ff3a2a' : cold ? '#7fa8ff' : '#7fd6c0', 1.1, 10, 2); L.position.set(C[0] + 1.5, 2.6, C[1] - 1.5); root.add(L);
+    if (red && !inside) { mesh(new THREE.SphereGeometry(9, 24, 18), new THREE.MeshBasicMaterial({ color: '#ff3a2a', fog: false }), root, [C[0] + 40, 70, C[1] - 120], [0, 0, 0], [1, 1, 1], false); }
+    const wisp = particles(root, inside ? 40 : 90, 'kunang', C, 16); wisp.pts.material.color?.set?.(red ? '#ff8a7a' : '#cfe6ff'); wisp.pts.material.size = 0.12;
+    const fogLeaves = cold && !inside ? particles(root, 160, 'daun', C, 17) : null;
+    hor = { L, wisp, fogLeaves, flick: (t) => kind === 'horor' ? ((t * 0.9) % 6 > 5.4 ? (Math.sin(t * 60) > 0 ? 1 : 0.25) : 1) : 1 };
+  }
+  // drifting ghost for the 'hantu_lewat' event, a dark tall shadow for 'bayangan'
+  const evK = (k) => ev.some(e => e.k === k);
+  const ghost = evK('hantu_lewat') ? (() => { const g = group(root); const sm = new THREE.MeshBasicMaterial({ color: '#eef4ff', transparent: true, opacity: 0.7, depthWrite: false }); mesh(new THREE.SphereGeometry(0.3, 14, 10), sm, g, [0, 1.8, 0]); mesh(new THREE.ConeGeometry(0.45, 1.5, 14, 1, true), sm, g, [0, 1.0, 0], [0, 0, 0], [1, 1, 1], false); g.visible = false; return g; })() : null;
+  const shade = evK('bayangan') ? (() => { const g = group(root); const m = new THREE.MeshBasicMaterial({ color: '#050507', transparent: true, opacity: 0.85 }); mesh(new THREE.CapsuleGeometry(0.35, 1.9, 6, 12), m, g, [0, 1.3, 0]); mesh(new THREE.SphereGeometry(0.28, 12, 10), m, g, [0, 2.6, 0]); for (const sx of [-1, 1]) mesh(new THREE.SphereGeometry(0.04, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff2a2a' }), g, [sx * 0.1, 2.65, 0.25]); g.visible = false; return g; })() : null;
   // events
   const conf = ev.some(e => e.k === 'konfeti') ? particles(root, 400, 'konfeti', C, 8) : null;
   const leaves = ev.some(e => e.k === 'angin') ? particles(root, 220, 'daun', C, 9) : null;
@@ -138,18 +157,25 @@ export function addAtmosphere(scene, W, light) {
     exposure(t) {
       let e = base;
       const b = bolt(t); e += b * 1.4;
+      if (hor) e *= hor.flick(t);
+      for (const t0 of at('lampu_kedip')) if (t > t0 && t < t0 + 3) e *= Math.sin(t * 40) > 0.1 ? 1 : 0.2;
+      for (const t0 of at('jeritan')) e *= 1 - 0.6 * pulse(t, t0, t0 + 0.05, t0 + 0.5, t0 + 0.9);
       for (const t0 of at('lampu_padam')) e *= 1 - 0.85 * pulse(t, t0, t0 + 0.15, t0 + 2.6, t0 + 3.2) * (t - t0 < 0.4 ? (Math.sin((t - t0) * 60) > 0 ? 1 : 0.4) : 1);
       return e;
     },
     shake(t) {
       let s = 0; for (const t0 of at('gempa')) s = Math.max(s, pulse(t, t0, t0 + 0.3, t0 + 2.2, t0 + 2.8));
       for (const t0 of at('petir')) s = Math.max(s, 0.25 * pulse(t, t0, t0 + 0.05, t0 + 0.3, t0 + 0.6));
+      for (const t0 of at('jeritan')) s = Math.max(s, 0.5 * pulse(t, t0, t0 + 0.05, t0 + 0.4, t0 + 0.8));
       return s ? new THREE.Vector3(Math.sin(t * 47) * 0.05 * s, Math.sin(t * 61) * 0.035 * s, Math.cos(t * 53) * 0.05 * s) : null;
     },
     update(t) {
       const wind = kind === 'badai' ? 1.2 : 0.2 + at('angin').reduce((a, t0) => Math.max(a, 2 * pulse(t, t0, t0 + 0.5, t0 + 3, t0 + 4)), 0);
       if (rn) rn.update(t, rainStart && !['gerimis', 'hujan', 'badai'].includes(kind) ? clamp((t - rainStart.t) / 1.5, 0, 1) : 1, wind);
       fall?.update(t, 1, wind * 0.5); pet?.update(t, 0.9); ff?.update(t, 1); party?.(t);
+      if (hor) { hor.wisp.update(t * 0.5, 0.8); hor.fogLeaves?.update(t, 1, 0.8); hor.L.intensity = 1.1 * hor.flick(t); }
+      if (ghost) { let u = -1; for (const t0 of at('hantu_lewat')) if (t >= t0 && t < t0 + 2.2) u = (t - t0) / 2.2; ghost.visible = u >= 0; if (u >= 0) { ghost.position.set(C[0] - 7 + u * 14, 0.3 + Math.sin(u * 9) * 0.2, C[1] - 6); ghost.children.forEach(m => m.material.opacity = 0.7 * Math.sin(u * Math.PI)); } }
+      if (shade) { let a = 0; for (const t0 of at('bayangan')) a = Math.max(a, pulse(t, t0, t0 + 0.2, t0 + 1.6, t0 + 1.9)); shade.visible = a > 0.02; shade.position.set(C[0] + 2.5, 0, C[1] - 7); shade.children[0].material.opacity = 0.85 * a; }
       extra?.(t); bub?.update(t * 0.6, 1); dust?.update(t, 0.8, 0.6); myst?.update(t, 1);
       if (conf) { let a = 0, t0s = 0; for (const t0 of at('konfeti')) if (t >= t0 && t < t0 + 5) { a = 1 - clamp((t - t0 - 4) / 1, 0, 1); t0s = t0; } conf.pts.visible = a > 0; if (a > 0) conf.update(t - t0s + 4.5, a); }
       if (leaves) { let a = 0; for (const t0 of at('angin')) a = Math.max(a, pulse(t, t0, t0 + 0.6, t0 + 3.2, t0 + 4.2)); leaves.pts.visible = a > 0; if (a > 0) leaves.update(t, a, wind); }
