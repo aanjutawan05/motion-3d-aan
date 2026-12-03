@@ -8,6 +8,7 @@ import { addAtmosphere } from './suasana.js';
 import { buildNusantara, NUSANTARA_INFO } from './nusantara.js';
 import { buildExtra, EXTRA_INFO } from './tambahan.js';
 import { makeStylePass, holdT } from './gaya.js';
+import { addGhosts, setHairTime } from './hantu.js';
 
 const q = new URLSearchParams(location.search);
 const RW = +(q.get('w') || 1080), RH = +(q.get('h') || 1920);
@@ -36,6 +37,7 @@ const { comp, bokeh } = makeComposer(renderer, scene, camera, RW, RH, fx);
 const stylePass = makeStylePass(RW, RH); comp.addPass(stylePass);
 
 const groundAt = world.groundAt || ((x, z) => { if (z > world.CURB && z < world.CURB + world.ROADW) return 0.055; if (x > 2.88 && x < 11.1) return 0.04; return 0.12; });
+const ghosts = addGhosts(scene, S.world?.hantu, dir, world.bounds, groundAt);
 const cast = {};
 for (const id of dir.ids) {
   const c = S.cast[id];
@@ -62,7 +64,7 @@ window.renderAt = function (t0) {
     const pa = st.pathAt; st.pathAt = (s) => { const r = pa(s); r.p.y = groundAt(r.p.x, r.p.z); return r; };
     cast[id].pose(t, st);
   }
-  world.update(t, ctx); propsTick(t); atm.update(t); renderer.toneMappingExposure = baseExp * atm.exposure(t);
+  world.update(t, ctx); setHairTime(t); ghosts.update(t); propsTick(t); atm.update(t); renderer.toneMappingExposure = baseExp * atm.exposure(t);
   const focusId = (dir.shotAt(t).sh.subject || dir.shotAt(t).sh.a || dir.shotAt(t).sh.to || dir.ids[0]);
   const focus = dir.pos(focusId, t).setY(1);
   light.update(focus, camera.position);

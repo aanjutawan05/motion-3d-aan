@@ -1,3 +1,5 @@
+import { HANTU, hantuOf } from './hantu-data.js';
+export { HANTU };
 // naskah.js — one story script -> timed scenes -> motion-3D aan engine scripts, plus voice text and audio split
 export const MOODS = ['neutral', 'happy', 'laugh', 'surprised', 'sad', 'angry', 'thinking', 'shy', 'awe', 'determined', 'worried', 'smirk', 'sleepy', 'love', 'confused', 'scared', 'proud', 'disgust', 'cry', 'excited', 'bored'];
 export const AKSI = { telepon: 'menelepon', main_hp: 'main HP', selfie: 'selfie', baca_buku: 'membaca buku', minum: 'minum', makan_es: 'makan es krim', bawa_kotak: 'membawa kotak', bawa_payung: 'memegang payung', bawa_bunga: 'membawa bunga', main_gitar: 'main gitar', tepuk_tangan: 'tepuk tangan', joget: 'joget', lompat: 'melompat senang',
@@ -199,7 +201,7 @@ export const LOKASI = {
 };
 export const PROP_LIST = { bunga: 'vas bunga', kue: 'kue ulang tahun dengan lilin', balon: 'balon warna-warni', gitar: 'gitar', laptop: 'laptop', buku: 'tumpukan buku', sepeda: 'sepeda', payung: 'payung', kado: 'kotak kado', belanja: 'tas belanja', bola: 'bola', koper: 'koper', kucing: 'kucing', anjing: 'anjing', sandal: 'sandal', tanaman: 'tanaman pot', lampu: 'lampu berdiri', meja: 'meja kecil dengan cangkir', lilin: 'lilin menyala', api_unggun: 'api unggun', tenda: 'tenda', piano: 'piano', kipas: 'kipas angin berputar', akuarium: 'akuarium ikan', kardus: 'tumpukan kardus pindahan', motor: 'motor', gerobak: 'gerobak jualan', boneka: 'boneka beruang', tv: 'televisi', lampion: 'lampion merah', angkot: 'angkot Padang yang mencolok', sate_padang: 'gerobak Sate Padang berasap', mobil: 'mobil (darat)', taksi: 'taksi (darat)', pickup: 'mobil pickup (darat)', ambulans: 'ambulans dengan sirene (darat)', bus: 'bus (darat)', truk: 'truk (darat)', becak: 'becak (darat)', kereta: 'kereta api (darat, cocok di stasiun)', perahu: 'perahu kayu (laut)', speedboat: 'speedboat (laut)', jetski: 'jetski (laut)', ferry: 'kapal ferry (laut)', pinisi: 'kapal pinisi (laut)', gedung_kaca: 'gedung pencakar langit kaca (latar)', apartemen: 'gedung apartemen dengan balkon (latar)', rumah_genteng: 'rumah bergenteng merah dengan pagar (latar)', masjid_kubah: 'masjid berkubah hijau dengan menara (latar)', menara_air: 'menara air (latar)', sekolah: 'gedung sekolah dengan bendera (latar)', pabrik: 'pabrik dengan cerobong berasap (latar)', burung: 'kawanan burung terbang (langit)', layangan: 'layang-layang di langit', awan: 'awan bergerak (langit)', kupu: 'kupu-kupu beterbangan', ayam: 'ayam mematuk (darat)', kambing: 'kambing (darat)', sapi: 'sapi (darat)', monyet: 'monyet melompat (darat)', kuda: 'kuda (darat)', bebek: 'bebek berenang (air)', ikan: 'ikan melompat (air)', lumba: 'lumba-lumba melompat (laut)', penyu: 'penyu (pantai/laut)', kapal_layar: 'kapal layar (laut)', transpadang: 'bus kota Trans Padang (darat, transportasi umum Padang)', bendi: 'bendi/kereta kuda tradisional (darat)', kasir: 'meja kasir dengan mesin kasir', etalase: 'etalase kaca berisi dagangan', tong_sampah: 'tong sampah organik/anorganik', lampu_lalu_lintas: 'lampu lalu lintas yang berganti warna', bendera: 'bendera merah putih berkibar', tikar: 'tikar piknik dengan bekal', kursi_roda: 'kursi roda', tabung_gas: 'tabung gas melon', papan_tulis: 'papan tulis putih', rak_buku: 'rak buku penuh buku', kulkas: 'kulkas', pesawat: 'pesawat terbang melintas (udara)', helikopter: 'helikopter melayang (udara)', balon_udara: 'balon udara (udara)', drone: 'drone (udara)', hantu: 'hantu kain putih melayang (horor, lucu-seram)', pocong: 'pocong kartun melompat-lompat (horor)', kuntilanak: 'kuntilanak berbaju putih rambut panjang melayang (horor)', nisan: 'batu nisan', pohon_mati: 'pohon mati tanpa daun (horor)', peti_mati: 'peti mati kayu', labu: 'labu menyala (horor)', jaring_laba: 'sarang laba-laba besar dengan laba-laba', kelelawar: 'kawanan kelelawar terbang berputar (langit malam)', gagak: 'burung gagak bermata merah', boneka_seram: 'boneka seram yang kepalanya menoleh sendiri', lentera: 'lentera menyala', rantai: 'rantai bergantung bergoyang', tengkorak: 'tengkorak', sumur: 'sumur tua', bianglala: 'bianglala berputar penuh lampu (latar)', ring_light: 'ring light konten kreator', kamera_tripod: 'kamera di tripod', mobil_polisi: 'mobil polisi dengan sirene berkedip', mobil_damkar: 'mobil pemadam kebakaran', meja_operasi: 'meja operasi dengan lampu', dumbel: 'dumbel', papan_skor: 'papan skor pertandingan' };
 export const SUASANA = { horor: 'horor: sangat gelap, kabut tebal, lampu berkedip, arwah putih samar melintas (cocok malam)', horor_merah: 'horor bulan merah: langit dan kabut kemerahan, bulan merah besar (malam)', mencekam: 'mencekam: redup kebiruan, angin dingin, daun kering beterbangan', cerah: 'cerah biasa', mendung: 'mendung, cahaya redup', gerimis: 'gerimis', hujan: 'hujan', badai: 'badai dengan petir sesekali', kabut: 'berkabut', salju: 'salju turun (fantasi)', daun: 'daun berguguran', kelopak: 'kelopak bunga berjatuhan', kunang: 'kunang-kunang (cocok malam)', pesta: 'lampu hias dan bendera pesta', romantis: 'cahaya merah muda lembut', seram: 'gelap, kabut, cahaya kehijauan', pelangi: 'pelangi di langit (luar ruangan)', bintang: 'langit penuh bintang dan bintang jatuh (malam)', gelembung: 'gelembung sabun beterbangan', debu: 'udara berdebu kecokelatan', emas: 'cahaya keemasan hangat (golden hour)', mistis: 'kabut ungu dan cahaya ajaib' };
-export const KEJADIAN = { petir: 'petir menyambar', kembang_api: 'kembang api di langit', konfeti: 'konfeti berhamburan', lampu_padam: 'lampu padam sebentar', hujan_mulai: 'hujan mulai turun', angin: 'angin kencang menerbangkan daun', gempa: 'guncangan/gempa', kilau: 'kilau ajaib', hantu_lewat: 'sosok hantu putih melintas cepat di belakang', lampu_kedip: 'lampu berkedip-kedip seram', bayangan: 'bayangan hitam tinggi muncul sebentar di kejauhan', jeritan: 'kilatan kaget (layar bergetar dan menggelap sesaat)' };
+export const KEJADIAN = { hantu_hilang: 'hantu menghilang', petir: 'petir menyambar', kembang_api: 'kembang api di langit', konfeti: 'konfeti berhamburan', lampu_padam: 'lampu padam sebentar', hujan_mulai: 'hujan mulai turun', angin: 'angin kencang menerbangkan daun', gempa: 'guncangan/gempa', kilau: 'kilau ajaib', hantu_lewat: 'sosok hantu putih melintas cepat di belakang', lampu_kedip: 'lampu berkedip-kedip seram', bayangan: 'bayangan hitam tinggi muncul sebentar di kejauhan', jeritan: 'kilatan kaget (layar bergetar dan menggelap sesaat)' };
 export const SPOTS = LOKASI;
 export const POSE = { berdiri: 'berdiri', duduk: 'duduk', datang: 'datang' };
 export const TIMES = { morning: 'Pagi', noon: 'Siang', sunset: 'Senja', night: 'Malam' };
@@ -217,6 +219,16 @@ export const estDur = (t) => Math.min(9, Math.max(1.0, syl(t) * 0.19 + 0.45));
 const r2 = (x) => +x.toFixed(2);
 
 // ---------- clean data from Claude / editor ----------
+// lampiran: a small TV / board inset that illustrates what a line explains ("tv|🌊|Banjir rendam Padang")
+const LAMP_RE = /^\s*(tv|papan|layar|berita)\s*\|/i;
+export function lampOf(v) {
+  if (!v) return null;
+  if (typeof v === 'object') { const j = String(v.judul || v.title || v.teks || v.text || '').trim(); return j ? { jenis: /papan|board/i.test(v.jenis || v.type || '') ? 'papan' : 'tv', ikon: String(v.ikon || v.icon || v.emoji || '').trim().slice(0, 8), judul: j.slice(0, 60) } : null; }
+  const f = String(v).split('|').map(x => x.trim()); if (f.length < 2) return null;
+  let jenis = 'tv'; if (LAMP_RE.test(f[0] + '|')) jenis = /papan/i.test(f.shift()) ? 'papan' : 'tv';
+  const ikon = f.length > 1 ? f.shift() : ''; const judul = f.join(' ').trim();
+  return judul ? { jenis, ikon: ikon.slice(0, 8), judul: judul.slice(0, 60) } : null;
+}
 // Lines may come back from an AI as arrays, objects with Indonesian or English keys, or "Nama: kalimat" strings.
 const pick = (o, keys) => { for (const k of keys) if (o[k] != null && o[k] !== '') return o[k]; };
 function lineOf(l) {
@@ -225,10 +237,11 @@ function lineOf(l) {
   if (Array.isArray(l)) {
     const v = l.map(x => x == null ? '' : String(x));
     const isEmo = (x) => MOODS.includes(x) || ID_EMO[x], isG = (x) => GEST.includes(x), isK = (x) => KEJADIAN[x];
-    const rest = v.slice(1); const text = rest.filter(x => !isEmo(x) && !isG(x) && !isK(x)).sort((a, b) => b.length - a.length)[0] || '';
-    return { who: v[0], text, emo: rest.find(isEmo) || '', gesture: rest.find(isG) || '', kejadian: rest.find(isK) || '' };
+    const obj = l.slice(1).find(x => x && typeof x === 'object'); const isL = (x) => LAMP_RE.test(x) || (x.split('|').length === 3 && x.length < 80);
+    const rest = v.slice(1).filter(x => x !== '[object Object]'); const text = rest.filter(x => !isEmo(x) && !isG(x) && !isK(x) && !isL(x)).sort((a, b) => b.length - a.length)[0] || '';
+    return { who: v[0], text, emo: rest.find(isEmo) || '', gesture: rest.find(isG) || '', kejadian: rest.find(isK) || '', lamp: obj || rest.find(isL) || '' };
   }
-  return { who: pick(l, ['who', 'id', 'id_tokoh', 'tokoh', 'nama', 'name', 'speaker', 'karakter', 'character', 'pembicara']), text: pick(l, ['text', 'kalimat', 'dialog', 'dialogue', 'line', 'teks', 'ucapan', 'isi']), emo: pick(l, ['emo', 'emosi', 'emotion', 'mood', 'ekspresi']), gesture: pick(l, ['gesture', 'aksi', 'gerak', 'action', 'gerakan']), kejadian: pick(l, ['kejadian', 'event', 'peristiwa']) };
+  return { who: pick(l, ['who', 'id', 'id_tokoh', 'tokoh', 'nama', 'name', 'speaker', 'karakter', 'character', 'pembicara']), text: pick(l, ['text', 'kalimat', 'dialog', 'dialogue', 'line', 'teks', 'ucapan', 'isi']), emo: pick(l, ['emo', 'emosi', 'emotion', 'mood', 'ekspresi']), gesture: pick(l, ['gesture', 'aksi', 'gerak', 'action', 'gerakan']), kejadian: pick(l, ['kejadian', 'event', 'peristiwa']), lamp: pick(l, ['lamp', 'lampiran', 'ilustrasi', 'inset']) };
 }
 // match a speaker written as an id, a name, "Naldo (Pendamping)", "RAKA", "Tokoh 2", "B" ...
 function whoOf(raw, cast) {
@@ -250,7 +263,7 @@ export function normalize(n) {
       // unknown speaker: alternate with the previous one instead of piling every line on the first character
       let who = whoOf(l.who, n.cast); if (!who) who = pool.find(x => x !== prev) || pool[0]; prev = who;
       const emo = String(l.emo || '').toLowerCase(), g = String(l.gesture || ''), kj = String(l.kejadian || '');
-      const out = { who, text: String(l.text).trim(), emo: MOODS.includes(emo) ? emo : (ID_EMO[emo] || 'neutral'), gesture: GEST.includes(g) ? g : '', kejadian: KEJADIAN[kj] ? kj : '' };
+      const out = { who, text: String(l.text).trim(), emo: MOODS.includes(emo) ? emo : (ID_EMO[emo] || 'neutral'), gesture: GEST.includes(g) ? g : '', kejadian: KEJADIAN[kj] ? kj : '' }; const lp = lampOf(l.lamp); if (lp) out.lamp = lp;
       // what the line says happens must be acted out: a physical action in the words wins over a decorative gesture
       const f = inferLine(out.text);
       if (f.gesture && (MOVE.has(f.gesture) || AKSI[f.gesture] || !out.gesture || !(MOVE.has(out.gesture) || AKSI[out.gesture]))) out.gesture = f.gesture;
@@ -271,6 +284,7 @@ export function normalize(n) {
       props: (Array.isArray(s.props) ? s.props : String(s.props || '').split(',')).map(x => String(x).trim().toLowerCase()).filter(x => PROP_LIST[x]).slice(0, 3),
       waktu: TIMES[s.waktu] ? s.waktu : 'morning',
       musik: MUSIC.includes(s.musik) ? s.musik : 'warm',
+      hantu: s.hantu === '-' ? '-' : HANTU[s.hantu] ? s.hantu : (hantuOf(txt) || (Array.isArray(s.props) ? s.props : String(s.props || '').split(',')).map(x => String(x).trim().toLowerCase()).map(x => x === 'hantu' ? 'kuntilanak' : x).find(x => HANTU[x]) || ''),
       tokoh, lines,
     };
   }).filter(s => s.lines.length);
@@ -311,17 +325,18 @@ export function normalize(n) {
 // ---------- editable text form ----------
 export function toText(n) {
   const nm = (id) => n.cast.find(c => c.id === id)?.name || id;
-  return n.scenes.map((s, i) => `## ${s.judul} | ${s.spot} | ${s.waktu} | ${s.pose} | ${s.tokoh.map(nm).join(', ')}${' | ' + s.props.join(', ')} | ${s.suasana}${s.naik ? ' | ' + s.naik : ''}\n` + s.lines.map(l => `${nm(l.who)}: [${EMO_ID[l.emo] || 'santai'}${l.gesture ? ', ' + l.gesture : ''}${l.kejadian ? ', !' + l.kejadian : ''}] ${l.text}`).join('\n')).join('\n\n');
+  return n.scenes.map((s, i) => `## ${s.judul} | ${s.spot} | ${s.waktu} | ${s.pose} | ${s.tokoh.map(nm).join(', ')}${' | ' + s.props.join(', ')} | ${s.suasana}${s.naik ? ' | ' + s.naik : ''}${s.hantu && s.hantu !== '-' ? ' | hantu:' + s.hantu : ''}\n` + s.lines.map(l => `${nm(l.who)}: [${EMO_ID[l.emo] || 'santai'}${l.gesture ? ', ' + l.gesture : ''}${l.kejadian ? ', !' + l.kejadian : ''}] ${l.text}${l.lamp ? ` {${l.lamp.jenis}|${l.lamp.ikon}|${l.lamp.judul}}` : ''}`).join('\n')).join('\n\n');
 }
 export function fromText(txt, n) {
   const scenes = []; let cur = null;
   for (const raw of txt.split('\n')) {
     const ln = raw.trim(); if (!ln) continue;
-    if (ln.startsWith('##')) { const f = ln.slice(2).split('|').map(x => x.trim()); const [j, spot, waktu] = f; const pose = POSE[f[3]] ? f[3] : 'berdiri'; const tok = POSE[f[3]] ? f[4] : f[3]; const props = (POSE[f[3]] ? f[5] : f[4]) || ''; const suasana = (POSE[f[3]] ? f[6] : f[5]) || 'cerah'; const naik = (POSE[f[3]] ? f[7] : f[6]) || ''; cur = { judul: j, spot, waktu, pose, props, suasana, naik, tokoh: (tok || '').split(',').map(x => x.trim()).filter(Boolean), lines: [] }; scenes.push(cur); continue; }
+    if (ln.startsWith('##')) { const f0 = ln.slice(2).split('|').map(x => x.trim()); const hf = f0.find(x => /^hantu\s*:/i.test(x)); const f = f0.filter(x => x !== hf); const [j, spot, waktu] = f; const pose = POSE[f[3]] ? f[3] : 'berdiri'; const tok = POSE[f[3]] ? f[4] : f[3]; const props = (POSE[f[3]] ? f[5] : f[4]) || ''; const suasana = (POSE[f[3]] ? f[6] : f[5]) || 'cerah'; const naik = (POSE[f[3]] ? f[7] : f[6]) || ''; cur = { judul: j, spot, waktu, pose, props, suasana, naik, hantu: hf ? hf.split(':')[1].trim() : undefined, tokoh: (tok || '').split(',').map(x => x.trim()).filter(Boolean), lines: [] }; scenes.push(cur); continue; }
     const m = ln.match(/^([^:]{1,30}):\s*(?:\[([^\]]*)\])?\s*(.+)$/); if (!m) continue;
     if (!cur) { cur = { judul: 'Adegan 1', tokoh: [], lines: [] }; scenes.push(cur); }
     const tags = (m[2] || '').split(',').map(x => x.trim()); const kej = (tags.find(x => x.startsWith('!')) || '').slice(1); const [emo, gesture] = tags.filter(x => !x.startsWith('!'));
-    cur.lines.push({ who: m[1].trim(), text: m[3], emo: ID_EMO[emo] || emo || 'neutral', gesture: gesture || '', kejadian: kej });
+    let body = m[3], lamp = ''; const lm = body.match(/\s*\{([^{}]*\|[^{}]*)\}\s*$/); if (lm) { lamp = lm[1]; body = body.slice(0, lm.index); }
+    cur.lines.push({ who: m[1].trim(), text: body, lamp, emo: ID_EMO[emo] || emo || 'neutral', gesture: gesture || '', kejadian: kej });
   }
   return normalize({ ...n, scenes });
 }
@@ -617,12 +632,42 @@ export function compileScene(n, s, si, lines, D, castSpecs) {
     k++;
   }
   const endT = lines.length ? lines[lines.length - 1].t + lines[lines.length - 1].dur : 2;
+  // ---- ghost: appears when a line names it (or when someone is frightened), creeps closer, chases whoever runs ----
+  let hantu = null;
+  if (s.hantu && HANTU[s.hantu]) {
+    const GHOST = /hantu|setan|pocong|kunti|genderuwo|wewe|tuyul|leak|sundel|rangda|banaspati|penunggu|makhluk|siluman|arwah|penampakan|di belakang(mu| kamu)|siapa (itu|di sana)|apa itu|suara apa|ada yang|lihat itu/i;
+    const trig = lines.find(l => GHOST.test(l.text) || ['gemetar', 'kaget', 'jongkok', 'lari'].includes(l.gesture) || l.kejadian === 'hantu_lewat' || l.kejadian === 'bayangan') || lines[Math.min(lines.length - 1, Math.floor(lines.length * 0.35))];
+    const ta = r2(Math.max(0.3, (trig?.t ?? 1) - 0.5)), victim = trig?.who || a;
+    const ev = [{ t: ta, aksi: 'muncul', who: victim }];
+    for (const l of lines) {
+      if (l.t < ta - 0.6) continue;
+      if (['lari', 'kejar', 'pergi', 'jalan_bareng'].includes(l.gesture)) ev.push({ t: r2(l.t + 0.5), aksi: 'kejar', who: l.who, dur: r2(Math.max(3, l.dur + 2.5)) });
+      if (/hilang|lenyap|sudah pergi|pergi dia|sudah aman|aman sekarang/i.test(l.text) || l.kejadian === 'hantu_hilang') ev.push({ t: r2(l.t), aksi: 'hilang' });
+    }
+    // the moment it shows: a scream, a flicker, and a shot that keeps the victim with the space behind them
+    xev.push({ t: ta, k: 'lampu_kedip' }); if (!lines.some(l => l.kejadian === 'jeritan')) xev.push({ t: r2(ta + 0.35), k: 'jeritan' });
+    T.push({ t: r2(ta + 0.3), who: victim, do: 'mood', mood: 'scared', dur: 3 });
+    shot({ t: ta, cam: 'full', subject: victim, angle: 15, dist: 3.9, height: 1.25, handheld: 0.35, push: 0.06 });
+    // nobody runs in the script but the ghost came for them: the victim backs away and the ghost follows
+    if (!ev.some(e => e.aksi === 'kejar') && D - ta > 4) { const back = add3(cur[victim], [-(two ? 1.6 : 2.2), 0, 0.8]); T.push({ t: r2(ta + 1.6), who: victim, do: 'walk', path: [back] }); ev.push({ t: r2(ta + 1.6), aksi: 'kejar', who: victim, dur: 2.8 }); }
+    // once it is out, every cut is wide enough and in front of the subject so the ghost behind them stays in frame
+    let alt = 1;
+    for (const sh of shots) {
+      if (sh.t < ta + 0.05 || sh.cam === 'wide' || sh.cam === 'crane') continue;
+      const subj = sh.cam === 'twoShot' ? (sh.a === victim || sh.b === victim ? victim : sh.a) : (sh.subject || sh.to || victim);
+      const runs = ev.some(e => e.aksi === 'kejar' && sh.t >= e.t - 1.2 && sh.t <= e.t + (e.dur || 4));
+      for (const k0 of Object.keys(sh)) if (k0 !== 't') delete sh[k0];
+      Object.assign(sh, { cam: 'full', subject: subj, angle: (runs ? 30 : 22) * (alt = -alt), dist: runs ? 4.8 : 3.9, height: 1.3, handheld: runs ? 0.4 : 0.25, push: 0.05 });
+    }
+    hantu = [{ jenis: s.hantu, ev }];
+  }
   if (D - endT > 1.4) shot(two ? { t: r2(endT + 0.2), cam: 'twoShot', a, b, angle: -45, side: 1, push: 0.12 } : { t: r2(endT + 0.2), cam: 'full', subject: a, angle: 15, dist: 3.2, push: 0.1 });
   const lip = { lines: n.vo ? [] : lines.map(l => ({ who: l.who, t: l.t, dur: l.dur, env: l.env || synthEnv(l.text, l.dur), gesture: sit ? 0.45 : 0.7 })) };
   const world = city
     ? { set: 'city', time: s.waktu, curbZ: 30, extras: 3, props: [{ type: 'kiosk', pos: [1.75, 0, 9], label: 'KOPI' }, { type: 'cat', pos: [0.75, 0, 11.6], yaw: -150 }, { type: 'bench', pos: [-2, 0, 13], yaw: 90 }] }
     : { set: L.set, time: s.waktu, seats: sit ? P : [] };
-  world.pair = two ? P : [P[0]]; world.sceneProps = s.props || [];
+  world.pair = two ? P : [P[0]]; world.sceneProps = (s.props || []).filter(x => !(hantu && ['hantu', 'pocong', 'kuntilanak'].includes(x)));
+  if (hantu) world.hantu = hantu;
   const C = two ? [(P[0][0] + P[1][0]) / 2, (P[0][2] + P[1][2]) / 2] : [P[0][0], P[0][2]];
   world.atmos = { suasana: s.suasana || 'cerah', inside: INSIDE.includes(L.set), center: C, seed: si % 3, events: [...lines.filter(l => l.kejadian).map(l => ({ t: l.t, k: l.kejadian })), ...xev] };
   return {

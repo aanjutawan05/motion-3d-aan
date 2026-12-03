@@ -1,4 +1,5 @@
 // character.js — modular stylized 3D character: body, face, hair, outfit, accessories, pose
+import { hairStrands } from './hantu.js';
 import { THREE, RoundedBoxGeometry, M, mesh, group, triOutline, rng, V, clamp, lerp, smooth, ease, qE, solveTwoBone, setWorldQuat, canvasTex } from './core.js';
 
 export const L1 = 0.44, L2 = 0.44, ANK = 0.075, UA = 0.28, FA = 0.26, STEP = 0.36;
@@ -367,8 +368,23 @@ export class Character {
     this.blushMat = new THREE.MeshBasicMaterial({ color: '#ff7b7b', transparent: true, opacity: 0, depthWrite: false });
     this.blush = [-1, 1].map(sx => this.add(new THREE.CircleGeometry(0.022, 16), this.blushMat, h, [sx * 0.088, -0.045, 0.128], [0, sx * 0.55, 0], [1.3, 0.8, 1], false));
     this.buildHair(spec.hair || {}, fem);
+    this.buildStrands(spec.hair || {}, fem);
   }
 
+  // real-hair look: a layer of thin swaying strands over the sculpted hair (skipped for hats, hijab, buzz and the 2D models)
+  buildStrands(hs, fem) {
+    const style = hs.style || 'messy'; if (['hijab', 'buzz', 'bald'].includes(style) || MODEL[this.model]?.toon || this.spec.strands === false) return;
+    const covered = (this.spec.acc || []).some(a => ['cap', 'beanie', 'chefhat', 'helm', 'peci', 'blangkon', 'caping', 'topi_koboi'].includes(a));
+    const L = { long: 0.44, wavy: 0.42, halfbun: 0.36, straight: 0.42, bob: 0.17, ponytail: 0.07, twinbun: 0.07, short: 0.05, messy: 0.07, sidepart: 0.06, wavyshort: 0.07, curly: 0.05 }[style] ?? 0.06;
+    const long = L > 0.15; if (!long) return;
+    const col = new THREE.Color(hs.color || '#17110f'), tip = col.clone().lerp(new THREE.Color('#8a6a50'), 0.18);
+    const o = { c: V(0, 0.01, -0.035), r: 0.19, len: L, n: 520, w: 0.011, front: 0.15, color: '#' + col.getHexString(), tip: '#' + tip.getHexString(), spread: style === 'wavy' || style === 'curly' ? 0.35 : 0.14, out: long ? 0.12 : 0.05, minEl: covered ? -0.2 : long ? -0.25 : 0.05, maxEl: covered ? 0.35 : 1.5, jaw: style === 'bob' ? 0.2 : 0.45, seed: 11 + style.length, noScalp: true, amp: long ? 0.022 : 0.006, speed: 1.3, rough: 0.5, seg: long ? 10 : 4 };
+    try {
+      this.strands = hairStrands(this.head, o); this.strands.castShadow = false;
+      // a soft fringe of strands combed from the crown to the brow, in place of the sculpted bangs
+      if (!covered) hairStrands(this.head, Object.assign({}, o, { az: [-1.2, 1.2], minEl: 0.62, maxEl: 1.4, len: 0.075, n: 280, w: 0.013, jaw: -0.3, fringe: true, seg: 6, amp: 0.004, seed: o.seed + 5 })).castShadow = false;
+    } catch (e) { }
+  }
   buildHair(hs, fem) {
     const h = this.head; const mat = M(hs.color || '#17110f', { roughness: 0.42 });
     const style = hs.style || 'messy'; const hr = rng(42 + style.length);
@@ -406,7 +422,8 @@ export class Character {
     } else {
       // long / bun / ponytail: smooth top with side part
       const fr = [[-0.06, 0.15, 0.105, 0.9, -0.9], [0.02, 0.16, 0.11, 0.8, 0.6], [0.085, 0.135, 0.1, 0.8, 1.0], [-0.115, 0.1, 0.08, 0.6, -0.5]];
-      for (const [x, y, z, rx, rz] of fr) { const g2 = new THREE.SphereGeometry(0.06, 12, 8); g2.scale(1.3, 0.7, 0.45); this.add(g2, mat, h, [x, y, z], [rx * 0.4, 0, rz * 0.4]); }
+      const strandy = !MODEL[this.model]?.toon && this.spec.strands !== false && ['long', 'wavy', 'halfbun', 'straight', 'bob'].includes(style) && !covered;
+      if (!strandy) for (const [x, y, z, rx, rz] of fr) { const g2 = new THREE.SphereGeometry(0.06, 12, 8); g2.scale(1.3, 0.7, 0.45); this.add(g2, mat, h, [x, y, z], [rx * 0.4, 0, rz * 0.4]); }
       if (style === 'bob') { this.add(new THREE.CapsuleGeometry(0.16, 0.06, 8, 16), mat, h, [0, -0.04, -0.03], [0.1, 0, 0], [1.08, 1, 0.92]); for (const sx of [-1, 1]) this.add(new THREE.CapsuleGeometry(0.05, 0.1, 6, 10), mat, h, [sx * 0.135, -0.08, 0.04], [0.1, 0, sx * 0.1], [1, 1, 0.7]); }
       if (['wavy', 'twinbun', 'halfbun'].includes(style)) {
         // long, voluminous wavy hair down the back and over the shoulders (Naumi, Jini, Xinbu, Ivana)

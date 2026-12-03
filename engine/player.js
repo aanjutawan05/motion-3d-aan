@@ -7,6 +7,7 @@ import { buildSet, SET_INFO, addSceneProps } from './sets.js';
 import { addAtmosphere } from './suasana.js';
 import { buildNusantara, NUSANTARA_INFO } from './nusantara.js';
 import { buildExtra, EXTRA_INFO } from './tambahan.js';
+import { addGhosts, setHairTime } from './hantu.js';
 import { makeStylePass, holdT } from './gaya.js';
 
 export function createPlayer(host, S, opts = {}) {
@@ -33,6 +34,7 @@ export function createPlayer(host, S, opts = {}) {
   const stylePass = makeStylePass(RW, RH); comp.addPass(stylePass);
   const gayaNow = () => (typeof opts.gaya === 'function' ? opts.gaya() : opts.gaya) || 'asli';
   const groundAt = world.groundAt || ((x, z) => { if (z > world.CURB && z < world.CURB + world.ROADW) return 0.055; if (x > 2.88 && x < 11.1) return 0.04; return 0.12; });
+  const ghosts = addGhosts(scene, S.world?.hantu, dir, world.bounds, groundAt);
   const cast = {};
   for (const id of dir.ids) { const c = S.cast[id]; cast[id] = new Character(scene, mergeSpec(PRESETS[c.preset || 'hero'], c.outfit || c.spec || {}), id); }
   const ctx = {
@@ -55,7 +57,7 @@ export function createPlayer(host, S, opts = {}) {
       const pa = st.pathAt; st.pathAt = (s) => { const r = pa(s); r.p.y = groundAt(r.p.x, r.p.z); return r; };
       cast[id].pose(t, st);
     }
-    world.update(t, ctx); propsTick(t); atm.update(t); renderer.toneMappingExposure = baseExp * atm.exposure(t);
+    world.update(t, ctx); setHairTime(t); ghosts.update(t); propsTick(t); atm.update(t); renderer.toneMappingExposure = baseExp * atm.exposure(t);
     const sh = dir.shotAt(t).sh;
     const focusId = (sh.subject || sh.a || sh.to || dir.ids[0]);
     light.update(dir.pos(focusId, t).setY(1), camera.position);
@@ -73,5 +75,5 @@ export function createPlayer(host, S, opts = {}) {
     scene.traverse(o => { o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach(x => { for (const k in x) x[k]?.isTexture && x[k].dispose(); x.dispose(); }); });
     comp.dispose?.(); if (!shared) { renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); } else renderer.renderLists?.dispose();
   }
-  return { renderAt, dispose, renderer, canvas: renderer.domElement, duration: S.duration || 30, lines };
+  return { renderAt, dispose, renderer, canvas: renderer.domElement, duration: S.duration || 30, lines, ghosts, camera };
 }
