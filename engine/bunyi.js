@@ -12,7 +12,14 @@ const MOOD = {
   sad: { bpm: 66, ch: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], bass: [45, 41, 36, 43], arp: 'sparse', drum: null },
   tense: { bpm: 100, ch: [[57, 60, 63], [57, 60, 63], [53, 56, 60], [55, 58, 62]], bass: [45, 45, 41, 43], arp: null, drum: 'tick', pulse: true },
   dreamy: { bpm: 78, ch: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [55, 59, 62, 65]], bass: [41, 40, 38, 43], arp: 'high', drum: null },
+  romantis: { bpm: 72, ch: [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65]], bass: [48, 45, 41, 43], arp: 'sparse', drum: null },
+  komedi: { bpm: 124, ch: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]], bass: [48, 53, 55, 48], arp: 'mid', drum: 'pop', pulse: true, stacc: true },
+  epik: { bpm: 88, ch: [[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 49, 52]], bass: [38, 34, 36, 33], arp: null, drum: 'epic', saw: true },
+  horor: { bpm: 60, ch: [[45, 46, 52], [44, 45, 51], [45, 48, 49], [43, 44, 50]], bass: [33, 32, 33, 31], arp: null, drum: 'heart', drone: true },
+  lofi: { bpm: 76, ch: [[57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65], [52, 55, 59, 62]], bass: [45, 41, 43, 40], arp: 'sparse', drum: 'lofi', vinyl: true },
+  tradisional: { bpm: 84, ch: [[60, 62, 67], [62, 64, 69], [60, 67, 69], [57, 60, 64]], bass: [48, 50, 48, 45], arp: 'gamelan', drum: 'kendang', gong: true },
 };
+export const GENRE = { otomatis: 'Otomatis (ikut suasana adegan)', warm: 'Hangat', upbeat: 'Ceria', sad: 'Sedih', tense: 'Tegang', dreamy: 'Melamun', romantis: 'Romantis', komedi: 'Komedi', epik: 'Epik / aksi', horor: 'Horor', lofi: 'Lo-fi santai', tradisional: 'Tradisional (gamelan & kendang)' };
 const BEACH = new Set(['pantai', 'pantaipadang', 'airmanis', 'carocok', 'pasumpahan', 'mandeh', 'komodo', 'rajaampat', 'telukbayur', 'batangarau', 'sitinurbaya']);
 const WATER = new Set(['danautoba', 'danaudiatas', 'danaukembar', 'jembatan', 'pasarterapung', 'lembahanai']);
 const CITY = new Set(['city', 'halte', 'ruko', 'spbu', 'bengkel', 'haltetranspadang', 'pasarraya', 'mall', 'monas', 'kotatua', 'malioboro', 'tugugempa', 'imambonjol', 'gor', 'klenteng', 'pasar', 'stasiun', 'rumahsakit', 'balaikota', 'kantorgubernur', 'perkantoran', 'bandara', 'gedungsate', 'tugujogja', 'ampera', 'minimarket', 'angkringan', 'rooftop']);
@@ -49,18 +56,26 @@ export async function buildMix(segs, total, voice, opt = {}) {
     if (voice || speech.length) { const duck = vol * 0.3; mus.gain.setValueAtTime(vol, 0); for (const [a, b] of speech) { mus.gain.setTargetAtTime(duck, Math.max(0, a - 0.15), 0.08); mus.gain.setTargetAtTime(vol, b + 0.25, 0.35); } }
     const echo = ctx.createDelay(1); echo.delayTime.value = 0.33; const fb = ctx.createGain(); fb.gain.value = 0.32; echo.connect(fb).connect(echo); const wet = ctx.createGain(); wet.gain.value = 0.35; echo.connect(wet).connect(mus);
     segs.forEach((g, si) => {
-      const m = MOOD[g.script.audio?.music] || MOOD.warm, beat = 60 / m.bpm, bar = beat * 4;
+      const m = MOOD[opt.genre && opt.genre !== 'otomatis' ? opt.genre : g.script.audio?.music] || MOOD.warm, beat = 60 / m.bpm, bar = beat * 4;
       const t0 = g.start + (si ? 0 : 0.2), t1 = g.start + g.dur + 0.4;
       const bus = ctx.createGain(); bus.gain.setValueAtTime(0, t0); bus.gain.linearRampToValueAtTime(1, t0 + 0.8); bus.gain.setValueAtTime(1, Math.max(t0 + 0.8, t1 - 0.8)); bus.gain.linearRampToValueAtTime(0, t1); bus.connect(mus);
       const arpOut = m.arp === 'high' ? echo : bus; if (m.arp === 'high') echo.connect(bus);
       let b = 0;
       for (let t = t0; t < t1; t += bar, b++) {
         const c = m.ch[b % 4];
-        for (const n of c) tone(t, mtof(n), bar * 0.98, bus, { type: 'triangle', vol: 0.05, a: 0.35, r: 0.8, detune: (n % 3) * 4 });
+        for (const n of c) tone(t, mtof(n), bar * 0.98, bus, { type: m.saw ? 'sawtooth' : 'triangle', vol: m.saw ? 0.03 : 0.05, a: 0.35, r: 0.8, detune: (n % 3) * 4 });
+        if (m.drone) { tone(t, mtof(m.bass[b % 4] - 12), bar, bus, { type: 'sawtooth', vol: 0.05, a: 1, r: 1 }); tone(t + bar * 0.5, mtof(c[2] + 13), bar * 0.5, bus, { vol: 0.015, a: 0.8, r: 0.6 }); }
+        if (m.vinyl) for (let k = 0; k < 6; k++) noise(t + Math.random() * bar, 0.01, bus, { hp: 3000, vol: 0.06, a: 0.001, r: 0.008 });
+        if (m.gong && b % 4 === 0) { tone(t, mtof(36), bar * 1.5, bus, { vol: 0.16, a: 0.005, r: 2.2 }); tone(t, mtof(36) * 2.76, bar, bus, { vol: 0.04, a: 0.005, r: 1.6 }); }
         for (let k = 0; k < (m.pulse ? 8 : 4); k++) { const tt = t + k * (m.pulse ? beat / 2 : beat); if (tt < t1) tone(tt, mtof(m.bass[b % 4]), (m.pulse ? beat / 2 : beat) * 0.8, bus, { vol: m.pulse ? 0.13 : 0.11, a: 0.01, r: 0.12 }); }
-        if (m.arp) { const step = m.arp === 'sparse' ? beat : beat / 2, notes = [...c, c[0] + 12, c[1] + 12]; for (let k = 0; k * step < bar - 0.01; k++) { const tt = t + k * step; if (tt < t1 && (m.arp !== 'sparse' || k % 2 === 0)) tone(tt, mtof(notes[k % notes.length] + (m.arp === 'high' ? 12 : 0)), step * 0.9, arpOut, { vol: m.arp === 'high' ? 0.035 : 0.05, a: 0.004, r: 0.25 }); } }
+        if (m.arp === 'gamelan') { const pent = [0, 2, 4, 7, 9]; for (let k = 0; k < 8; k++) { const tt = t + k * beat / 2; if (tt >= t1) break; const n = 72 + pent[(k * 3 + b) % 5]; tone(tt, mtof(n), beat * 0.9, bus, { vol: 0.045, a: 0.002, r: 0.6 }); tone(tt, mtof(n) * 2.92, beat * 0.4, bus, { vol: 0.012, a: 0.002, r: 0.3 }); } }
+        else if (m.arp) { const step = m.arp === 'sparse' ? beat : beat / 2, notes = [...c, c[0] + 12, c[1] + 12]; for (let k = 0; k * step < bar - 0.01; k++) { const tt = t + k * step; if (tt < t1 && (m.arp !== 'sparse' || k % 2 === 0)) tone(tt, mtof(notes[k % notes.length] + (m.arp === 'high' ? 12 : 0)), step * 0.9, arpOut, { vol: m.arp === 'high' ? 0.035 : 0.05, a: 0.004, r: 0.25 }); } }
         if (m.drum) for (let k = 0; k < 8; k++) {
           const tt = t + k * beat / 2; if (tt >= t1) break;
+          if (m.drum === 'heart') { if (k === 0 || k === 1) tone(tt + (k ? 0.06 : 0), 70, 0.14, bus, { vol: 0.4, a: 0.002, r: 0.1, to: 40 }); continue; }
+          if (m.drum === 'epic') { if (k % 2 === 0) tone(tt, 90, 0.35, bus, { vol: 0.5, a: 0.002, r: 0.3, to: 45 }); if (k === 7) for (let z = 0; z < 4; z++) tone(tt + z * 0.05, 140 - z * 15, 0.12, bus, { vol: 0.25, a: 0.002, r: 0.1, to: 70 }); continue; }
+          if (m.drum === 'kendang') { if ([0, 3, 5].includes(k)) tone(tt, 110, 0.18, bus, { vol: 0.35, a: 0.002, r: 0.15, to: 75 }); if ([2, 6, 7].includes(k)) tone(tt, 330, 0.08, bus, { vol: 0.18, a: 0.001, r: 0.06, to: 250 }); continue; }
+          if (m.drum === 'lofi') { if (k === 0 || k === 5) tone(tt, 90, 0.2, bus, { vol: 0.3, a: 0.004, r: 0.15, to: 45 }); if (k === 2 || k === 6) noise(tt + 0.02, 0.14, bus, { bp: 1500, q: 0.6, vol: 0.1, a: 0.004, r: 0.1 }); noise(tt + (k % 2 ? 0.04 : 0), 0.03, bus, { hp: 6000, vol: 0.02, a: 0.001, r: 0.02 }); continue; }
           if (m.drum !== 'tick' && k % 4 === 0) tone(tt, 120, 0.16, bus, { vol: m.drum === 'pop' ? 0.45 : 0.28, a: 0.002, r: 0.12, to: 42 });
           if (m.drum === 'pop' && (k === 2 || k === 6)) noise(tt, 0.12, bus, { bp: 1800, q: 0.8, vol: 0.16, a: 0.002, r: 0.08 });
           noise(tt, 0.04, bus, { hp: 7000, vol: m.drum === 'tick' ? 0.05 : 0.035, a: 0.001, r: 0.03 });
@@ -120,6 +135,22 @@ export async function buildMix(segs, total, voice, opt = {}) {
       else if (CITY.has(set)) AMB.traffic(t0, t1);
       else AMB.birds(t0, t1);
       if (night && !at.inside) AMB.crickets(t0, t1);
+      // animals and machines placed in the scene make their own sounds now and then
+      const props = w.sceneProps || [];
+      const every = (gap, f) => { for (let t = t0 + 1 + Math.random() * gap; t < t1 - 0.5; t += gap * (0.7 + Math.random() * 0.6)) f(t); };
+      if (props.includes('ayam')) every(4, (t) => { for (let i = 0; i < 4; i++) tone(t + i * 0.09, 700 + i * 40, 0.07, amb, { type: 'square', vol: 0.025, to: 500, a: 0.004, r: 0.04 }); });
+      if (props.includes('sapi')) every(7, (t) => { tone(t, 150, 1.1, amb, { type: 'sawtooth', vol: 0.06, to: 110, a: 0.15, r: 0.4 }); tone(t, 300, 1.1, amb, { vol: 0.02, to: 220, a: 0.15, r: 0.4 }); });
+      if (props.includes('kambing')) every(6, (t) => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 420; const l = ctx.createOscillator(); l.frequency.value = 18; const lg = ctx.createGain(); lg.gain.value = 60; l.connect(lg).connect(o.frequency); const gg = ctx.createGain(); gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(0.04, t + 0.05); gg.gain.setTargetAtTime(0, t + 0.6, 0.08); o.connect(gg).connect(amb); o.start(t); l.start(t); o.stop(t + 1); l.stop(t + 1); });
+      if (props.includes('bebek')) every(3.5, (t) => { for (let i = 0; i < 2; i++) noise(t + i * 0.18, 0.12, amb, { bp: 1100, q: 6, vol: 0.12, a: 0.005, r: 0.06 }); });
+      if (props.includes('kuda') || props.includes('bendi')) { every(8, (t) => tone(t, 600, 0.9, amb, { type: 'sawtooth', vol: 0.03, to: 300, a: 0.05, r: 0.3 })); for (let t = t0 + 0.5; t < t1; t += 0.42) noise(t, 0.04, amb, { bp: 1200, q: 3, vol: props.includes('bendi') ? 0.05 : 0, a: 0.001, r: 0.03 }); }
+      if (props.includes('monyet')) every(5, (t) => { tone(t, 500, 0.3, amb, { type: 'triangle', vol: 0.04, to: 900, a: 0.02, r: 0.1 }); tone(t + 0.35, 900, 0.3, amb, { type: 'triangle', vol: 0.04, to: 500, a: 0.02, r: 0.1 }); });
+      if (props.includes('kucing')) every(7, (t) => tone(t, 700, 0.6, amb, { type: 'triangle', vol: 0.035, to: 1000, a: 0.05, r: 0.2 }));
+      if (props.includes('anjing')) every(6, (t) => { for (let i = 0; i < 2; i++) noise(t + i * 0.25, 0.1, amb, { bp: 600, q: 2, vol: 0.2, a: 0.004, r: 0.07 }); });
+      if (props.includes('ikan') || props.includes('lumba')) every(3, (t) => noise(t, 0.35, amb, { bp: 1800, q: 0.8, vol: 0.12, a: 0.005, r: 0.25 }));
+      if (props.includes('lumba')) every(5, (t) => { for (let i = 0; i < 6; i++) tone(t + i * 0.05, 3000, 0.02, amb, { vol: 0.03, a: 0.001, r: 0.01 }); });
+      if (props.includes('burung')) every(1.4, (t) => tone(t, 3200, 0.1, amb, { vol: 0.04, to: 4200, a: 0.004, r: 0.05 }));
+      if (['transpadang', 'bus', 'truk', 'angkot'].some(x => props.includes(x))) noise(t0, t1 - t0, amb, { lp: 220, vol: 0.12, a: 0.6, r: 0.6 });
+      if (props.includes('pabrik')) noise(t0, t1 - t0, amb, { lp: 140, vol: 0.12, a: 0.6, r: 0.6 });
       // timed events (weather, fireworks, the crash shake ...)
       const evs = (at.events || []).map(e => ({ t: t0 + e.t, k: e.k }));
       for (const e of evs) ({ petir: S.thunder, kembang_api: S.firework, konfeti: S.pop, lampu_padam: S.lightsOff, angin: S.wind, gempa: S.quake, kilau: S.sparkle, hujan_mulai: S.rainStart })[e.k]?.(e.t);

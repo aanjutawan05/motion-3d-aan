@@ -1,5 +1,5 @@
 // naskah.js — one story script -> timed scenes -> motion-3D aan engine scripts, plus voice text and audio split
-export const MOODS = ['neutral', 'happy', 'laugh', 'surprised', 'sad', 'angry', 'thinking', 'shy', 'awe', 'determined', 'worried', 'smirk'];
+export const MOODS = ['neutral', 'happy', 'laugh', 'surprised', 'sad', 'angry', 'thinking', 'shy', 'awe', 'determined', 'worried', 'smirk', 'sleepy', 'love', 'confused', 'scared', 'proud', 'disgust', 'cry', 'excited', 'bored'];
 export const AKSI = { telepon: 'menelepon', main_hp: 'main HP', selfie: 'selfie', baca_buku: 'membaca buku', minum: 'minum', makan_es: 'makan es krim', bawa_kotak: 'membawa kotak', bawa_payung: 'memegang payung', bawa_bunga: 'membawa bunga', main_gitar: 'main gitar', tepuk_tangan: 'tepuk tangan', joget: 'joget', lompat: 'melompat senang',
   uang: 'memegang/memberi uang', surat: 'membaca surat/kertas', bawa_tas: 'menenteng tas', bawa_map: 'membawa map dokumen', sapu: 'menyapu', kamera: 'memotret dengan kamera', mic: 'memegang mikrofon (presenter/reporter)' };
 export const NAIK = { sepeda: 'naik sepeda', motor: 'naik motor', skuter: 'naik skuter listrik', skateboard: 'naik skateboard' };
@@ -54,7 +54,7 @@ const RULE_G = [
   [/hmm|mikir|gimana ya|bingung|kayaknya sih/, 'think'],
   [/entahlah|nggak tahu|gak tau|ga tau|terserah/, 'shrug'],
 ];
-const RULE_E = [[/rasakan ini|hajar|lawan aku|berani|kurang ajar/, 'angry'], [/haha|wkwk|hehe|lucu banget/, 'laugh'], [/marah|kesal|sebel|kurang ajar/, 'angry'], [/nangis|menangis|hiks|sedih/, 'sad'], [/tolong|bahaya|awas|gawat|takut|panik|rem\w*\s*(nya\s*)?blong/, 'worried'], [/astaga|waduh|ya ampun|hah[!?]|loh\b|kok bisa/, 'surprised'], [/wah keren|indah banget|cantik banget|luar biasa/, 'awe']];
+const RULE_E = [[/ngantuk|mengantuk|tidur dulu|capek banget/, 'sleepy'], [/sayang kamu|cinta|naksir|deg-degan/, 'love'], [/bingung|maksudnya apa|kok gitu\?/, 'confused'], [/takut|seram|hantu|merinding/, 'scared'], [/bangga|berhasil!|juara|menang!/, 'proud'], [/jijik|iyuh|bau banget|kotor banget/, 'disgust'], [/menangis|hiks|huhu|nangis/, 'cry'], [/yeay|seru banget|asyik|nggak sabar|gak sabar/, 'excited'], [/bosan|bosen|membosankan/, 'bored'], [/rasakan ini|hajar|lawan aku|berani|kurang ajar/, 'angry'], [/haha|wkwk|hehe|lucu banget/, 'laugh'], [/marah|kesal|sebel|kurang ajar/, 'angry'], [/nangis|menangis|hiks|sedih/, 'sad'], [/tolong|bahaya|awas|gawat|takut|panik|rem\w*\s*(nya\s*)?blong/, 'worried'], [/astaga|waduh|ya ampun|hah[!?]|loh\b|kok bisa/, 'surprised'], [/wah keren|indah banget|cantik banget|luar biasa/, 'awe']];
 const RULE_K = [[/petir|geledek|gledek|guntur/, 'petir'], [/mati lampu|lampu padam|listrik padam|gelap gulita/, 'lampu_padam'], [/gempa/, 'gempa'], [/kembang api/, 'kembang_api'], [/hujan turun|mulai hujan|gerimis nih|hujan deras/, 'hujan_mulai'], [/angin kencang|anginnya kencang/, 'angin'], [/konfeti|surprise!|kejutan!/, 'konfeti']];
 const MOVE = new Set(['rem_blong', 'tabrakan', 'ngebut', 'jatuh', 'lari', 'kejar', 'jalan_bareng', 'pergi', 'mendekat', 'jongkok', 'kaget', 'jalan', ...FIGHT]);
 const RIDE_G = new Set(['rem_blong', 'tabrakan', 'ngebut']);
@@ -117,6 +117,14 @@ export const LOKASI = {
   lembahanai: { look: [22, 12, 4], lookDist: 8, label: 'Air terjun Lembah Anai', set: 'lembahanai', sit: false, isi: 'air terjun tinggi di tebing hijau tepi jalan, kolam dan percikan air, rumah gadang tempat singgah, wisatawan berfoto' },
   bukitnobita: { look: [9, 4, 2], lookDist: 6, lookSide: 2.5, label: 'Bukit Nobita', set: 'bukitnobita', sit: false, isi: 'bukit rumput hijau dengan satu pohon rindang dan ayunan, bunga liar, pemandangan laut biru' },
   carocok: { look: [3, 1.5, 14], lookDist: 8, lookSide: 3, label: 'Pantai Carocok Painan', set: 'carocok', sit: false, isi: 'pantai pasir, jembatan merah panjang ke pulau kecil, perahu nelayan, bukit hijau, pohon kelapa' },
+  istiqlal: { look: [22, 12, 2], lookDist: 10, label: 'Masjid Istiqlal, Jakarta', set: 'istiqlal', sit: false, isi: 'masjid putih raksasa berkubah besar, satu menara tinggi, pelataran luas, selasar bertiang, jamaah' },
+  bundaranhi: { look: [20, 14, 2], lookDist: 10, label: 'Bundaran HI, Jakarta', set: 'bundaranhi', sit: false, isi: 'bundaran dengan kolam air mancur, tugu dengan patung sepasang tokoh melambai, gedung-gedung kaca tinggi, jalan raya melingkar' },
+  lawangsewu: { look: [18, 7, 2], lookDist: 10, label: 'Lawang Sewu, Semarang', set: 'lawangsewu', sit: false, isi: 'gedung kolonial panjang berpintu lengkung sangat banyak, dua menara berkubah, halaman, pohon' },
+  tanahlot: { look: [16, 7, 16], lookDist: 9, label: 'Tanah Lot, Bali', set: 'tanahlot', sit: false, isi: 'pura bertingkat di atas batu karang di tengah laut, ombak berbuih, pantai berbatu, pohon kelapa, wisatawan' },
+  kawahijen: { look: [30, 0, 2], lookDist: 8, lookH: 3.5, label: 'Kawah Ijen, Banyuwangi', set: 'kawahijen', sit: false, isi: 'kawah gunung berapi dengan danau toska, asap belerang mengepul, api biru (paling terlihat malam), bongkahan belerang kuning, bebatuan abu-abu' },
+  kelimutu: { look: [34, 0, -2], lookDist: 7, lookH: 4, label: 'Danau Kelimutu, Flores', set: 'kelimutu', sit: false, isi: 'tiga danau kawah berbeda warna (toska, hijau tua, hitam) di puncak gunung, dek pandang kayu, perbukitan' },
+  suramadu: { look: [18, 12, 30], lookDist: 9, label: 'Jembatan Suramadu', set: 'suramadu', sit: false, isi: 'jembatan panjang di atas laut dengan dua menara tinggi dan kabel-kabel, mobil melintas, tepi pantai berpaving' },
+  keraton: { look: [16, 5, 2], lookDist: 9, label: 'Keraton Yogyakarta', set: 'keraton', sit: false, isi: 'pendopo keraton beratap joglo bertiang hijau, halaman pasir putih, gapura putih, abdi dalem berblangkon berjaga, pohon beringin' },
   telukbayur: { look: [24, 8, 4], lookDist: 10, label: 'Pelabuhan Teluk Bayur, Padang', set: 'telukbayur', sit: false, isi: 'dermaga pelabuhan besar, tumpukan peti kemas warna-warni, derek raksasa, kapal kargo bersandar, laut, perbukitan hijau, pekerja pelabuhan' },
   adityawarman: { look: [20, 6, 1], lookDist: 9, label: 'Museum Adityawarman, Padang', set: 'adityawarman', sit: false, isi: 'museum berbentuk rumah gadang besar beratap gonjong dengan ukiran, dua rangkiang (lumbung padi), halaman rumput, jalan setapak, pengunjung' },
   tugugempa: { look: [16, 9, 2], lookDist: 9, label: 'Tugu peringatan gempa, Padang', set: 'tugugempa', sit: false, isi: 'tugu putih tinggi peringatan gempa 30 September 2009 dengan prasasti, taman bunga, lampu taman, pengunjung, pohon' },
@@ -147,19 +155,19 @@ export const LOKASI = {
   padepokan: { label: 'Padepokan silat', set: 'padepokan', sit: false, isi: 'pendopo kayu tempat latihan bela diri dengan matras biru dan lingkaran arena, spanduk PERGURUAN SILAT, rak senjata tongkat, bedug, boneka latihan, obor; cocok untuk adegan bertarung' },
   halte: { label: 'Halte bus', set: 'halte', sit: false, isi: 'halte beratap biru dengan bangku, rambu BUS HALTE, jalan raya, bus kuning yang datang dan pergi, mobil lewat, pohon, gedung' },
 };
-export const PROP_LIST = { bunga: 'vas bunga', kue: 'kue ulang tahun dengan lilin', balon: 'balon warna-warni', gitar: 'gitar', laptop: 'laptop', buku: 'tumpukan buku', sepeda: 'sepeda', payung: 'payung', kado: 'kotak kado', belanja: 'tas belanja', bola: 'bola', koper: 'koper', kucing: 'kucing', anjing: 'anjing', sandal: 'sandal', tanaman: 'tanaman pot', lampu: 'lampu berdiri', meja: 'meja kecil dengan cangkir', lilin: 'lilin menyala', api_unggun: 'api unggun', tenda: 'tenda', piano: 'piano', kipas: 'kipas angin berputar', akuarium: 'akuarium ikan', kardus: 'tumpukan kardus pindahan', motor: 'motor', gerobak: 'gerobak jualan', boneka: 'boneka beruang', tv: 'televisi', lampion: 'lampion merah', angkot: 'angkot Padang yang mencolok', sate_padang: 'gerobak Sate Padang berasap', mobil: 'mobil (darat)', taksi: 'taksi (darat)', pickup: 'mobil pickup (darat)', ambulans: 'ambulans dengan sirene (darat)', bus: 'bus (darat)', truk: 'truk (darat)', becak: 'becak (darat)', kereta: 'kereta api (darat, cocok di stasiun)', perahu: 'perahu kayu (laut)', speedboat: 'speedboat (laut)', jetski: 'jetski (laut)', ferry: 'kapal ferry (laut)', pinisi: 'kapal pinisi (laut)', transpadang: 'bus kota Trans Padang (darat, transportasi umum Padang)', bendi: 'bendi/kereta kuda tradisional (darat)', kasir: 'meja kasir dengan mesin kasir', etalase: 'etalase kaca berisi dagangan', tong_sampah: 'tong sampah organik/anorganik', lampu_lalu_lintas: 'lampu lalu lintas yang berganti warna', bendera: 'bendera merah putih berkibar', tikar: 'tikar piknik dengan bekal', kursi_roda: 'kursi roda', tabung_gas: 'tabung gas melon', papan_tulis: 'papan tulis putih', rak_buku: 'rak buku penuh buku', kulkas: 'kulkas', pesawat: 'pesawat terbang melintas (udara)', helikopter: 'helikopter melayang (udara)', balon_udara: 'balon udara (udara)', drone: 'drone (udara)' };
-export const SUASANA = { cerah: 'cerah biasa', mendung: 'mendung, cahaya redup', gerimis: 'gerimis', hujan: 'hujan', badai: 'badai dengan petir sesekali', kabut: 'berkabut', salju: 'salju turun (fantasi)', daun: 'daun berguguran', kelopak: 'kelopak bunga berjatuhan', kunang: 'kunang-kunang (cocok malam)', pesta: 'lampu hias dan bendera pesta', romantis: 'cahaya merah muda lembut', seram: 'gelap, kabut, cahaya kehijauan' };
+export const PROP_LIST = { bunga: 'vas bunga', kue: 'kue ulang tahun dengan lilin', balon: 'balon warna-warni', gitar: 'gitar', laptop: 'laptop', buku: 'tumpukan buku', sepeda: 'sepeda', payung: 'payung', kado: 'kotak kado', belanja: 'tas belanja', bola: 'bola', koper: 'koper', kucing: 'kucing', anjing: 'anjing', sandal: 'sandal', tanaman: 'tanaman pot', lampu: 'lampu berdiri', meja: 'meja kecil dengan cangkir', lilin: 'lilin menyala', api_unggun: 'api unggun', tenda: 'tenda', piano: 'piano', kipas: 'kipas angin berputar', akuarium: 'akuarium ikan', kardus: 'tumpukan kardus pindahan', motor: 'motor', gerobak: 'gerobak jualan', boneka: 'boneka beruang', tv: 'televisi', lampion: 'lampion merah', angkot: 'angkot Padang yang mencolok', sate_padang: 'gerobak Sate Padang berasap', mobil: 'mobil (darat)', taksi: 'taksi (darat)', pickup: 'mobil pickup (darat)', ambulans: 'ambulans dengan sirene (darat)', bus: 'bus (darat)', truk: 'truk (darat)', becak: 'becak (darat)', kereta: 'kereta api (darat, cocok di stasiun)', perahu: 'perahu kayu (laut)', speedboat: 'speedboat (laut)', jetski: 'jetski (laut)', ferry: 'kapal ferry (laut)', pinisi: 'kapal pinisi (laut)', gedung_kaca: 'gedung pencakar langit kaca (latar)', apartemen: 'gedung apartemen dengan balkon (latar)', rumah_genteng: 'rumah bergenteng merah dengan pagar (latar)', masjid_kubah: 'masjid berkubah hijau dengan menara (latar)', menara_air: 'menara air (latar)', sekolah: 'gedung sekolah dengan bendera (latar)', pabrik: 'pabrik dengan cerobong berasap (latar)', burung: 'kawanan burung terbang (langit)', layangan: 'layang-layang di langit', awan: 'awan bergerak (langit)', kupu: 'kupu-kupu beterbangan', ayam: 'ayam mematuk (darat)', kambing: 'kambing (darat)', sapi: 'sapi (darat)', monyet: 'monyet melompat (darat)', kuda: 'kuda (darat)', bebek: 'bebek berenang (air)', ikan: 'ikan melompat (air)', lumba: 'lumba-lumba melompat (laut)', penyu: 'penyu (pantai/laut)', kapal_layar: 'kapal layar (laut)', transpadang: 'bus kota Trans Padang (darat, transportasi umum Padang)', bendi: 'bendi/kereta kuda tradisional (darat)', kasir: 'meja kasir dengan mesin kasir', etalase: 'etalase kaca berisi dagangan', tong_sampah: 'tong sampah organik/anorganik', lampu_lalu_lintas: 'lampu lalu lintas yang berganti warna', bendera: 'bendera merah putih berkibar', tikar: 'tikar piknik dengan bekal', kursi_roda: 'kursi roda', tabung_gas: 'tabung gas melon', papan_tulis: 'papan tulis putih', rak_buku: 'rak buku penuh buku', kulkas: 'kulkas', pesawat: 'pesawat terbang melintas (udara)', helikopter: 'helikopter melayang (udara)', balon_udara: 'balon udara (udara)', drone: 'drone (udara)' };
+export const SUASANA = { cerah: 'cerah biasa', mendung: 'mendung, cahaya redup', gerimis: 'gerimis', hujan: 'hujan', badai: 'badai dengan petir sesekali', kabut: 'berkabut', salju: 'salju turun (fantasi)', daun: 'daun berguguran', kelopak: 'kelopak bunga berjatuhan', kunang: 'kunang-kunang (cocok malam)', pesta: 'lampu hias dan bendera pesta', romantis: 'cahaya merah muda lembut', seram: 'gelap, kabut, cahaya kehijauan', pelangi: 'pelangi di langit (luar ruangan)', bintang: 'langit penuh bintang dan bintang jatuh (malam)', gelembung: 'gelembung sabun beterbangan', debu: 'udara berdebu kecokelatan', emas: 'cahaya keemasan hangat (golden hour)', mistis: 'kabut ungu dan cahaya ajaib' };
 export const KEJADIAN = { petir: 'petir menyambar', kembang_api: 'kembang api di langit', konfeti: 'konfeti berhamburan', lampu_padam: 'lampu padam sebentar', hujan_mulai: 'hujan mulai turun', angin: 'angin kencang menerbangkan daun', gempa: 'guncangan/gempa', kilau: 'kilau ajaib' };
 export const SPOTS = LOKASI;
 export const POSE = { berdiri: 'berdiri', duduk: 'duduk', datang: 'datang' };
 export const TIMES = { morning: 'Pagi', noon: 'Siang', sunset: 'Senja', night: 'Malam' };
-export const MUSIC = ['warm', 'upbeat', 'sad', 'tense', 'dreamy'];
+export const MUSIC = ['warm', 'upbeat', 'sad', 'tense', 'dreamy', 'romantis', 'komedi', 'epik', 'horor', 'lofi', 'tradisional'];
 export const INTRO = 5.5;           // establishing seconds before the first line
 const OFF = [0.6, 0, 1.0];          // partner offset (verified framing from the reference video)
-const EMO_EL = { happy: '[cheerfully]', laugh: '[laughs]', surprised: '[surprised]', sad: '[sad]', angry: '[angry]', thinking: '[thoughtfully]', shy: '[shyly]', awe: '[amazed]', determined: '[confidently]', worried: '[nervously]', smirk: '[playfully]', neutral: '' };
-const EMO_ID = { happy: 'senang', laugh: 'tertawa', surprised: 'kaget', sad: 'sedih', angry: 'marah', thinking: 'berpikir', shy: 'malu', awe: 'kagum', determined: 'yakin', worried: 'cemas', smirk: 'iseng', neutral: 'santai' };
+const EMO_EL = { happy: '[cheerfully]', laugh: '[laughs]', surprised: '[surprised]', sad: '[sad]', angry: '[angry]', thinking: '[thoughtfully]', shy: '[shyly]', awe: '[amazed]', determined: '[confidently]', worried: '[nervously]', smirk: '[playfully]', neutral: '', sleepy: '[sleepily]', love: '[lovingly]', confused: '[confused]', scared: '[scared]', proud: '[proudly]', disgust: '[disgusted]', cry: '[crying]', excited: '[excitedly]', bored: '[bored]' };
+const EMO_ID = { happy: 'senang', laugh: 'tertawa', surprised: 'kaget', sad: 'sedih', angry: 'marah', thinking: 'berpikir', shy: 'malu', awe: 'kagum', determined: 'yakin', worried: 'cemas', smirk: 'iseng', neutral: 'santai', sleepy: 'ngantuk', love: 'jatuh cinta', confused: 'bingung', scared: 'takut', proud: 'bangga', disgust: 'jijik', cry: 'menangis', excited: 'bersemangat', bored: 'bosan' };
 const ID_EMO = Object.fromEntries(Object.entries(EMO_ID).map(([k, v]) => [v, k]));
-const EMOTIONAL = new Set(['sad', 'surprised', 'shy', 'angry', 'awe', 'laugh', 'worried']);
+const EMOTIONAL = new Set(['sad', 'surprised', 'shy', 'angry', 'awe', 'laugh', 'worried', 'love', 'scared', 'cry', 'disgust', 'excited']);
 
 export const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '') || 'tokoh';
 export const syl = (t) => (String(t).toLowerCase().match(/[aiueo]+/g) || []).length;
@@ -427,6 +435,12 @@ export function compileScene(n, s, si, lines, D, castSpecs) {
   // narration: a voice-over (n.vo) never moves the character's lips, so the character acts out the story instead
   if (n.vo) lines = lines.map((l, k) => l.gesture ? l : { ...l, gesture: k % 3 === 1 && s.pose !== 'duduk' ? 'jalan' : ['lookUp', 'think', 'tilt', 'breath', 'nod'][k % 5] });
   const L = LOKASI[s.spot], ids = s.tokoh, two = ids.length === 2;
+  // where people may move in this place: rooms keep them off the walls and furniture, alleys and bridges run along z,
+  // and around a landmark (always on the +x side) they move away from it instead of into it
+  const FLIP = L.look ? -1 : 1, ALONG_Z = ['gang', 'jembatan'].includes(L.set);
+  const ROOM = INSIDE.includes(L.set) || ['rumahmakan', 'miepedas', 'mallindoor'].includes(L.set);
+  const LIM = ROOM ? [[-2.3, 2.3], [-2.3, 2.3]] : L.set === 'gang' ? [[-2.1, 2.1], [-22, 22]] : L.set === 'jembatan' ? [[-1.3, 1.3], [-17, 17]] : L.set === 'padepokan' ? [[-3, 3], [-3, 3]] : L.set === 'haltetranspadang' ? [[-25, 3.6], [-8, 3.8]] : [[-40, 40], [-40, 40]];
+  const clampP = (p) => [r2(Math.min(LIM[0][1], Math.max(LIM[0][0], p[0]))), 0, r2(Math.min(LIM[1][1], Math.max(LIM[1][0], p[2])))];
   const city = L.set === 'city';
   const sit = s.pose === 'duduk' && L.sit;
   const ride = !sit && s.naik ? s.naik : '';
@@ -437,7 +451,7 @@ export function compileScene(n, s, si, lines, D, castSpecs) {
   const cast = {};
   ids.forEach((id, i) => {
     const c = castSpecs[id];
-    cast[id] = { preset: c.preset, outfit: c.outfit, start: P[i], yaw: ride && i === 0 ? 90 : two ? yawTo(P[i], P[1 - i]) : (city ? 0 : 35), headphonesOn: false };
+    cast[id] = { preset: c.preset, outfit: c.outfit, start: P[i], yaw: ride && i === 0 ? 90 * FLIP : two ? yawTo(P[i], P[1 - i]) : (city ? 0 : 35), headphonesOn: false };
   });
   const T = [], shots = [];
   const first = lines[0]?.t ?? 3;
@@ -447,13 +461,13 @@ export function compileScene(n, s, si, lines, D, castSpecs) {
   // opening: an establishing look at the place, or the arrival of the first speaker
   if (ride) {
     // the first character rides in on the vehicle (or sits on it parked) and stays on it while talking
-    if (s.pose === 'datang') { cast[a].start = [A[0] - 9, 0, A[2]]; T.push({ t: 0, who: a, do: 'ride', vehicle: ride, path: [A], dur: D + 5 }); shot({ t: 0, cam: 'full', subject: a, angle: 70, dist: 4.2, push: 0.05 }); }
+    if (s.pose === 'datang') { cast[a].start = [A[0] - 9 * FLIP, 0, A[2]]; T.push({ t: 0, who: a, do: 'ride', vehicle: ride, path: [A], dur: D + 5 }); shot({ t: 0, cam: 'full', subject: a, angle: 70, dist: 4.2, push: 0.05 }); }
     else { T.push({ t: -1, who: a, do: 'ride', vehicle: ride, dur: D + 5 }); shot({ t: 0, cam: 'wide', subject: a, angle: 60, dist: inside ? 4.0 : 6.5, height: inside ? 1.8 : 2.2, push: 0.16 }); }
     if (two) T.push({ t: 0, who: b, do: 'face', target: a });
   } else if (s.pose === 'datang' && first > 2.6) {
     const walker = lines[0]?.who || a;
     const k = ids.indexOf(walker), dest = P[Math.max(0, k)];
-    cast[walker].start = [dest[0] - 0.4, 0, dest[2] - 3.6]; cast[walker].yaw = 0;
+    cast[walker].start = ROOM ? [dest[0] - 0.3, 0, Math.max(LIM[1][0], dest[2] - 1.8)] : [dest[0] - 0.4, 0, dest[2] - 3.6]; cast[walker].yaw = 0;
     T.push({ t: 0, who: walker, do: 'walk', path: [dest] });
     if (two) { const other = walker === a ? b : a; T.push({ t: Math.max(0.3, first - 2.4), who: other, do: 'face', target: walker }); T.push({ t: Math.max(0.3, first - 2.0), who: other, do: 'wave', hand: 'R', dur: 1.3 }); T.push({ t: Math.max(0.3, first - 1.2), who: walker, do: 'face', target: other }); }
     else T.push({ t: Math.max(0.3, first - 1.0), who: walker, do: 'face', target: 'camera' });
@@ -476,7 +490,7 @@ export function compileScene(n, s, si, lines, D, castSpecs) {
   let lastCut = 0, k = 0, curSubj = null;
   const cur = {}; ids.forEach((id, i) => cur[id] = P[i].slice());
   const xev = [], busy = {};
-  const add3 = (p, d) => [r2(p[0] + d[0]), 0, r2(p[2] + d[2])];
+  const add3 = (p, d) => { const dx = d[0] * FLIP, dz = d[2]; return clampP(ALONG_Z ? [p[0] + dz * 0.3, 0, p[2] + dx] : [p[0] + dx, 0, p[2] + dz]); };
   for (const l of lines) {
     const who = l.who, other = two ? (who === a ? b : a) : null;
     const g = ride && who === a && ['lari', 'kejar', 'jalan_bareng', 'pergi'].includes(l.gesture) ? 'ngebut' : l.gesture, t1 = l.t, free = (id) => !(busy[id] > t1);

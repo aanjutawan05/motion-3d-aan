@@ -1,7 +1,7 @@
 // suasana.js — atmosphere (weather, mood lighting) and timed events for motion-3D aan scenes
 import { THREE, M, mesh, group, rng, canvasTex, clamp } from './core.js';
 
-export const SUASANA = ['cerah', 'mendung', 'gerimis', 'hujan', 'badai', 'kabut', 'salju', 'daun', 'kelopak', 'kunang', 'pesta', 'romantis', 'seram'];
+export const SUASANA = ['cerah', 'mendung', 'gerimis', 'hujan', 'badai', 'kabut', 'salju', 'daun', 'kelopak', 'kunang', 'pesta', 'romantis', 'seram', 'pelangi', 'bintang', 'gelembung', 'debu', 'emas', 'mistis'];
 export const KEJADIAN = ['petir', 'kembang_api', 'konfeti', 'lampu_padam', 'hujan_mulai', 'angin', 'gempa', 'kilau'];
 
 const glowTex = () => canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
@@ -103,6 +103,28 @@ export function addAtmosphere(scene, W, light) {
   const pet = kind === 'romantis' && !inside ? particles(root, 140, 'kelopak', C, 4) : null;
   const ff = kind === 'kunang' ? particles(root, 70, 'kunang', C, 5) : null;
   const party = kind === 'pesta' ? partyLights(root, C, inside) : null;
+  // ---- newer moods ----
+  let extra = null;
+  if (kind === 'pelangi' && !inside) {   // a rainbow arc across the sky after the rain
+    for (const [dx, dz, ry] of [[10, -70, 0], [-70, 0, Math.PI / 2], [0, 70, Math.PI], [70, 10, -Math.PI / 2]]) { const arc = group(root, [C[0] + dx, -22, C[1] + dz]); arc.rotation.y = ry; const cols = ['#ff4b4b', '#ff9a3c', '#ffe14d', '#5fd36a', '#4da3ff', '#5a5bd6', '#a35bd6'];
+    cols.forEach((c, i) => mesh(new THREE.TorusGeometry(48 - i * 1.6, 0.8, 6, 80, Math.PI), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.38, depthWrite: false, fog: false }), arc, [0, 0, 0], [0, 0, 0], [1, 1, 1], false)); }
+  }
+  if (kind === 'bintang') {   // a starry night sky with a shooting star now and then
+    const n = 700, pos = new Float32Array(n * 3), r = rng(21); for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, e = 0.08 + r() * 1.3, R = 150; pos[i * 3] = C[0] + Math.cos(a) * Math.cos(e) * R; pos[i * 3 + 1] = Math.sin(e) * R; pos[i * 3 + 2] = C[1] + Math.sin(a) * Math.cos(e) * R; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const st = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.1, color: '#fffbe8', transparent: true, opacity: 0.95, fog: false, depthWrite: false })); root.add(st);
+    const meteor = mesh(new THREE.CylinderGeometry(0.05, 0.5, 14, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.8, fog: false }), root, [0, 0, 0], [0, 0, 0], [1, 1, 1], false);
+    extra = (t) => { st.material.opacity = 0.75 + Math.sin(t * 3) * 0.15; const u = (t % 9) / 1.2; meteor.visible = u < 1; if (u < 1) { meteor.position.set(C[0] - 40 + u * 60, 70 - u * 25, C[1] - 90); meteor.rotation.z = 1.1; } };
+    if (light?.sun) light.sun.intensity *= 0.6;
+  }
+  const bub = kind === 'gelembung' ? particles(root, 90, 'kunang', C, 13) : null;   // floating soap bubbles
+  if (bub) { bub.pts.material.color?.set?.('#cfefff'); bub.pts.material.size = 0.35; bub.pts.material.blending = THREE.NormalBlending; bub.pts.material.opacity = 0.7; }
+  if (kind === 'debu' && scene.fog) { scene.fog.near = 6; scene.fog.far = inside ? 30 : 55; scene.fog.color.set('#d8b98a'); base = 0.9; if (light?.sun) light.sun.color.set('#ffcf8a'); }
+  const dust = kind === 'debu' ? particles(root, 260, 'daun', C, 14) : null;
+  if (dust) { dust.pts.material.color?.set?.('#d8b98a'); dust.pts.material.size = 0.08; }
+  if (kind === 'emas') { if (light?.sun) { light.sun.color.set('#ffb35a'); light.sun.intensity *= 1.15; } if (scene.fog) scene.fog.color.set('#ffc98a'); base = 1.05; const L = new THREE.PointLight('#ffb35a', 1.2, 14, 2); L.position.set(C[0] - 3, 3, C[1] + 2); root.add(L); }
+  if (kind === 'mistis') { if (scene.fog) { scene.fog.near = 4; scene.fog.far = 40; scene.fog.color.set('#5a4a7a'); } base = 0.75; if (light?.sun) light.sun.intensity *= 0.4; const L = new THREE.PointLight('#b48aff', 1.6, 12, 2); L.position.set(C[0], 2.6, C[1]); root.add(L); }
+  const myst = kind === 'mistis' ? particles(root, 110, 'kunang', C, 15) : null;
   // events
   const conf = ev.some(e => e.k === 'konfeti') ? particles(root, 400, 'konfeti', C, 8) : null;
   const leaves = ev.some(e => e.k === 'angin') ? particles(root, 220, 'daun', C, 9) : null;
@@ -128,6 +150,7 @@ export function addAtmosphere(scene, W, light) {
       const wind = kind === 'badai' ? 1.2 : 0.2 + at('angin').reduce((a, t0) => Math.max(a, 2 * pulse(t, t0, t0 + 0.5, t0 + 3, t0 + 4)), 0);
       if (rn) rn.update(t, rainStart && !['gerimis', 'hujan', 'badai'].includes(kind) ? clamp((t - rainStart.t) / 1.5, 0, 1) : 1, wind);
       fall?.update(t, 1, wind * 0.5); pet?.update(t, 0.9); ff?.update(t, 1); party?.(t);
+      extra?.(t); bub?.update(t * 0.6, 1); dust?.update(t, 0.8, 0.6); myst?.update(t, 1);
       if (conf) { let a = 0, t0s = 0; for (const t0 of at('konfeti')) if (t >= t0 && t < t0 + 5) { a = 1 - clamp((t - t0 - 4) / 1, 0, 1); t0s = t0; } conf.pts.visible = a > 0; if (a > 0) conf.update(t - t0s + 4.5, a); }
       if (leaves) { let a = 0; for (const t0 of at('angin')) a = Math.max(a, pulse(t, t0, t0 + 0.6, t0 + 3.2, t0 + 4.2)); leaves.pts.visible = a > 0; if (a > 0) leaves.update(t, a, wind); }
       if (spark) { let a = 0; for (const t0 of at('kilau')) a = Math.max(a, pulse(t, t0, t0 + 0.4, t0 + 2.6, t0 + 3.4)); spark.pts.visible = a > 0; if (a > 0) spark.update(t, a); }

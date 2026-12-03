@@ -1,5 +1,5 @@
 // character.js — modular stylized 3D character: body, face, hair, outfit, accessories, pose
-import { THREE, RoundedBoxGeometry, M, mesh, group, triOutline, rng, V, clamp, lerp, smooth, ease, qE, solveTwoBone, setWorldQuat } from './core.js';
+import { THREE, RoundedBoxGeometry, M, mesh, group, triOutline, rng, V, clamp, lerp, smooth, ease, qE, solveTwoBone, setWorldQuat, canvasTex } from './core.js';
 
 export const L1 = 0.44, L2 = 0.44, ANK = 0.075, UA = 0.28, FA = 0.26, STEP = 0.36;
 
@@ -244,7 +244,7 @@ export class Character {
     this.add(new THREE.SphereGeometry(0.16, 20, 14), mat, h, [0, 0.0, -0.045], [0, 0, 0], [0.98, 1.02, 0.9]);
     const clump = new THREE.SphereGeometry(0.05, 10, 8); clump.scale(0.8, 1.9, 0.55);
     const sphc = new THREE.SphereGeometry(0.055, 10, 8); sphc.scale(1, 1.4, 0.7);
-    const covered = (this.spec.acc || []).some(a => a === 'cap' || a === 'beanie' || a === 'chefhat');
+    const covered = (this.spec.acc || []).some(a => ['cap', 'beanie', 'chefhat', 'helm', 'peci', 'blangkon'].includes(a));
     if (style === 'messy' && !covered) {
       for (let i = 0; i < 46; i++) {
         const a = hr() * Math.PI * 2, el = 0.15 + hr() * 1.0;
@@ -383,6 +383,21 @@ export class Character {
       this.add(new THREE.BoxGeometry(0.025, 0.62, 0.012), bm, this.chest, [0.0, 0.14, 0.145], [0.0, 0, -0.62]);
       this.add(new THREE.BoxGeometry(0.025, 0.62, 0.012), bm, this.chest, [0.0, 0.14, -0.16], [0.0, 0, -0.62]);
     }
+    // ---- more head and body accessories ----
+    const col = (k, d) => M(spec[k] || d, { roughness: 0.8 });
+    if (acc.includes('peci')) { const pm = M(spec.peciColor || '#151518', { roughness: 0.6 }); this.add(new THREE.CylinderGeometry(0.15, 0.162, 0.11, 28), pm, this.head, [0, 0.14, -0.01], [-0.12, 0, 0], [1, 1, 1.08]); this.add(new THREE.CylinderGeometry(0.15, 0.15, 0.006, 28), M('#2a2a30'), this.head, [0, 0.196, -0.018], [-0.12, 0, 0], [1, 1, 1.08], false); }
+    if (acc.includes('blangkon')) { const bm2 = M(spec.blangkonColor || '#5a3a1e', { roughness: 0.85, map: canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#5a3a1e'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9a24a'; g.lineWidth = 2; for (let i = 0; i < w; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 8, h); g.stroke(); } }) }); this.add(new THREE.SphereGeometry(0.172, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), bm2, this.head, [0, 0.04, -0.01], [-0.1, 0, 0], [1.04, 0.9, 1.06]); this.add(new THREE.SphereGeometry(0.06, 12, 8), bm2, this.head, [0, 0.02, -0.17]); }
+    if (acc.includes('helm')) { const hm = M(spec.helmColor || '#c0392b', { roughness: 0.25, metalness: 0.2 }); this.add(new THREE.SphereGeometry(0.2, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.62), hm, this.head, [0, 0.02, -0.01], [-0.1, 0, 0], [1, 1, 1.05]); this.add(new THREE.SphereGeometry(0.196, 24, 12, -Math.PI * 0.35, Math.PI * 0.7, Math.PI * 0.32, Math.PI * 0.2), M('#2b3440', { roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.6 }), this.head, [0, 0.02, 0.012], [-0.1, 0, 0], [1, 1, 1.05], false); }
+    if (acc.includes('caping')) { const cp = M('#d8b56a', { roughness: 0.9 }); this.add(new THREE.ConeGeometry(0.42, 0.2, 28, 1, true), cp, this.head, [0, 0.24, -0.01], [-0.06, 0, 0]); this.add(new THREE.CylinderGeometry(0.42, 0.42, 0.006, 28, 1, true), M('#b8954a'), this.head, [0, 0.14, -0.01], [-0.06, 0, 0], [1, 1, 1], false); }
+    if (acc.includes('topi_koboi')) { const km = M(spec.koboiColor || '#8b5a2b', { roughness: 0.85 }); this.add(new THREE.CylinderGeometry(0.13, 0.155, 0.14, 24), km, this.head, [0, 0.2, -0.01], [-0.08, 0, 0]); this.add(new THREE.TorusGeometry(0.2, 0.05, 8, 28), km, this.head, [0, 0.14, -0.01], [Math.PI / 2 - 0.08, 0, 0], [1, 1, 0.25]); this.add(new THREE.CylinderGeometry(0.135, 0.157, 0.025, 24), M('#2a1a10'), this.head, [0, 0.15, -0.01], [-0.08, 0, 0]); }
+    if (acc.includes('masker')) { this.add(new THREE.SphereGeometry(0.168, 24, 12, -Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.52, Math.PI * 0.24), M(spec.maskerColor || '#9fd3f0', { roughness: 0.9 }), this.head, [0, -0.01, 0.006], [0, 0, 0], [1.02, 1.02, 1.08], false); }
+    if (acc.includes('sarung')) { const sm = M(spec.sarungColor || '#2f5d82', { roughness: 0.9, map: canvasTex(64, 64, (g, w, h) => { g.fillStyle = spec.sarungColor || '#2f5d82'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.22)'; for (let i = 0; i < w; i += 16) { g.fillRect(i, 0, 4, h); g.fillRect(0, i, w, 4); } }) }); this.add(new THREE.CylinderGeometry(0.17, 0.2, 0.42, 20), sm, this.pelvis, [0, -0.12, 0.01]); }
+    if (acc.includes('selempang')) this.add(new THREE.BoxGeometry(0.06, 0.66, 0.012), col('selempangColor', '#e3262e'), this.chest, [0, 0.16, 0.142], [0, 0, 0.6]);
+    if (acc.includes('rompi')) { const rm = col('rompiColor', '#2f6a3a'); for (const sx of [-1, 1]) this.add(new THREE.BoxGeometry(0.13, 0.4, 0.02), rm, this.chest, [sx * 0.085, 0.16, 0.138], [0, 0, 0]); this.add(new THREE.BoxGeometry(0.32, 0.4, 0.02), rm, this.chest, [0, 0.16, -0.17]); }
+    if (acc.includes('tas_pinggang')) { this.add(new RoundedBoxGeometry(0.2, 0.09, 0.07, 2, 0.02), col('tasPinggangColor', '#1b1b1e'), this.pelvis, [0.06, 0.03, 0.15], [0, 0, -0.2]); this.add(new THREE.TorusGeometry(0.17, 0.008, 6, 28), M('#1b1b1e'), this.pelvis, [0, 0.04, 0.01], [Math.PI / 2, 0, 0], [1, 0.75, 1]); }
+    if (acc.includes('jubah')) this.add(new THREE.PlaneGeometry(0.42, 0.85), M(spec.jubahColor || '#7a1f2b', { side: THREE.DoubleSide, roughness: 0.8 }), this.chest, [0, -0.08, -0.2], [0.12, 0, 0]);
+    if (acc.includes('sayap')) { const wm = M('#ffffff', { side: THREE.DoubleSide, roughness: 0.6, transparent: true, opacity: 0.92 }); for (const sx of [-1, 1]) { const w = group(this.chest, [sx * 0.08, 0.22, -0.2]); w.rotation.set(0.2, sx * 0.5, sx * 0.25); mesh(new THREE.CircleGeometry(0.28, 20, 0, Math.PI * 0.75), wm, w, [sx * 0.12, 0, 0], [0, 0, sx > 0 ? -0.2 : Math.PI + 0.2]); } }
+    if (acc.includes('kalung_bunga')) for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; this.add(new THREE.SphereGeometry(0.03, 8, 6), M(['#f4f1ea', '#f2c94c', '#e94b3c'][i % 3]), this.chest, [Math.sin(a) * 0.15, 0.31 - (Math.cos(a) * 0.5 + 0.5) * 0.12, Math.cos(a) * 0.12 + 0.02], [0, 0, 0], [1, 1, 1], false); }
   }
 
   // ---------- vehicles and held items (built once, shown when used) ----------
@@ -612,6 +627,10 @@ export class Character {
     const smile = f.smile ?? 0.3, open = Math.max(f.open || 0, (S.mouth || 0) * 0.95), brow = f.brow || 0, squint = f.squint || 0, wide = f.wide || 0;
     const angry = f.angry || 0, sad = f.sad || 0;
     const lidClose = clamp(Math.max(S.blink || 0, squint * 0.5), 0, 1);
+    // tears run down the cheeks while crying
+    const tw = f.tears || 0;
+    if (tw > 0.02 && !this.tearM) { this.tearM = [-1, 1].map(sx => mesh(new THREE.SphereGeometry(0.014, 10, 8), M('#8fd3ff', { roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.85 }), this.head, [sx * 0.058, -0.03, 0.15], [0, 0, 0], [0.8, 1.4, 0.8], false)); }
+    if (this.tearM) this.tearM.forEach((m, i) => { const u = ((t * 0.9 + i * 0.5) % 1); m.visible = tw > 0.02; m.position.y = -0.02 - u * 0.09; m.material.opacity = 0.85 * tw * (1 - u * 0.6); });
     this.eyes.forEach(E => {
       E.e.scale.y = clamp(1 - lidClose * 0.92 + wide * 0.12, 0.08, 1.15);
       E.brow.position.y = 0.062 + brow * 0.012 + wide * 0.006 - angry * 0.008;

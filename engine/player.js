@@ -6,10 +6,13 @@ import { Director } from './director.js';
 import { buildSet, SET_INFO, addSceneProps } from './sets.js';
 import { addAtmosphere } from './suasana.js';
 import { buildNusantara, NUSANTARA_INFO } from './nusantara.js';
+import { makeStylePass, holdT } from './gaya.js';
 
 export function createPlayer(host, S, opts = {}) {
   const RW = opts.w || 540, RH = opts.h || 960;
   const fx = Object.assign({ bloom: true, dof: false }, S.fx || {}, opts.fast ? { dof: false, bloom: false } : {});
+  // bloom only at night (lamps, neon): in daylight bright sand, paving and white floors bloomed into a white haze over the whole frame
+  if ((S.world?.time || 'morning') !== 'night') fx.bloom = false;
   const time = S.world?.time || 'morning';
   // opts.renderer lets many short-lived scenes share one WebGL context (phones allow only a handful)
   const shared = !!opts.renderer;
@@ -25,6 +28,9 @@ export function createPlayer(host, S, opts = {}) {
   const atm = addAtmosphere(scene, S.world, light);
   const baseExp = renderer.toneMappingExposure;
   const { comp, bokeh } = makeComposer(renderer, scene, camera, RW, RH, fx);
+  // optional video style (opts.gaya: a style id, or a function returning one) drawn after tone mapping
+  const stylePass = makeStylePass(RW, RH); comp.addPass(stylePass);
+  const gayaNow = () => (typeof opts.gaya === 'function' ? opts.gaya() : opts.gaya) || 'asli';
   const groundAt = world.groundAt || ((x, z) => { if (z > world.CURB && z < world.CURB + world.ROADW) return 0.055; if (x > 2.88 && x < 11.1) return 0.04; return 0.12; });
   const cast = {};
   for (const id of dir.ids) { const c = S.cast[id]; cast[id] = new Character(scene, mergeSpec(PRESETS[c.preset || 'hero'], c.outfit || c.spec || {}), id); }
@@ -33,7 +39,8 @@ export function createPlayer(host, S, opts = {}) {
     catBlink: (t) => { let w = 0; for (const e of S.timeline || []) if (e.do === 'catBlink') w = Math.max(w, Math.sin(Math.PI * clamp((t - e.t) / 0.8, 0, 1))); return w; },
     signalGreen: (t) => (S.world?.signalGreenAt != null) && t >= S.world.signalGreenAt,
   };
-  function renderAt(t) {
+  function renderAt(t0) {
+    const g = gayaNow(), t = holdT(g, t0); stylePass.setGaya(g, t0);
     const cam = dir.camera(t);
     if (cam.pos.z < world.CURB - 0.3 && !dir.shotAt(t).sh.free) cam.pos.x = clamp(cam.pos.x, -2.75, 12.5);
     if (world.bounds) { cam.pos.x = clamp(cam.pos.x, -world.bounds, world.bounds); cam.pos.z = clamp(cam.pos.z, -world.bounds, world.bounds); }

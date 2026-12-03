@@ -9,6 +9,7 @@ export const NUSANTARA_INFO = {
   monas: {}, kotatua: {}, gedungsate: {}, malioboro: {}, tugujogja: {}, borobudur: {}, prambanan: {}, bromo: {}, joglo: {}, angkringan: { sit: true },
   pantaipadang: {}, sitinurbaya: {}, masjidraya: {}, alhakim: {}, airmanis: {}, batangarau: {}, mandeh: {}, pasumpahan: {}, rumahmakan: { sit: true }, pasarraya: {},
   mall: {}, mallindoor: {}, miepedas: { sit: true }, kantorgubernur: {}, balaikota: {}, perkantoran: {}, unand: {}, bandara: {}, lembahanai: {}, bukitnobita: {}, carocok: {},
+  istiqlal: {}, bundaranhi: {}, lawangsewu: {}, tanahlot: {}, kawahijen: {}, kelimutu: {}, suramadu: {}, keraton: {},
   telukbayur: {}, adityawarman: {}, tugugempa: {}, klenteng: {}, gor: {}, imambonjol: {}, haltetranspadang: {}, danaukembar: {}, danaudiatas: {}, ladangbawang: {}, kebunteh: {},
   jamgadang: {}, rumahgadang: {}, danautoba: {}, ampera: {}, pura: {}, pasarterapung: {}, toraja: {}, komodo: {}, rajaampat: {}, honai: {},
 };
@@ -515,6 +516,76 @@ export function buildNusantara(scene, cfg = {}) {
     const mist = []; for (let i = 0; i < 8; i++) mist.push(ball(root, 5, M('#ffffff', { transparent: true, opacity: 0.15 }), [-20 + i * 6, 6, -30], [2, 0.5, 1])); dyn.push((t) => mist.forEach((m, i) => { m.position.x = -30 + ((i * 8 + t * 0.6) % 60); }));
     hills(root, ['#3f6a3a', '#4f7a42', '#2f5a34'], 70, 14, 30, 47);
     sign(root, 'KEBUN TEH', [-4, 1.8, -2], 0.8, '#2f6a3a', '#ffffff', 2.6); people(root, [[-3, 3, 2]], dyn, null);
+  } else if (kind === 'istiqlal') {
+    // a great white mosque with a big dome and one tall minaret, wide plaza and courtyard
+    ground(root, paving('#e4ded0', '#d2cbbb'), '#ffffff', 40);
+    const g = group(root, [22, 0, 2]); const w = M('#f6f4ef', { roughness: 0.6 });
+    box(g, 22, 10, 22, w, [0, 5, 0]); for (let i = 0; i < 9; i++) box(g, 1.2, 7, 0.4, M('#cfd6de', { roughness: 0.2, metalness: 0.4 }), [-9.5, 4, -8 + i * 2], [0, Math.PI / 2, 0]);
+    mesh(new THREE.SphereGeometry(10, 36, 20, 0, Math.PI * 2, 0, Math.PI / 2), M('#c9ccd2', { roughness: 0.25, metalness: 0.6 }), g, [0, 10, 0]); cyl(g, 0.4, 0.4, 3, '#c9a24a', [0, 21, 0]);
+    const mn = group(root, [8, 0, -14]); cyl(mn, 1.2, 1.4, 34, w, [0, 17, 0], 12); cyl(mn, 1.8, 1.8, 1.2, '#d8d2c4', [0, 26, 0], 12); mesh(new THREE.ConeGeometry(1.3, 5, 12), M('#c9ccd2', { metalness: 0.5, roughness: 0.3 }), mn, [0, 36.5, 0]);
+    for (let i = 0; i < 6; i++) { cyl(root, 0.35, 0.35, 6, w, [4 + i * 3, 3, 13], 12); } box(root, 18, 0.6, 1.2, w, [11.5, 6.3, 13]);
+    people(root, [[6, -3, 0.5], [9, 5, -2], [-4, 3, 2]], dyn, [0, -7, 9]); lamp(-3, -3); sign(root, 'MASJID ISTIQLAL', [-6, 1.8, -2], 0.9, '#2f6a3a', '#ffffff', 3.6);
+  } else if (kind === 'bundaranhi') {
+    // a roundabout with a fountain pool and a statue on a tall pillar, ringed by glass towers
+    ground(root, paving('#cfc8b8', '#bcb4a2'), '#ffffff', 40); const ring = mesh(new THREE.RingGeometry(16, 26, 48), M('#3d3f44'), root, [20, 0.01, 2], [-Math.PI / 2, 0, 0]); ring.castShadow = false;
+    const f = group(root, [20, 0, 2]); cyl(f, 14, 14.4, 0.8, '#d8d2c4', [0, 0.4, 0], 48); cyl(f, 13.5, 13.5, 0.05, M('#4fa6d0', { roughness: 0.1 }), [0, 0.8, 0], 48); cyl(f, 1.2, 1.5, 16, '#d8d2c4', [0, 8, 0], 16);
+    const fig = group(f, [0, 16, 0]); for (const sx of [-1, 1]) { cyl(fig, 0.3, 0.25, 2.4, M('#5a4a2a', { metalness: 0.6, roughness: 0.4 }), [sx * 0.5, 1.2, 0], 8); const arm = cyl(fig, 0.15, 0.12, 1.8, M('#5a4a2a', { metalness: 0.6 }), [sx * 0.9, 2.9, 0], 8); arm.rotation.z = sx * -0.6; } ball(fig, 0.4, M('#5a4a2a', { metalness: 0.6 }), [0, 2.8, 0]);
+    const jets = []; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; jets.push(mesh(new THREE.CylinderGeometry(0.08, 0.2, 3, 6), M('#e6f7ff', { transparent: true, opacity: 0.6 }), f, [Math.cos(a) * 9, 2.2, Math.sin(a) * 9])); } dyn.push((t) => jets.forEach((j, i) => { j.scale.y = 0.7 + Math.sin(t * 2 + i) * 0.3; }));
+    for (let i = 0; i < 6; i++) glassTower(root, [-10 + i * 12, -34 - (i % 2) * 8], 8, 26 + (i % 3) * 10, ['#7fa8c9', '#9fbad0', '#6f9cc4'][i % 3], i);
+    people(root, [[6, -3, 0.5], [-4, 3, 2]], dyn, [0, -7, 9]); lamp(-3, -3); lamp(4, 5); sign(root, 'JAKARTA', [-6, 1.8, -2], 0.9, '#c0392b', '#ffffff');
+  } else if (kind === 'lawangsewu') {
+    // a long colonial building with two towers, rows of arched doors and many windows
+    ground(root, paving('#d8d2c4', '#c4bdae'), '#ffffff', 40);
+    const g = group(root, [18, 0, 2]); g.rotation.y = -Math.PI / 2; const wl = M('#f3ece0', { roughness: 0.7 });
+    box(g, 34, 10, 8, wl, [0, 5, 0]); box(g, 34.4, 0.6, 8.4, '#b5482a', [0, 10.3, 0]);
+    for (let f = 0; f < 2; f++) for (let i = 0; i < 16; i++) { box(g, 1.2, 3, 0.1, '#5a3c28', [-15 + i * 2, 2 + f * 4.6, 4.05]); mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.1, 12, 1, false, 0, Math.PI), M('#5a3c28'), g, [-15 + i * 2, 3.5 + f * 4.6, 4.05], [Math.PI / 2, 0, Math.PI / 2]); }
+    for (const sx of [-1, 1]) { box(g, 5, 16, 5, wl, [sx * 14, 8, 1]); mesh(new THREE.SphereGeometry(2.4, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M('#4a3a2a'), g, [sx * 14, 16, 1]); }
+    for (let i = 0; i < 4; i++) tree(root, -6 + i * 5, 10, 1.3); people(root, [[6, -3, 0.5], [-4, 3, 2]], dyn, [0, -7, 9]); sign(root, 'LAWANG SEWU', [-6, 1.8, -2], 0.9, '#5a3c28', '#f2d9a6');
+  } else if (kind === 'tanahlot') {
+    // a temple on a rock in the sea at sunset-like light, waves around it
+    const sand = mesh(new THREE.PlaneGeometry(200, 34), M('#8a7a62', { map: noise('#8a7a62', ['#7a6a52', '#9a8a72'], 1600, 47), roughness: 1 }), root, [0, 0, -8], [-Math.PI / 2, 0, 0]); sand.castShadow = false;
+    water(root, '#3a7fa0', [0, 50], [240, 90], dyn, -0.25);
+    const rk = group(root, [16, 0, 16]); ball(rk, 6, '#5a5048', [0, 1, 0], [1.1, 1, 1]); ball(rk, 4.5, '#4f7a42', [0, 5.6, 0], [1, 0.5, 1]);
+    const tp = group(rk, [0, 7, 0]); for (let k = 0; k < 5; k++) box(tp, 2.4 - k * 0.4, 0.5, 2.4 - k * 0.4, '#3a2a22', [0, k * 0.55, 0]); box(tp, 3, 2, 3, '#8a5a3a', [0, -1, 0]);
+    const tp2 = group(rk, [-2.5, 6.5, 1.5]); for (let k = 0; k < 3; k++) box(tp2, 1.6 - k * 0.4, 0.4, 1.6 - k * 0.4, '#3a2a22', [0, k * 0.45, 0]);
+    const foam = []; for (let i = 0; i < 6; i++) foam.push(ball(root, 1.2, M('#f4fbff', { transparent: true, opacity: 0.7 }), [16 + Math.cos(i) * 6.5, 0, 16 + Math.sin(i) * 6.5], [1.5, 0.3, 1])); dyn.push((t) => foam.forEach((f, i) => { f.scale.y = 0.2 + Math.max(0, Math.sin(t * 1.2 + i)) * 0.5; }));
+    for (const [x, z] of [[-6, -6], [-10, -10], [6, -9]]) palm(root, x, z, 1.1); people(root, [[6, -3, 0.4], [-9, -6, 1]], dyn, null); sign(root, 'TANAH LOT, BALI', [-6, 1.6, -5], 0.8, '#8a2a1a', '#ffffff', 3);
+  } else if (kind === 'kawahijen') {
+    // a volcanic crater with a turquoise acid lake, sulphur smoke and blue flames at night
+    ground(root, noise('#9a948a', ['#8a847a', '#aaa49a', '#c9b86a'], 2400, 48), '#ffffff', 30);
+    const crater = group(root, [30, 0, 2]); mesh(new THREE.CircleGeometry(16, 40), M('#5fd0c0', { roughness: 0.15, metalness: 0.1 }), crater, [0, 0.06, 0], [-Math.PI / 2, 0, 0]).castShadow = false; mesh(new THREE.TorusGeometry(17.5, 1.6, 8, 48), M('#7a746a', { roughness: 1 }), crater, [0, 0, 0], [Math.PI / 2, 0, 0], [1, 1, 0.6]);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; cone(root, 6 + (i % 3) * 2, 10 + (i % 4) * 3, ['#6a645a', '#7a746a', '#5a544a'][i % 3], [26 + Math.cos(a) * 34, 2, 2 + Math.sin(a) * 34], 7); }
+    const smoke = []; for (let i = 0; i < 10; i++) smoke.push(ball(root, 2, M('#f2efe0', { transparent: true, opacity: 0.45 }), [18, 1, -4])); dyn.push((t) => smoke.forEach((s, i) => { const u = (t * 0.08 + i / 10) % 1; s.position.set(18 + u * 6 + Math.sin(t + i) * 0.6, 1 + u * 14, -4 + u * 2); s.scale.setScalar(1 + u * 3); s.material.opacity = 0.45 * (1 - u); }));
+    const flames = []; for (let i = 0; i < 5; i++) flames.push(cone(root, 0.5, 1.6, new THREE.MeshBasicMaterial({ color: '#4fb8ff', transparent: true, opacity: night ? 0.9 : 0.15 }), [14 + i * 1.2, 0.8, -6 + (i % 2)], 8)); dyn.push((t) => flames.forEach((f, i) => { f.scale.y = 0.8 + Math.sin(t * 9 + i) * 0.3; }));
+    for (let i = 0; i < 6; i++) box(root, 0.9, 0.5, 0.6, '#e9c94a', [8 + i * 0.7, 0.25, -3 - (i % 2) * 0.6]);
+    people(root, [[6, -3, 0.5], [-4, 3, 2]], dyn, null); sign(root, 'KAWAH IJEN', [-4, 1.6, -2], 0.8, '#3a3a40', '#ffffff', 2.8);
+  } else if (kind === 'kelimutu') {
+    // three crater lakes of different colours on a mountain top
+    ground(root, noise('#8a7a5a', ['#7a6a4a', '#9a8a6a', '#6a8a4a'], 2400, 49), '#ffffff', 30);
+    const lk = (x, z, r, c) => { const g = group(root, [x, 0, z]); mesh(new THREE.CircleGeometry(r, 40), M(c, { roughness: 0.12, metalness: 0.1 }), g, [0, 0.06, 0], [-Math.PI / 2, 0, 0]).castShadow = false; mesh(new THREE.TorusGeometry(r + 1, 0.9, 8, 40), M('#6a5e4a', { roughness: 1 }), g, [0, 0, 0], [Math.PI / 2, 0, 0], [1, 1, 0.5]); };
+    lk(30, -14, 10, '#3fbfa8'); lk(36, 12, 9, '#2f6f5a'); lk(56, -2, 9, '#2a2a32');
+    const deck = group(root, [6, 0, 0]); box(deck, 5, 0.25, 4, '#8b5a3c', [0, 0.12, 0]); for (let i = 0; i < 9; i++) box(deck, 0.08, 1, 0.08, '#6b4a32', [2.4, 0.6, -1.8 + i * 0.45]);
+    hills(root, ['#4f6a46', '#5f7a52'], 90, 12, 24, 49); people(root, [[-4, 3, 2], [-5, -3, 1]], dyn, null); sign(root, 'DANAU KELIMUTU', [-4, 1.6, -2], 0.8, '#2f5d82', '#ffffff', 3.2);
+  } else if (kind === 'suramadu') {
+    // a long cable-stayed bridge over the sea with two tall pylons
+    const shore = mesh(new THREE.PlaneGeometry(200, 30), M('#cfc8b8', { map: paving('#cfc8b8', '#bcb4a2'), roughness: 1 }), root, [0, 0, -10], [-Math.PI / 2, 0, 0]); shore.castShadow = false;
+    water(root, '#3a86b0', [0, 60], [260, 100], dyn, -0.3);
+    const br = group(root, [18, 0, 30]); br.rotation.y = 0.15; box(br, 6, 0.8, 140, '#c9ccd2', [0, 5, 0]);
+    for (const z of [-25, 25]) { for (const sx of [-1, 1]) box(br, 0.8, 30, 1.2, '#e9e9ec', [sx * 3.2, 15, z]); box(br, 7.2, 1, 1.2, '#e9e9ec', [0, 28, z]); for (let k = 1; k <= 8; k++) for (const sgn of [-1, 1]) { const c = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 27, z), new THREE.Vector3(0, 5.4, z + sgn * k * 3)]); mesh(new THREE.TubeGeometry(c, 2, 0.05, 4), M('#f4f4f2'), br, [-3, 0, 0], [0, 0, 0], [1, 1, 1], false); mesh(new THREE.TubeGeometry(c, 2, 0.05, 4), M('#f4f4f2'), br, [3, 0, 0], [0, 0, 0], [1, 1, 1], false); } }
+    for (let i = 0; i < 12; i++) cyl(br, 0.8, 0.8, 6, '#9aa0a8', [0, 2, -60 + i * 11], 10);
+    const car1 = group(br, [1, 5.6, 0]); box(car1, 1.4, 0.8, 3, '#c0392b', [0, 0.5, 0], [0, 0, 0], { round: true }); dyn.push((t) => { car1.position.z = -60 + ((t * 8) % 120); });
+    people(root, [[6, -3, 0.5], [-4, -5, 2]], dyn, null); lamp(-6, -6); sign(root, 'SURAMADU', [-6, 1.6, -4], 0.9, '#2f5d82', '#ffffff', 3);
+  } else if (kind === 'keraton') {
+    // a royal Javanese palace pavilion (pendopo) with a joglo roof, white sand yard and guards
+    ground(root, noise('#ece4d0', ['#e2d8c0', '#f2ead8'], 2400, 50), '#ffffff', 30);
+    const pd = group(root, [16, 0, 2]); box(pd, 14, 0.6, 12, '#9a958c', [0, 0.3, 0]);
+    for (const x of [-5, -1.7, 1.7, 5]) for (const z of [-4, 4]) cyl(pd, 0.22, 0.22, 4.4, '#2f5a3a', [x, 2.8, z], 10);
+    const roof = mesh(new THREE.ConeGeometry(10, 3.2, 4), M('#5a4a3a', { roughness: 0.9 }), pd, [0, 6.4, 0], [0, Math.PI / 4, 0], [1, 1, 0.85]); mesh(new THREE.ConeGeometry(4, 3, 4), M('#4a3a2a'), pd, [0, 8.6, 0], [0, Math.PI / 4, 0]);
+    box(pd, 13, 0.3, 0.3, '#c9a24a', [0, 5, 4.1]);
+    for (const z of [-6, 10]) { const gate = group(root, [6, 0, z]); box(gate, 0.8, 4, 0.8, '#f4f1ea', [-2, 2, 0]); box(gate, 0.8, 4, 0.8, '#f4f1ea', [2, 2, 0]); box(gate, 5, 1, 1, '#f4f1ea', [0, 4.4, 0]); }
+    for (const z of [-2.5, 6.5]) { const gd = group(root, [9, 0, z]); cyl(gd, 0.25, 0.3, 1.2, '#1b1b1e', [0, 0.6, 0], 8); ball(gd, 0.2, '#c98e6a', [0, 1.45, 0]); box(gd, 0.42, 0.18, 0.42, '#5a3a1e', [0, 1.62, 0]); cyl(gd, 0.02, 0.02, 2, '#8b5a3c', [0.3, 1, 0], 6); }
+    for (const [x, z] of [[2, -9], [2, 13], [26, -10], [26, 14]]) tree(root, x, z, 1.4, '#3f7a3a');
+    people(root, [[6, -3, 0.5], [-4, 3, 2]], dyn, [0, -7, 9]); sign(root, 'KERATON', [-6, 1.8, -2], 0.9, '#5a3a1e', '#f2d9a6', 2.6);
   } else if (kind === 'honai') {
     ground(root, noise('#6f8a4a', ['#5f7a40', '#7f9a55', '#6b5a3c'], 2600, 14), '#ffffff', 30);
     const honai = (x, z, s) => { const g = group(root, [x, 0, z]); g.scale.setScalar(s); cyl(g, 2, 2, 1.8, M('#6b4a32', { map: tex(64, 32, (c, w, h) => { c.fillStyle = '#6b4a32'; c.fillRect(0, 0, w, h); c.fillStyle = '#5a3c28'; for (let i = 0; i < w; i += 4) c.fillRect(i, 0, 1, h); }, 6, 1) }), [0, 0.9, 0], 20); mesh(new THREE.SphereGeometry(2.6, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), M('#a98a4a', { roughness: 1 }), g, [0, 1.6, 0], [0, 0, 0], [1, 0.9, 1]); box(g, 0.6, 1.1, 0.1, '#2b1a10', [0, 0.55, 1.98]); };

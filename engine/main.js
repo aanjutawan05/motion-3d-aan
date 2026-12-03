@@ -6,6 +6,7 @@ import { Director } from './director.js';
 import { buildSet, SET_INFO, addSceneProps } from './sets.js';
 import { addAtmosphere } from './suasana.js';
 import { buildNusantara, NUSANTARA_INFO } from './nusantara.js';
+import { makeStylePass, holdT } from './gaya.js';
 
 const q = new URLSearchParams(location.search);
 const RW = +(q.get('w') || 1080), RH = +(q.get('h') || 1920);
@@ -15,6 +16,8 @@ let lip = { lines: [] };
 try { const r = await fetch((q.get('lip') || 'build/' + (S.id || 'demo') + '/lipsync.json') + '?v=' + Date.now()); if (r.ok) lip = await r.json(); } catch (e) { }
 const fx = Object.assign({ bloom: true, dof: true }, S.fx || {});
 if (q.get('fast')) { fx.dof = false; fx.bloom = false; }
+// bloom only at night: in daylight bright sand, paving and white floors bloomed into a white haze
+if ((S.world?.time || 'morning') !== 'night') fx.bloom = false;
 
 const time = S.world?.time || 'morning';
 const renderer = makeRenderer(RW, RH, { exposure: (LIGHTING[time] || LIGHTING.morning).exposure });
@@ -28,6 +31,8 @@ const propsTick = addSceneProps(scene, S.world?.sceneProps, S.world?.pair || [[0
 const atm = addAtmosphere(scene, S.world, light);
 const baseExp = renderer.toneMappingExposure;
 const { comp, bokeh } = makeComposer(renderer, scene, camera, RW, RH, fx);
+// optional video style: "gaya": "watercolor" | "pixel-rpg" | ... (see engine/gaya.js)
+const stylePass = makeStylePass(RW, RH); comp.addPass(stylePass);
 
 const groundAt = world.groundAt || ((x, z) => { if (z > world.CURB && z < world.CURB + world.ROADW) return 0.055; if (x > 2.88 && x < 11.1) return 0.04; return 0.12; });
 const cast = {};
@@ -41,7 +46,8 @@ const ctx = {
   signalGreen: (t) => (S.world?.signalGreenAt != null) && t >= S.world.signalGreenAt,
 };
 
-window.renderAt = function (t) {
+window.renderAt = function (t0) {
+  stylePass.setGaya(S.gaya || 'asli', t0); const t = holdT(S.gaya || 'asli', t0);
   const cam = dir.camera(t);
   if (cam.pos.z < world.CURB - 0.3 && !dir.shotAt(t).sh.free) cam.pos.x = clamp(cam.pos.x, -2.75, 12.5);
   const shk = atm.shake(t); if (shk) cam.pos.add(shk);

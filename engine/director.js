@@ -7,8 +7,11 @@ export const MOODS = {
   surprised: { smile: 0.1, open: 0.45, brow: 1, wide: 1 }, sad: { smile: 0, sad: 1, brow: 0.3, squint: 0.15 }, angry: { smile: 0, angry: 1, squint: 0.3 },
   thinking: { smile: 0.1, brow: 0.5, squint: 0.2 }, shy: { smile: 0.55, blush: 0.9, squint: 0.2 }, awe: { smile: 0.15, open: 0.3, brow: 0.8, wide: 0.7 },
   determined: { smile: 0.75, brow: -0.3, squint: 0.25 }, worried: { smile: 0, sad: 0.6, brow: 0.6 }, smirk: { smile: 0.55, brow: -0.1, squint: 0.3 },
+  sleepy: { smile: 0.15, squint: 0.85, brow: -0.2 }, love: { smile: 0.95, blush: 1, squint: 0.45, brow: 0.3 }, confused: { smile: 0.05, brow: 0.75, squint: 0.15, open: 0.1 },
+  scared: { smile: 0, open: 0.35, wide: 1, sad: 0.6, brow: 1 }, proud: { smile: 0.7, brow: -0.4, squint: 0.45 }, disgust: { smile: 0, angry: 0.35, squint: 0.65, sad: 0.35 },
+  cry: { smile: 0, sad: 1, squint: 0.55, open: 0.25, brow: 0.7, tears: 1 }, excited: { smile: 1, open: 0.5, wide: 0.6, brow: 0.7, blush: 0.35 }, bored: { smile: 0.1, squint: 0.5, brow: -0.25 },
 };
-const FACE_KEYS = ['smile', 'open', 'brow', 'squint', 'wide', 'blush', 'angry', 'sad'];
+const FACE_KEYS = ['smile', 'open', 'brow', 'squint', 'wide', 'blush', 'angry', 'sad', 'tears'];
 const GEST_IN = 0.3;
 
 export class Director {

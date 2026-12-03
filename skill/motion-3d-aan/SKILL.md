@@ -133,13 +133,16 @@ pip install -q scipy numpy 2>/dev/null || pip install -q scipy numpy --break-sys
 
 ### Isi mesin
 - **Tokoh (preset):** `hero` (karakter utama), `girl`, `friend`, `elder`, dan dari lembar referensi pengguna: `naldo`, `jefri`, `kelvin`, `shen`, `linda`, `naumi`, `jini`, `xinbu`, `ivana`, `aisyah`, `ibu`, `nadia`, `dimas`, `bayu`. Spec bisa diubah lewat `outfit`: rambut (termasuk `hijab`), warna, atasan, bawahan, sepatu, dan aksesori. Ganti pakaian di tengah video dengan aksi `outfit` (`fx: "spin"`).
-- **Lokasi (81):** kota, rumah, kafe, kelas, kantor, sekolah, pasar, stasiun, bengkel, SPBU, rumah sakit, gang, ruko, jembatan, padepokan silat, ikon Indonesia, Padang (Taplau, Siti Nurbaya, Masjid Raya, Al Hakim, Air Manis, mal, resto mi pedas, perkantoran, Teluk Bayur, Museum Adityawarman, Tugu Gempa, klenteng, GOR, Taman Imam Bonjol, Halte Trans Padang, dan lainnya), serta Alahan Panjang (Danau Kembar, Danau Diatas, ladang bawang, kebun teh). Lokasi ikonik punya establishing shot otomatis ke landmark-nya.
+- **Lokasi (89):** kota, rumah, kafe, kelas, kantor, sekolah, pasar, stasiun, bengkel, SPBU, rumah sakit, gang, ruko, jembatan, padepokan silat, ikon Indonesia, Padang (Taplau, Siti Nurbaya, Masjid Raya, Al Hakim, Air Manis, mal, resto mi pedas, perkantoran, Teluk Bayur, Museum Adityawarman, Tugu Gempa, klenteng, GOR, Taman Imam Bonjol, Halte Trans Padang, dan lainnya), serta Alahan Panjang (Danau Kembar, Danau Diatas, ladang bawang, kebun teh), dan ikon baru (Masjid Istiqlal, Bundaran HI, Lawang Sewu, Tanah Lot, Kawah Ijen, Danau Kelimutu, Suramadu, Keraton Yogyakarta). Lokasi ikonik punya establishing shot otomatis ke landmark-nya.
 - **Aksi:**
   - kendaraan: sepeda, motor, skuter, skateboard
   - pegang benda: telepon, HP, selfie, buku, minum, es krim, kotak, payung, bunga, gitar, tepuk tangan, joget, lompat, uang, surat, tas, map, sapu, kamera, mikrofon
   - adegan fisik: rem blong, tabrakan, ngebut, jatuh, lari, kejar, jalan bareng, pergi, mendekat, jongkok, tunjuk, kaget
   - bertarung: berkelahi, pukul, tendang, tangkis, menghindar, kena pukul. Gesture tokohnya: `kuda`, `pukul`, `tendang`, `tangkis`, `kena`, `hindar`.
-- **Lainnya:** 62 properti (termasuk kendaraan darat, laut, udara, bus Trans Padang, bendi, meja kasir, lampu lalu lintas, bendera), 13 suasana (hujan, badai, kabut, kunang-kunang, pesta, seram, dan lainnya), dan 8 kejadian (petir, kembang api, konfeti, lampu padam, hujan mulai, angin, gempa, kilau).
+- **Ekspresi (21):** termasuk ngantuk, jatuh cinta, bingung, takut, bangga, jijik, menangis (dengan air mata), bersemangat, bosan.
+- **Aksesoris (35):** topi, peci, blangkon, helm, caping, topi koboi, mahkota, masker, kacamata, sarung, selempang, rompi, jubah, sayap, kalung bunga, tas pinggang, dan lainnya (`outfit.acc`).
+- **Gaya video (100, `"gaya"` di naskah render):** tampilan terinspirasi pustaka gaya Lemo-Opuscar (cat air, krayon, sketsa, papan kapur, wayang, manga, piksel, neon, termal, film bisu, dan lainnya), dibuat ulang sebagai filter GPU di `engine/gaya.js`. Nama gaya mengikuti Lemo-Opuscar oleh Lemomo (LemoLab). Panduan gayanya (STYLE.md) berlisensi CC BY-NC dan tidak disalin.
+- **Lainnya:** 83 properti (kendaraan darat, laut, udara, bus Trans Padang, bendi, bangunan latar seperti gedung kaca, apartemen, masjid, sekolah, pabrik, serta hewan dan makhluk hidup: burung, kupu-kupu, layangan, ayam, kambing, sapi, kuda, monyet, bebek, ikan, lumba-lumba, penyu), 19 suasana (termasuk pelangi, langit berbintang, gelembung, debu, cahaya emas, mistis), dan 8 kejadian (petir, kembang api, konfeti, lampu padam, hujan mulai, angin, gempa, kilau).
 
 ### Cara tercepat: naskah cerita → render
 1. Tulis naskah cerita di `naskah/<id>.json`: adegan, `spot`, waktu, musik, tokoh, dan kalimat `[nama, emosi, aksi, kalimat, kejadian]`. Lihat `naskah/contoh.json`. Aksi dan kejadian boleh dikosongkan karena mesin membacanya dari kata-kata di kalimat.
@@ -194,6 +197,7 @@ pip install -q scipy numpy 2>/dev/null || pip install -q scipy numpy --break-sys
 ### Batasan yang disampaikan jujur
 - Visualnya kartun 3D sederhana (seperti mainan/game), tidak setara Pixar atau Kling.
 - Claude tidak bisa membuat suara ElevenLabs sendiri; pengguna yang mengunggah filenya. Di website, suara otomatis yang ikut masuk video butuh kunci Gemini.
+- Bloom (cahaya berpendar) hanya dipakai di malam hari, karena di siang hari membuat gambar berkabut putih. Gerak tokoh dibatasi di dalam ruangan dan mengikuti arah gang dan jembatan supaya tidak menembus dinding.
 - Lokasi baru, properti, dan gerakan baru harus dibangun dulu di mesin (`sets.js`, `nusantara.js`, `character.js`, `naskah.js`). Merek dan logo asli tidak ditiru; papan nama dibuat umum.
 
 ## Gaya jawaban
