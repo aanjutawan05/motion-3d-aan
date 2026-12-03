@@ -40,7 +40,7 @@ export function createPlayer(host, S, opts = {}) {
     signalGreen: (t) => (S.world?.signalGreenAt != null) && t >= S.world.signalGreenAt,
   };
   function renderAt(t0) {
-    const g = gayaNow(), t = holdT(g, t0); stylePass.setGaya(g, t0);
+    const g = gayaNow(), gm = typeof opts.gerak === 'function' ? opts.gerak() : opts.gerak, t = holdT(g, t0, gm); stylePass.setGaya(g, t0, gm);
     const cam = dir.camera(t);
     if (cam.pos.z < world.CURB - 0.3 && !dir.shotAt(t).sh.free) cam.pos.x = clamp(cam.pos.x, -2.75, 12.5);
     if (world.bounds) { cam.pos.x = clamp(cam.pos.x, -world.bounds, world.bounds); cam.pos.z = clamp(cam.pos.z, -world.bounds, world.bounds); }

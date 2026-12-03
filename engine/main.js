@@ -47,7 +47,7 @@ const ctx = {
 };
 
 window.renderAt = function (t0) {
-  stylePass.setGaya(S.gaya || 'asli', t0); const t = holdT(S.gaya || 'asli', t0);
+  stylePass.setGaya(S.gaya || 'asli', t0, S.gerak); const t = holdT(S.gaya || 'asli', t0, S.gerak);
   const cam = dir.camera(t);
   if (cam.pos.z < world.CURB - 0.3 && !dir.shotAt(t).sh.free) cam.pos.x = clamp(cam.pos.x, -2.75, 12.5);
   const shk = atm.shake(t); if (shk) cam.pos.add(shk);
