@@ -6,9 +6,10 @@
 import { THREE, RoundedBoxGeometry, M, mesh, group, rng, canvasTex } from './core.js';
 import { PROPS, TALL, FAR, SKY, chair, windowOn, frame, table } from './sets.js';
 import { buildPed, animPed } from './world.js';
+import { buildLaut } from './laut.js';
 
 export const EXTRA_INFO = {
-  kuburan: {}, hutangelap: {}, rumahangker: {}, rumahangkerdalam: { inside: true, sit: true }, rstua: { inside: true }, sekolahmalam: { inside: true, sit: true }, gudangtua: { inside: true },
+  bawahlaut: {}, kuburan: {}, hutangelap: {}, rumahangker: {}, rumahangkerdalam: { inside: true, sit: true }, rstua: { inside: true }, sekolahmalam: { inside: true, sit: true }, gudangtua: { inside: true },
   barbershop: { inside: true, sit: true }, gym: { inside: true }, bioskop: { inside: true }, kolamrenang: {}, pasarmalam: {}, studiokonten: { inside: true, sit: true }, bank: { inside: true },
   kantorpolisi: {}, posdamkar: {}, terminal: {}, lapanganbasket: {}, kampung: {}, tokokue: { inside: true, sit: true }, kantin: { inside: true, sit: true }, masjiddalam: { inside: true, sit: true },
 };
@@ -70,6 +71,7 @@ function busV(p, x, z, yaw, c = '#e9b44c', txt = '') { const g = g0(p, x, z, yaw
 
 export function buildExtra(scene, cfg = {}) {
   const kind = cfg.set, time = cfg.time || 'noon', night = time === 'night';
+  if (kind === 'bawahlaut') return buildLaut(scene, cfg);
   const root = group(scene); const dyn = []; const seats = cfg.seats || [];
   const W = 9, D = 9, H = 3.2;
   const seatChairs = (c = '#7a5236') => { if (seats.length) seats.forEach((p, i) => chair(root, p, Math.atan2((seats[1 - i] || [0, 0, 0])[0] - p[0], (seats[1 - i] || [0, 0, 0])[2] - p[2]), c)); };
