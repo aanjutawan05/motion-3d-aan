@@ -78,6 +78,9 @@ const P = {
   'pov-ikut': { real: 'ikut', pov: 1, ripple: 1, sat: 0.86, con: 1.08, vign: 0.38, grain: 0.07 }, 'pov-senja': { real: 'senja', pov: 1, ripple: 1, sat: 0.84, con: 1.1, vign: 0.42, grain: 0.07 },
   'pov-malam': { real: 'malam', pov: 1, ripple: 1, sat: 0.7, con: 1.12, vign: 0.5, grain: 0.09 }, 'pov-pagi': { real: 'pagi', pov: 1, ripple: 1, sat: 0.8, con: 1.05, vign: 0.32, grain: 0.06 },
   'nyata-senja': { real: 'senja', ripple: 1, sat: 0.88, con: 1.08, vign: 0.35, grain: 0.06 }, 'nyata-malam': { real: 'malam', ripple: 1, sat: 0.72, con: 1.1, vign: 0.45, grain: 0.08 },
+  // Malam Lentera (cel): night, lanterns, moon, banded light, ink lines, haze/beams/steam (scene work in cel.js)
+  'cel-lentera': { cel: 'lentera', edge: 0.7, edgeCol: '#120c16', sat: 1.08, glow: 0.35, vign: 0.3 }, 'cel-pasar': { cel: 'pasar', edge: 0.65, edgeCol: '#160c10', sat: 1.15, glow: 0.4, vign: 0.25 },
+  'cel-bulan': { cel: 'bulan', edge: 0.7, edgeCol: '#0c1020', sat: 0.95, glow: 0.3, vign: 0.35 }, 'cel-kabut': { cel: 'kabut', edge: 0.55, edgeCol: '#141428', sat: 0.95, glow: 0.4, vign: 0.35, blur: 0.15 },
   'peta-jalur': { post: 3, edge: 0.75, edgeCol: '#111', sat: 1.4 }, 'peta-biru': { post: 5, tint: '#8fd0ff', tintAmt: 0.1 }, 'simulasi': { post: 4, glow: 0.4, sat: 1.45 },
 };
 export const GAYA = [
@@ -97,6 +100,7 @@ export const GAYA = [
   ['Miniatur 3D', 'balok:Balok Mainan,kertas-timbul:Kertas Timbul,miniatur:Miniatur,lowpoly:Low Poly,studio-bening:Studio Bening,pastel:Pastel 80-an,buku-bergambar:Buku Bergambar,dunia-krayon:Dunia Krayon'],
   ['Alat & Bukti', 'satelit:Citra Satelit,papan-arsip:Papan Arsip,pindai-laser:Pindai Laser,lensa-bulat:Lensa Bulat,foto-arsip:Foto Arsip,sinar-x:Sinar X,dok-malam:Dokumenter Malam,kamera-panas:Kamera Panas'],
   ['Horor POV 3D', 'pov-ikut:POV Horor (ikut waktu cerita),pov-senja:POV Horor Senja,pov-malam:POV Horor Malam,pov-pagi:POV Pagi Mencekam,nyata-senja:Sinematik Nyata Senja,nyata-malam:Sinematik Nyata Malam'],
+  ['Malam Lentera (cel)', 'cel-lentera:Malam Lentera,cel-pasar:Pasar Malam Beruap,cel-bulan:Cahaya Bulan,cel-kabut:Kabut Lentera'],
   ['Data & Peta', 'data-rapi:Data Rapi,maket:Maket Putih,warna-lembut:Warna Lembut,peta-jalur:Peta Jalur,peta-biru:Peta Biru,simulasi:Simulasi Cerah'],
   ].flatMap(([kat, list]) => list.split(',').map(x => { const [id, nama] = x.split(':'); return [id, nama, kat]; })),
 ];
@@ -104,13 +108,16 @@ export const gayaOf = (id) => P[id] || {};
 // the Horor POV 3D looks also change the 3D scene (sky, sun, materials, camera): see pov3d.js
 export const realOf = (id) => (P[id] && P[id].real) ? P[id] : null;
 export const REAL_IDS = Object.keys(P).filter(k => P[k].real);
+// the Malam Lentera (cel) looks light the whole scene at night: see cel.js
+export const celOf = (id) => (P[id] && P[id].cel) ? P[id] : null;
+export const CEL_IDS = Object.keys(P).filter(k => P[k].cel);
 // motion: how the picture moves, on top of any look
 export const GERAK = { ikut: 'Ikut gaya', halus: 'Halus (normal)', stopmotion: 'Stop-motion (12 fps)', patah: 'Animasi patah-patah (8 fps)', goyang: 'Kamera goyang', film: 'Film lawas', napas: 'Zoom pelan (napas)', mimpi: 'Mimpi bergelombang' };
 const MOVE = { halus: { step: 0, jitter: 0, wob: 0, flick: 0 }, stopmotion: { step: 12 }, patah: { step: 8, jitter: 0.3 }, goyang: { jitter: 1.4 }, film: { step: 16, jitter: 0.8, flick: 0.25, grain: 0.25 }, napas: { zoom: 1 }, mimpi: { wob: 1.3, blur: 0.25 } };
 const withMove = (id, g) => Object.assign({}, P[id] || {}, MOVE[g] || {});
 
 const FRAG = `
-uniform sampler2D tDiffuse; uniform vec2 res; uniform float time;
+uniform sampler2D tDiffuse; uniform vec2 res; uniform float time; uniform float bars;
 uniform float zoom, sat, con, bri, sepia, tintAmt, post, palAmt, edge, lineOnly, paper, halftone, halfCell, hatch, dith, grain, scan, vign, pix, chroma, blur, tilt, wob, flick, frame, jitter, glow, glowEdge, invert, thermal, grid, scratch, ghost, circle, ripple, rippleAge;
 uniform vec3 tint, palA, palB, palC, edgeCol, paperCol;
 varying vec2 vUv;
@@ -165,6 +172,7 @@ void main(){
   if (circle > 0.0) c *= smoothstep(0.48, 0.44, length(d * vec2(res.x / res.y, 1.0)) );
   if (vign > 0.0) c *= 1.0 - vign * smoothstep(0.25, 0.8, length(d * vec2(1.0, 0.75)));
   if (frame > 0.0) { float f = smoothstep(0.0, 0.04, vUv.x) * smoothstep(1.0, 0.96, vUv.x) * smoothstep(0.0, 0.025, vUv.y) * smoothstep(1.0, 0.975, vUv.y); c *= mix(1.0, f, frame); }
+  if (bars > 0.0 && (vUv.y < bars || vUv.y > 1.0 - bars)) c = vec3(0.0);   // cinematic letterbox (video mode)
   gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
 const KEYS = ['zoom', 'sat', 'con', 'bri', 'sepia', 'tintAmt', 'post', 'palAmt', 'edge', 'lineOnly', 'paper', 'halftone', 'halfCell', 'hatch', 'dith', 'grain', 'scan', 'vign', 'pix', 'chroma', 'blur', 'tilt', 'wob', 'flick', 'frame', 'jitter', 'glow', 'glowEdge', 'invert', 'thermal', 'grid', 'scratch', 'ghost', 'circle', 'ripple'];
@@ -172,7 +180,7 @@ const DEF = { sat: 1, con: 1, halfCell: 6 };
 export function makeStylePass(W, H) {
   const uniforms = { tDiffuse: { value: null }, res: { value: new THREE.Vector2(W, H) }, time: { value: 0 }, tint: { value: V3('#ffffff') }, palA: { value: V3('#000000') }, palB: { value: V3('#808080') }, palC: { value: V3('#ffffff') }, edgeCol: { value: V3('#000000') }, paperCol: { value: V3('#ffffff') } };
   for (const k of KEYS) uniforms[k] = { value: DEF[k] ?? 0 };
-  uniforms.rippleAge = { value: -1 };
+  uniforms.rippleAge = { value: -1 }; uniforms.bars = { value: 0 };
   const pass = new ShaderPass({ uniforms, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: FRAG });
   let cur = null; const U = pass.uniforms;   // ShaderPass clones the uniforms: set the pass's own copies
   pass.setGaya = (id, t, gerak) => {
