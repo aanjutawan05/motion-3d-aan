@@ -1,4 +1,5 @@
 // character.js — modular stylized 3D character: body, face, hair, outfit, accessories, pose
+import { applyLook } from './karakter-gaya.js';
 import { hairStrands } from './hantu.js';
 import { THREE, RoundedBoxGeometry, M, mesh, group, triOutline, rng, V, clamp, lerp, smooth, ease, qE, solveTwoBone, setWorldQuat, canvasTex } from './core.js';
 
@@ -271,6 +272,7 @@ export class Character {
     if (wide > 1) for (const L of [...this.arms.map(a => a.up), ...this.arms.map(a => a.lo), ...this.legs.map(l => l.th), ...this.legs.map(l => l.sn)]) for (const m of L.children) if (m.isMesh && m.geometry?.type === 'CapsuleGeometry') { m.scale.x *= 1 + (wide - 1) * 0.7; m.scale.z *= 1 + (wide - 1) * 0.7; }
     this.bend = MK.bend || 0;
     if (MK.toon) this.toonify();
+    if (spec.look) applyLook(this, spec.look);   // the video style decides how the character is drawn (karakter-gaya.js)
   }
 
   // flat cartoon look: cel-shaded colours plus a black inverted-hull outline around the body parts

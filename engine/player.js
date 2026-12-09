@@ -10,6 +10,7 @@ import { buildExtra, EXTRA_INFO } from './tambahan.js';
 import { addGhosts, setHairTime } from './hantu.js';
 import { makeStylePass, holdT, realOf } from './gaya.js';
 import { makeReal3D, skyFor } from './pov3d.js';
+import { withLook, LOOK_T } from './karakter-gaya.js';
 
 export function createPlayer(host, S, opts = {}) {
   const RW = opts.w || 540, RH = opts.h || 960;
@@ -54,6 +55,7 @@ export function createPlayer(host, S, opts = {}) {
     if (rk !== realKey) { realKey = rk; if (rp) real.enable(skyFor(rp.real, time)); else real.disable(); }
     if (!rp?.pov) real.showBody();
     stylePass.uniforms.rippleAge.value = rp?.ripple ? rippleAge(t) : -1;
+    LOOK_T.value = t0;
     let cam = dir.camera(t);
     if (rp?.pov) { const povId = S.pov && S.cast[S.pov] ? S.pov : dir.ids[0]; if (povId) cam = Object.assign({}, cam, real.pov(dir, cast, povId, t, dir.shotAt(t).sh, groundAt)); }
     if (!rp?.pov && cam.pos.z < world.CURB - 0.3 && !dir.shotAt(t).sh.free) cam.pos.x = clamp(cam.pos.x, -2.75, 12.5);
@@ -62,6 +64,7 @@ export function createPlayer(host, S, opts = {}) {
     camera.position.copy(cam.pos); camera.lookAt(cam.tgt); camera.fov = cam.fov; camera.updateProjectionMatrix();
     for (const id of dir.ids) {
       const st = dir.charState(id, t, cast[id]);
+      st.spec = withLook(st.spec, g);   // characters are drawn in the chosen style's own way
       const key = JSON.stringify(st.spec);
       if (key !== cast[id].specKey) cast[id].dress(st.spec);
       if (world.gear) world.gear(cast[id]);
