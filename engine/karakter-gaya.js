@@ -3,7 +3,7 @@
 // ink line, flat print, paper cut-out, leather puppet, voxel/low-poly, hologram), outline, colours and shape motion.
 // The look is applied when a character is (re)built, so switching style rebuilds the cast in that style.
 import { THREE } from './core.js';
-import { buildFamily, familyOf, FAMILY_TXT } from './tokoh-gaya.js';
+import { buildFamily, familyOf, FAMILY_TXT, LATAR_TXT } from './tokoh-gaya.js';
 
 export const LOOK_T = { value: 0 };   // shared clock for "boiling" lines and wobble
 
@@ -106,7 +106,7 @@ export function lookText(id) {
   if (k.flat) p.push('pipih seperti potongan kertas'); if (k.snap) p.push(k.snap >= 0.05 ? 'kotak-kotak besar' : 'sudut-sudut tajam'); if (k.wob) p.push('garis bergetar seperti digambar tangan');
   if (k.line) p.push('garis tepi'); if ((k.head || 1) >= 1.25) p.push('kepala besar'); else if ((k.head || 1) < 0.95) p.push('proporsi manusia dewasa');
   if ((k.eye || 1) >= 1.3) p.push('mata besar'); else if ((k.eye || 1) <= 0.7) p.push('mata kecil sederhana'); if (k.thin && k.thin < 0.8) p.push('tangan-kaki ramping'); if (k.mono) p.push('hitam putih'); else if (k.pal) p.push('warna mengikuti palet gaya');
-  const f = familyOf(id); return 'Tokoh gaya ini: ' + (f ? FAMILY_TXT[f] + ' — ' : '') + p.join(', ') + '. Galeri tokoh hanya dipakai di Asli (3D kartun).';
+  const f = familyOf(id); return 'Tokoh gaya ini: ' + (f ? FAMILY_TXT[f] + ' — ' : '') + p.join(', ') + '. Latar: ' + (LATAR_TXT[f] || 'tempat berbentuk nyata') + '.';
 }
 // spec for a character in a style: the cast's own spec, tagged with the look (re-dresses when the style changes)
 export function withLook(spec, id) {
@@ -199,3 +199,28 @@ export function applyLook(ch, id) {
     }
   }
 }
+
+// the same recipe for a style's own background (latar.js): materials and outlines, no proportions
+export function styleGroup(root, id, parts) {
+  const k = LOOKS[id]; if (!k) return;
+  const meshes = []; root.traverse(o => { if (o.isMesh && !o.userData.ink) meshes.push(o); });
+  const cache = new Map();
+  for (const m of meshes) {
+    if (m.userData.keepMat) continue;
+    if (m.userData.lineArt) { m.material = lineMat(k); continue; }
+    const src = m.material; if (!src || Array.isArray(src) || src.transparent) continue;
+    let t = cache.get(src); if (!t) { t = convert(src, k, false); cache.set(src, t); } m.material = t;
+  }
+  if (k.line || k.shade === 'ink') {
+    const w = k.line || 1.4;
+    for (const m of meshes) {
+      if (m.userData.keepMat || m.userData.lineArt || m.userData.noLine || m.material.transparent && k.shade !== 'holo') continue;
+      if (/Plane|Shape|Lathe|Tube|Ring|Circle/.test(m.geometry.type) || m.geometry.parameters?.openEnded) continue;
+      if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+      const r = m.geometry.boundingSphere.radius * Math.max(m.scale.x, m.scale.y, m.scale.z); if (r < 0.05) continue;
+      const o = new THREE.Mesh(m.geometry, inkMat(k)); o.userData.ink = true; o.castShadow = false;
+      o.scale.setScalar(1 + Math.min(0.12, 0.03 * w / Math.max(r, 0.05))); m.add(o); if (parts) parts.push(o);
+    }
+  }
+}
+export const lookOf = (id) => LOOKS[id] || null;

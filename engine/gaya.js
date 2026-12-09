@@ -117,7 +117,7 @@ const MOVE = { halus: { step: 0, jitter: 0, wob: 0, flick: 0 }, stopmotion: { st
 const withMove = (id, g) => Object.assign({}, P[id] || {}, MOVE[g] || {});
 
 const FRAG = `
-uniform sampler2D tDiffuse; uniform vec2 res; uniform float time;
+uniform sampler2D tDiffuse; uniform vec2 res; uniform float time; uniform float bars;
 uniform float zoom, sat, con, bri, sepia, tintAmt, post, palAmt, edge, lineOnly, paper, halftone, halfCell, hatch, dith, grain, scan, vign, pix, chroma, blur, tilt, wob, flick, frame, jitter, glow, glowEdge, invert, thermal, grid, scratch, ghost, circle, ripple, rippleAge;
 uniform vec3 tint, palA, palB, palC, edgeCol, paperCol;
 varying vec2 vUv;
@@ -172,6 +172,7 @@ void main(){
   if (circle > 0.0) c *= smoothstep(0.48, 0.44, length(d * vec2(res.x / res.y, 1.0)) );
   if (vign > 0.0) c *= 1.0 - vign * smoothstep(0.25, 0.8, length(d * vec2(1.0, 0.75)));
   if (frame > 0.0) { float f = smoothstep(0.0, 0.04, vUv.x) * smoothstep(1.0, 0.96, vUv.x) * smoothstep(0.0, 0.025, vUv.y) * smoothstep(1.0, 0.975, vUv.y); c *= mix(1.0, f, frame); }
+  if (bars > 0.0 && (vUv.y < bars || vUv.y > 1.0 - bars)) c = vec3(0.0);   // cinematic letterbox (video mode)
   gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
 const KEYS = ['zoom', 'sat', 'con', 'bri', 'sepia', 'tintAmt', 'post', 'palAmt', 'edge', 'lineOnly', 'paper', 'halftone', 'halfCell', 'hatch', 'dith', 'grain', 'scan', 'vign', 'pix', 'chroma', 'blur', 'tilt', 'wob', 'flick', 'frame', 'jitter', 'glow', 'glowEdge', 'invert', 'thermal', 'grid', 'scratch', 'ghost', 'circle', 'ripple'];
@@ -179,7 +180,7 @@ const DEF = { sat: 1, con: 1, halfCell: 6 };
 export function makeStylePass(W, H) {
   const uniforms = { tDiffuse: { value: null }, res: { value: new THREE.Vector2(W, H) }, time: { value: 0 }, tint: { value: V3('#ffffff') }, palA: { value: V3('#000000') }, palB: { value: V3('#808080') }, palC: { value: V3('#ffffff') }, edgeCol: { value: V3('#000000') }, paperCol: { value: V3('#ffffff') } };
   for (const k of KEYS) uniforms[k] = { value: DEF[k] ?? 0 };
-  uniforms.rippleAge = { value: -1 };
+  uniforms.rippleAge = { value: -1 }; uniforms.bars = { value: 0 };
   const pass = new ShaderPass({ uniforms, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: FRAG });
   let cur = null; const U = pass.uniforms;   // ShaderPass clones the uniforms: set the pass's own copies
   pass.setGaya = (id, t, gerak) => {

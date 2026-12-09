@@ -39,6 +39,12 @@ export const FAMILY_TXT = {
   liat: 'tokoh tanah liat (mata melotot, gempal)', dongeng: 'anak buku cerita (kepala bulat, badan kerucut)',
 };
 
+export const LATAR_TXT = {
+  voxel: 'dunia balok voxel', lowpoly: 'daratan low-poly bersudut', garis: 'gambar garis di atas kertas', ikon: 'diagram datar berpetak',
+  wayang: 'kelir wayang dengan lampu blencong', kertas: 'panggung kertas berlapis (pop-up)', anime: 'jalan anime dengan tiang listrik dan awan besar',
+  karet: 'negeri kartun karet yang ikut bergoyang', maneken: 'maket arsitek putih di studio', liat: 'diorama tanah liat di atas meja', dongeng: 'negeri buku cerita',
+};
+
 // ---- helpers ----
 const LONG = new Set(['long', 'ponytail', 'bob', 'wavy', 'halfbun', 'twinbun', 'curly']);
 function info(spec) {
