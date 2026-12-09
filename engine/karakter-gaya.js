@@ -91,6 +91,9 @@ export const LOOKS = {
   // Data & peta
   'data-rapi': L('garis', { eye: 0.6 }), maket: { shade: 'clay', col: '#f2f2ee', head: 0.95 }, 'warna-lembut': { shade: 'toon', steps: 4, sat: 0.9 },
   'peta-jalur': L('garis', { line: 1.2, lineCol: '#111111', sat: 1.4, head: 1.3 }), 'peta-biru': L('garis', { pal: ['#0f2a4a', '#5a9ad6', '#eaf4ff'], palAmt: 0.9 }), simulasi: { shade: 'plastic', sat: 1.45 },
+  // Malam Lentera (cel): the real shapes, one flat colour each, cel bands, ink outline
+  'cel-lentera': { shade: 'toon', steps: 3, head: 0.92, eye: 0.85, h: 1.03, line: 1.3, lineCol: '#120c16' }, 'cel-pasar': { shade: 'toon', steps: 3, head: 0.92, eye: 0.85, h: 1.03, line: 1.3, lineCol: '#160c10', sat: 1.1 },
+  'cel-bulan': { shade: 'toon', steps: 2, head: 0.92, eye: 0.85, h: 1.03, line: 1.3, lineCol: '#0c1020' }, 'cel-kabut': { shade: 'toon', steps: 3, head: 0.92, eye: 0.85, h: 1.03, line: 1.1, lineCol: '#141428', sat: 0.95 },
   // Horor POV 3D: manusia nyata
   'pov-ikut': L('real'), 'pov-senja': L('real'), 'pov-malam': L('real', { sat: 0.85 }), 'pov-pagi': L('real'), 'nyata-senja': L('real'), 'nyata-malam': L('real', { sat: 0.85 }),
 };

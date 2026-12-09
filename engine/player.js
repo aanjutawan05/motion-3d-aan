@@ -8,7 +8,8 @@ import { addAtmosphere } from './suasana.js';
 import { buildNusantara, NUSANTARA_INFO } from './nusantara.js';
 import { buildExtra, EXTRA_INFO } from './tambahan.js';
 import { addGhosts, setHairTime } from './hantu.js';
-import { makeStylePass, holdT, realOf } from './gaya.js';
+import { makeStylePass, holdT, realOf, celOf } from './gaya.js';
+import { makeCel, CEL } from './cel.js';
 import { makeReal3D, skyFor } from './pov3d.js';
 import { withLook, LOOK_T } from './karakter-gaya.js';
 
@@ -36,6 +37,8 @@ export function createPlayer(host, S, opts = {}) {
   const stylePass = makeStylePass(RW, RH); comp.addPass(stylePass);
   // Horor POV 3D: physical sky + one sun, grime on every material, GTAO, POV camera, red ripple on scares
   const real = makeReal3D({ renderer, scene, camera, comp, light, W: RW, H: RH }); let realKey = '';
+  // Malam Lentera (cel): night scene with lanterns, banded light, flat colours, haze, beams and steam
+  const celFx = makeCel({ scene, light, centers: () => (dir.ids || []).flatMap(id => { try { const D = S.duration || 30; return [dir.pos(id, 0), dir.pos(id, D / 2), dir.pos(id, D)]; } catch (e) { return []; } }), groundAt: (x, z) => groundAt(x, z) }); let celKey = '';
   const SCARE = ['petir', 'hantu_lewat', 'jeritan', 'gempa', 'bayangan', 'lampu_padam', 'lampu_kedip'];
   const scares = [...(S.world?.atmos?.events || []).filter(e => SCARE.includes(e.k)).map(e => e.t), ...(S.world?.hantu || []).flatMap(h => (h.ev || []).filter(e => e.aksi === 'muncul' || e.aksi === 'kejar').map(e => e.t)), ...(S.timeline || []).filter(e => e.do === 'kaget' || e.do === 'scare' || (e.do === 'emote' && /takut|kaget|teriak/.test(e.emo || e.face || ''))).map(e => e.t)].sort((a, b) => a - b);
   const rippleAge = (t) => { let a = -1; for (const s0 of scares) if (t >= s0 && t < s0 + 1.1) a = (t - s0) / 1.1; return a; };
@@ -53,6 +56,8 @@ export function createPlayer(host, S, opts = {}) {
     const g = gayaNow(), gm = typeof opts.gerak === 'function' ? opts.gerak() : opts.gerak, t = holdT(g, t0, gm); stylePass.setGaya(g, t0, gm);
     const rp = realOf(g), rk = rp ? rp.real + (rp.pov ? ':pov' : '') : '';
     if (rk !== realKey) { realKey = rk; if (rp) real.enable(skyFor(rp.real, time)); else real.disable(); }
+    const cp = celOf(g), ck = cp ? cp.cel : '';
+    if (ck !== celKey) { celKey = ck; if (cp) celFx.enable(CEL[cp.cel]); else celFx.disable(); }
     if (!rp?.pov) real.showBody();
     stylePass.uniforms.rippleAge.value = rp?.ripple ? rippleAge(t) : -1;
     LOOK_T.value = t0;
@@ -77,6 +82,8 @@ export function createPlayer(host, S, opts = {}) {
     const focusId = (sh.subject || sh.a || sh.to || dir.ids[0]);
     light.update(dir.pos(focusId, t).setY(1), camera.position);
     real.frame(dir.pos(focusId, t).setY(1));
+    celFx.frame(t, dir.pos(focusId, t).setY(1), camera.position);
+    if (cp) renderer.toneMappingExposure = (LIGHTING.night?.exposure || baseExp) * atm.exposure(t) * 1.1;
     if (rp) renderer.toneMappingExposure = baseExp * atm.exposure(t) * skyFor(rp.real, time).exp;
     if (bokeh) {
       const d = camera.position.distanceTo(cam.tgt);
@@ -89,7 +96,7 @@ export function createPlayer(host, S, opts = {}) {
   }
   const lines = (S.timeline || []).filter(e => e.do === 'say').map(e => ({ who: e.who, t: e.t, dur: e.dur || 2, text: e.text, words: e.words || null }));
   function dispose() {
-    real.dispose();
+    real.dispose(); celFx.dispose();
     scene.traverse(o => { o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach(x => { for (const k in x) x[k]?.isTexture && x[k].dispose(); x.dispose(); }); });
     comp.dispose?.(); if (!shared) { renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); } else renderer.renderLists?.dispose();
   }
