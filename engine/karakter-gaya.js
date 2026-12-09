@@ -179,6 +179,7 @@ export function applyLook(ch, id) {
   const cache = new Map(), hideSoft = ['silhouette', 'ink', 'holo'].includes(k.shade);
   for (const m of meshes) {
     if (m.userData.lineArt) { m.material = lineMat(k); continue; }
+    if (m.userData.keepMat) { if (k.shade === 'silhouette' && id !== 'wayang') m.material = new THREE.MeshBasicMaterial({ color: k.col, alphaMap: m.material.userData.mask, alphaTest: 0.5, side: THREE.DoubleSide }); continue; }   // painted wayang leather keeps its paint; cut-paper and dusk silhouettes keep only the carving
     if (m.userData.ink) { if (k.line) m.material = inkMat(k); else if (k.shade !== 'toon') m.visible = false; continue; }
     const src = m.material; if (!src || Array.isArray(src)) continue;
     if (src.transparent) { if (hideSoft) m.visible = false; continue; }   // blush, tears, glints keep their own animated material

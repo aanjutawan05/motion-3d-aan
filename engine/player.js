@@ -86,7 +86,9 @@ export function createPlayer(host, S, opts = {}) {
       if (world.gear) world.gear(cast[id]);
       st.pos.y = groundAt(st.pos.x, st.pos.z);
       const pa = st.pathAt; st.pathAt = (s) => { const r = pa(s); r.p.y = groundAt(r.p.x, r.p.z); return r; };
+      const wy = cast[id].family === 'wayang' && cast[id].flatRig; if (wy) cast[id].unflat();
       cast[id].pose(t, st);
+      if (wy) cast[id].flatRig(camera.position);   // wayang: profile to the camera, pressed flat
       latar.seat(id, cast[id], st.sit || 0);
     }
     world.update(t, ctx); setHairTime(t); ghosts.update(t); propsTick(t); atm.update(t); renderer.toneMappingExposure = baseExp * atm.exposure(t);

@@ -142,12 +142,12 @@ export class Director {
     st.hpOn = hp;
     // speaking
     const myLines = this.lip.lines.filter(l => l.who === id);
-    let mouth = 0, talking = 0;
+    let mouth = 0, talking = 0, emph = 0;
     for (const l of myLines) {
-      if (t >= l.t && t < l.t + l.dur + 0.1) { const k = Math.floor((t - l.t) * 100); mouth = l.env[Math.min(Math.max(k, 0), l.env.length - 1)] || 0; }
+      if (t >= l.t && t < l.t + l.dur + 0.1) { const k = Math.floor((t - l.t) * 100), n = l.env.length; mouth = l.env[Math.min(Math.max(k, 0), n - 1)] || 0; let a = 0, c = 0; for (let j = Math.max(0, k - 14); j <= Math.min(n - 1, k + 4); j++) { a += l.env[j] || 0; c++; } emph = c ? a / c : 0; }
       talking = Math.max(talking, pulse(t, l.t - 0.15, l.t + 0.2, l.t + l.dur - 0.1, l.t + l.dur + 0.4) * (l.still ? 0 : (l.gesture ?? 0.8)));
     }
-    st.mouth = mouth; g.talk = Math.max(g.talk || 0, talking);
+    st.mouth = mouth; st.emph = Math.min(1, emph * 1.6); g.talk = Math.max(g.talk || 0, talking);
     st.g = g;
     // face / mood
     const face = Object.assign({}, MOODS[c.mood || 'neutral']);

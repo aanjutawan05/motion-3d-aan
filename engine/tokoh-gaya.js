@@ -5,6 +5,7 @@
 // a paper doll, an anime figure, a rubber-hose cartoon, an artist's mannequin, a clay figure or a storybook child.
 // The bodies hang on the same rig (pelvis, chest, neck, head, arms, legs), so every motion, gesture and
 // face animation (blinks, look, brows, smile, talking mouth) keeps working.
+import { buildWayang } from './wayang-kulit.js';
 import { THREE, RoundedBoxGeometry, M, group } from './core.js';
 import { GAYA } from './gaya.js';
 
@@ -228,34 +229,7 @@ FAM.lowpoly = (ch, k, I) => {
 };
 
 // wayang puppet: tall slender, crown, slit eyes, long arms with control rods, flared kain, central gapit rod
-FAM.wayang = (ch, k, I) => {
-  const skin = k.C(I.cSkin); ch.mats.skin = skin; const top = k.C(I.cTop), bot = k.C(I.cBot), gold = k.C('#c9921e', { metalness: 0.5, roughness: 0.4 }), horn = k.C('#3a2410');
-  const h = ch.head; h.position.y = 0.17;
-  k.A(new THREE.SphereGeometry(0.1, 20, 14), skin, h, [0, 0, 0], [0, 0, 0], [0.78, 1.2, 0.9]);
-  k.A(new THREE.ConeGeometry(0.025, 0.09, 8), skin, h, [0, -0.02, 0.09], [1.9, 0, 0]);
-  k.A(new THREE.ConeGeometry(0.095, I.fem ? 0.16 : 0.24, 12), gold, h, [0, 0.17, -0.01]);
-  k.A(new THREE.TorusGeometry(0.085, 0.012, 6, 20), gold, h, [0, 0.07, 0], [Math.PI / 2, 0, 0]);
-  if (I.fem || I.long || I.hijab) k.A(new THREE.SphereGeometry(0.06, 12, 10), k.C(I.cHair), h, [0, 0.02, -0.1]);
-  face(ch, k, { ex: 0.035, ey: 0.02, ez: 0.072, es: 0.55, by: 0.052, bz: 0.085, my: -0.06, mz: 0.06,
-    eye: (e, ir) => { k.A(new THREE.SphereGeometry(0.04, 12, 8), k.C('#f4e8c8'), e, [0, 0, 0], [0, 0, 0.3], [1.5, 0.45, 0.5]); k.A(new THREE.SphereGeometry(0.018, 8, 6), k.C('#140c06'), ir, [0, 0, -0.004], [0, 0, 0], [1, 1, 0.4]); },
-    brow: (bA, sx) => k.A(new THREE.BoxGeometry(0.035, 0.006, 0.006), horn, bA, [0, 0.054, 0], [0, 0, sx * 0.25]),
-    smile: smileTorus(k, k.C('#6a1a10'), 0.02, 0.004), open: openMouth(k, 0.014) });
-  ch.torso = k.A(cyl(0.12, 0.07, 0.42, 14), top, ch.chest, [0, 0.16, 0]); ch.torsoBase = [I.fem ? 0.85 : 1, 1, 0.6]; ch.torso.scale.set(...ch.torsoBase);
-  k.A(new THREE.TorusGeometry(0.1, 0.018, 6, 20), gold, ch.chest, [0, 0.34, 0], [Math.PI / 2, 0, 0], [1, 0.6, 1]);
-  k.A(new THREE.TorusGeometry(0.085, 0.015, 6, 18), gold, ch.chest, [0, -0.04, 0], [Math.PI / 2, 0, 0], [1, 0.6, 1]);
-  k.A(cyl(0.1, 0.28, 0.72, 16), bot, ch.pelvis, [0, -0.34, 0], [0, 0, 0], [1, 1, 0.55]);
-  for (let i = 0; i < 3; i++) k.A(new THREE.TorusGeometry(0.14 + i * 0.05, 0.008, 4, 24), gold, ch.pelvis, [0, -0.12 - i * 0.2, 0], [Math.PI / 2, 0, 0], [1, 0.55, 1]);
-  k.A(cyl(0.008, 0.008, 1.9, 6), horn, ch.pelvis, [0, -0.15, -0.06]);   // gapit: the central rod
-  ch.arms.forEach(a => {
-    a.sh.position.x = a.sx * 0.15; k.A(new THREE.SphereGeometry(0.035, 10, 8), gold, a.sh);
-    k.A(seg(0.025, UA + 0.04), skin, a.up, [0, -UA / 2, 0]); k.A(seg(0.022, FA + 0.04), skin, a.lo, [0, -FA / 2, 0]);
-    k.A(new THREE.TorusGeometry(0.03, 0.007, 4, 12), gold, a.lo, [0, -0.02, 0], [Math.PI / 2, 0, 0]);
-    k.A(new THREE.SphereGeometry(0.03, 8, 6), skin, a.hand, [0, -0.03, 0], [0, 0, 0], [0.6, 1.4, 0.5]);
-    k.A(cyl(0.005, 0.005, 0.55, 5), horn, a.hand, [0, -0.3, 0]);   // tuding: the hand rods
-  });
-  ch.legs.forEach(l => { l.hip.position.x = l.sx * 0.06; k.A(seg(0.035, L1), skin, l.th, [0, -L1 / 2, 0]); k.A(seg(0.03, L2), skin, l.sn, [0, -L2 / 2, 0]); k.A(new THREE.ConeGeometry(0.04, 0.14, 6), skin, l.ft, [0, -0.04, 0.05], [Math.PI / 2, 0, 0], [1, 1, 0.5]); });
-  return { head: 1, eye: 1, h: 1.08 };
-};
+FAM.wayang = (ch, k, I) => buildWayang(ch, k, I, face);   // carved flat leather puppet (wayang-kulit.js)
 
 // paper doll: flat discs and rectangles, split-pin brads at every joint
 FAM.kertas = (ch, k, I) => {
@@ -427,6 +401,7 @@ export function buildFamily(ch, id) {
   const f = familyOf(id); ch.family = f || null; if (!f || !FAM[f]) return;
   for (const o of ch.parts) if (o.isMesh && o.parent) o.parent.remove(o);   // the gallery body is not used in this style
   if (ch.hp) ch.hp.visible = false;
+  if (f !== 'manusia') { const own = new Set(ch.parts); ch.head.traverse(o => { if (o.isMesh && !own.has(o)) o.visible = false; }); ch.strands = null; }   // the gallery's swaying hair strands are not part of this kind of figure
   if (ch.tail) ch.tail = null;
   ch.mats = ch.mats || {};
   const spec = ch.spec, k = kit(ch), I = info(spec);

@@ -1,7 +1,7 @@
 // character.js — modular stylized 3D character: body, face, hair, outfit, accessories, pose
 import { applyLook } from './karakter-gaya.js';
 import { hairStrands } from './hantu.js';
-import { THREE, RoundedBoxGeometry, M, mesh, group, triOutline, rng, V, clamp, lerp, smooth, ease, qE, solveTwoBone, setWorldQuat, canvasTex } from './core.js';
+import { THREE, RoundedBoxGeometry, M, mesh, group, triOutline, rng, V, clamp, lerp, smooth, ease, qE, solveTwoBone, setWorldQuat, canvasTex, noise1 } from './core.js';
 
 export const L1 = 0.44, L2 = 0.44, ANK = 0.075, UA = 0.28, FA = 0.26, STEP = 0.36;
 
@@ -634,6 +634,7 @@ export class Character {
     const hipY = 0.915 - 0.008 * W - 0.02 * (0.5 - 0.5 * hb) * W - S.crouch * 0.44 - sit * 0.43 + (1 - W) * 0.01 + Math.abs(Math.sin(t * 12)) * 0.01 * laugh - fight * 0.07 - fD * 0.06 - fH * 0.03;
     this.pelvis.position.set(Math.sin(ph) * 0.03 * W + fD * 0.16 * dodgeS + Math.sin(t * 4) * 0.015 * fK, hipY, -S.crouch * 0.08 - sit * 0.05 + 0.01 * W - hitW * 0.09);
     this.pelvis.rotation.set(-sit * 0.05 + 0.04 * W, Math.sin(ph) * 0.16 * W, -Math.sin(ph) * 0.065 * W);
+    { const iw = (1 - W) * (1 - sit) * (1 - (S.crouch || 0)), sd = this.id.length * 3.1; this.pelvis.position.x += noise1(t * 0.22, sd) * 0.016 * iw; this.pelvis.rotation.z += noise1(t * 0.22, sd) * 0.035 * iw; this.pelvis.rotation.y += noise1(t * 0.15, sd + 5) * 0.06 * iw; }   // a person standing still shifts their weight now and then
     if (VH) { const p = this.pelvis.position; if (VH.seatY) { p.y = lerp(p.y, VH.seatY + 0.02, RW); p.z = lerp(p.z, VH.seatZ, RW); } else { p.y = lerp(p.y, 0.9 + VH.stand, RW); p.z = lerp(p.z, -0.05, RW); } }
     if (S.jump) this.root.position.y += S.jump * 0.35 * sc;
     if (S.hold > 0 && S.item === 'joget') { const k = S.hold; this.pelvis.position.x += Math.sin(t * 6) * 0.04 * k; this.pelvis.position.y -= Math.abs(Math.sin(t * 6)) * 0.03 * k; this.pelvis.rotation.y += Math.sin(t * 3) * 0.25 * k; }
@@ -643,7 +644,7 @@ export class Character {
     if (BI === 'menangis') this.pelvis.position.y += Math.max(0, Math.sin(t * 7)) * 0.008 * BK;
     if (BI === 'angkat_barbel') this.pelvis.position.y -= (0.5 + 0.5 * Math.sin(t * 3)) * 0.03 * BK;
     const shrug = g.shrug || 0, talk = g.talk || 0;
-    this.chest.rotation.set((VH ? VH.lean * RW : 0) + 0.07 * W + Math.cos(ph * 2) * 0.015 * W + S.crouch * 0.42 - (g.lookUp || 0) * 0.1 - laugh * 0.12 + (g.bow || 0) * 0.5 + talk * Math.sin(t * 3.1) * 0.03, -Math.sin(ph) * 0.24 * W + talk * Math.sin(t * 1.7) * 0.05, Math.sin(ph) * 0.06 * W);
+    this.chest.rotation.set((VH ? VH.lean * RW : 0) + 0.07 * W + Math.cos(ph * 2) * 0.015 * W + S.crouch * 0.42 - (g.lookUp || 0) * 0.1 - laugh * 0.12 + (g.bow || 0) * 0.5 + talk * (noise1(t * 0.9, 11) * 0.025 + (S.emph || 0) * 0.04), -Math.sin(ph) * 0.24 * W + talk * noise1(t * 0.6, 12) * 0.08, Math.sin(ph) * 0.06 * W);
     if (BI) { const lean = { dorong: 0.3, menangis: 0.25, facepalm: 0.15, berdoa: 0.12, gemetar: 0.18, menguap: -0.2, mengetik: 0.12, menulis: 0.15, peluk: 0.1, salaman: 0.08, makan: 0.1 }[BI]; if (lean) this.chest.rotation.x += lean * BK; if (BI === 'menangis') this.chest.rotation.x += Math.sin(t * 7) * 0.03 * BK; if (BI === 'gemetar') this.chest.rotation.z += Math.sin(t * 41) * 0.02 * BK; }
     if (this.bend) this.chest.rotation.x += this.bend;
     if (fight || fH || fD) { this.chest.rotation.x += fight * 0.12 - hitW * 0.42 - fT * kickU * 0.3; this.chest.rotation.z += fD * 0.38 * dodgeS; this.chest.rotation.y += fP * Math.sin(t * 9) * 0.22 + fK * 0.25; this.pelvis.rotation.y += fK * 0.35; }
@@ -695,11 +696,11 @@ export class Character {
     const yawH = clamp(Math.atan2(dirL.x, dirL.z), -1.1, 1.1);
     let pitchH = clamp(-Math.atan2(dirL.y, Math.hypot(dirL.x, dirL.z)), -0.9, 0.6);
     if (pitchH > 0) pitchH *= 0.7;
-    const nod = (g.nod || 0) * Math.max(0, Math.sin(t * Math.PI * 2 * 1.8)) * 0.16 + (g.groove || 0) * (Math.sin(t * Math.PI * 2 * 1.6) * 0.5 + 0.5) * 0.09 + talk * Math.sin(t * 2.3 + 1) * 0.04;
+    const nod = (g.nod || 0) * Math.max(0, Math.sin(t * Math.PI * 2 * 1.8)) * 0.16 + (g.groove || 0) * (Math.sin(t * Math.PI * 2 * 1.6) * 0.5 + 0.5) * 0.09 + talk * ((S.emph || 0) * 0.1 - 0.02 + noise1(t * 1.1, 13) * 0.03);   // the head goes with the stressed words
     const shake = (g.shake || 0) * Math.sin(t * Math.PI * 2 * 2.2) * 0.3;
     const tilt = Math.sin(ph) * 0.03 * W + (g.tilt || 0) * 0.18 + shrug * 0.12 - laugh * 0.0;
     this.neck.rotation.set(pitchH * 0.4 + nod * 0.4 - laugh * 0.2, yawH * 0.4 + shake * 0.4, 0);
-    this.head.rotation.set(pitchH * 0.6 + nod - laugh * 0.25, yawH * 0.6 + shake * 0.6, tilt);
+    this.head.rotation.set(pitchH * 0.6 + nod - laugh * 0.25 + noise1(t * 0.45, this.id.length + 30) * 0.03, yawH * 0.6 + shake * 0.6 + noise1(t * 0.35, this.id.length + 31) * 0.05, tilt + noise1(t * 0.3, this.id.length + 32) * 0.03);
     this.face(t, S, look);
     // headphones
     if (this.hp) {
@@ -724,7 +725,7 @@ export class Character {
       const swing = -Math.sin(ph + (sx > 0 ? Math.PI : 0) - 0.25) * 0.5 * W;
       const idle = Math.sin(t * 1.7 + i + this.id.length) * 0.03;
       const tb = talk * (sx < 0 ? 1 : 0.55);
-      const beat = Math.max(0, Math.sin(t * 4.2 + i * 1.3)) * tb;
+      const beat = clamp((S.emph || 0) * 1.5 * (0.7 + 0.6 * noise1(t * 0.7, 20 + i)), 0, 1) * tb;   // hands beat with the voice's stress, not a metronome
       A.up.quaternion.copy(qE(swing + idle - S.crouch * 0.7 - beat * 0.35 - sit * 0.5, 0, sx * (0.13 + 0.05 * (1 - W) + shrug * 0.15 + laugh * 0.05)));
       A.lo.quaternion.copy(qE(-(0.22 + 0.28 * W + Math.max(0, -swing) * 0.7 + Math.max(0, swing) * 0.1) - S.crouch * 0.5 - tb * 0.9 - beat * 0.5 - shrug * 1.1 - sit * 0.9, sx * shrug * 0.6, 0));
       A.hand.rotation.set(-0.15 - 0.15 * W, sx * 0.25 * W, 0);
