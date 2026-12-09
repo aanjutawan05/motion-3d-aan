@@ -156,6 +156,7 @@ export class Character {
 
   dress(spec) {
     this.clear(); this.spec = spec; this.specKey = JSON.stringify(spec);
+    this.head.position.set(0, 0.165, 0.01); this.arms.forEach(a => a.sh.position.set(a.sx * 0.2, 0.29, -0.01)); this.legs.forEach(L => L.hip.position.set(L.sx * 0.085, -0.02, 0)); this.family = null;   // a style's own family may move the joints (tokoh-gaya.js)
     const fem = spec.body === 'female';
     this.root.scale.setScalar(spec.height || 1);
     const shoulderX = fem ? 0.172 : 0.2;

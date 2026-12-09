@@ -3,6 +3,7 @@
 // ink line, flat print, paper cut-out, leather puppet, voxel/low-poly, hologram), outline, colours and shape motion.
 // The look is applied when a character is (re)built, so switching style rebuilds the cast in that style.
 import { THREE } from './core.js';
+import { buildFamily, familyOf, FAMILY_TXT } from './tokoh-gaya.js';
 
 export const LOOK_T = { value: 0 };   // shared clock for "boiling" lines and wobble
 
@@ -100,12 +101,12 @@ export const LOOKS = {
 // short description of how the characters look in a style (shown in the UI)
 const SHADE_TXT = { real: 'manusia nyata', clay: 'tanah liat', plastic: 'mainan plastik', toon: 'cat kartun', flat: 'balok low-poly', unlit: 'cetak datar', silhouette: 'siluet/potongan', ink: 'garis tinta', holo: 'hologram cahaya' };
 export function lookText(id) {
-  const k = LOOKS[id]; if (!k) return 'Tokoh 3D kartun asli.';
+  const k = LOOKS[id]; if (!k) return 'Tokoh dari Galeri tokoh (3D kartun asli).';
   const p = [SHADE_TXT[k.shade] || 'kartun 3D'];
   if (k.flat) p.push('pipih seperti potongan kertas'); if (k.snap) p.push(k.snap >= 0.05 ? 'kotak-kotak besar' : 'sudut-sudut tajam'); if (k.wob) p.push('garis bergetar seperti digambar tangan');
   if (k.line) p.push('garis tepi'); if ((k.head || 1) >= 1.25) p.push('kepala besar'); else if ((k.head || 1) < 0.95) p.push('proporsi manusia dewasa');
   if ((k.eye || 1) >= 1.3) p.push('mata besar'); else if ((k.eye || 1) <= 0.7) p.push('mata kecil sederhana'); if (k.thin && k.thin < 0.8) p.push('tangan-kaki ramping'); if (k.mono) p.push('hitam putih'); else if (k.pal) p.push('warna mengikuti palet gaya');
-  return 'Tokoh: ' + p.join(', ') + '.';
+  const f = familyOf(id); return 'Tokoh gaya ini: ' + (f ? FAMILY_TXT[f] + ' — ' : '') + p.join(', ') + '. Galeri tokoh hanya dipakai di Asli (3D kartun).';
 }
 // spec for a character in a style: the cast's own spec, tagged with the look (re-dresses when the style changes)
 export function withLook(spec, id) {
@@ -164,9 +165,12 @@ function convert(src, k, isSkin) {
 const inkMats = new Map();
 function inkMat(k) { const key = (k.lineCol || '#141014') + '|' + (k.snap || 0) + '|' + (k.wob || 0); if (!inkMats.has(key)) inkMats.set(key, shapeFx(new THREE.MeshBasicMaterial({ color: new THREE.Color(k.lineCol || '#141014'), side: THREE.BackSide }), k)); return inkMats.get(key); }
 
+const lineMats = new Map();
+function lineMat(k) { const c = k.lineCol || (k.shade === 'holo' ? k.col : null) || '#151515'; const key = c + '|' + (k.wob || 0); if (!lineMats.has(key)) lineMats.set(key, shapeFx(new THREE.MeshBasicMaterial({ color: new THREE.Color(c) }), Object.assign({}, k, { snap: 0 }))); return lineMats.get(key); }
 // called at the end of Character.dress
 export function applyLook(ch, id) {
   const k = LOOKS[id]; if (!k) return;
+  buildFamily(ch, id);   // this style's own kind of character (tokoh-gaya.js); the gallery body is only for Asli
   ch.head.scale.multiplyScalar(k.head || 1); ch.eyeK = (ch.eyeK || 1) * (k.eye || 1);
   if (k.h) ch.root.scale.multiplyScalar(k.h);
   if (k.flat) ch.root.scale.z *= k.flat;
@@ -174,6 +178,7 @@ export function applyLook(ch, id) {
   const meshes = []; ch.root.traverse(o => { if (o.isMesh) meshes.push(o); }); if (ch.hp) ch.hp.traverse(o => { if (o.isMesh) meshes.push(o); });
   const cache = new Map(), hideSoft = ['silhouette', 'ink', 'holo'].includes(k.shade);
   for (const m of meshes) {
+    if (m.userData.lineArt) { m.material = lineMat(k); continue; }
     if (m.userData.ink) { if (k.line) m.material = inkMat(k); else if (k.shade !== 'toon') m.visible = false; continue; }
     const src = m.material; if (!src || Array.isArray(src)) continue;
     if (src.transparent) { if (hideSoft) m.visible = false; continue; }   // blush, tears, glints keep their own animated material
@@ -185,7 +190,7 @@ export function applyLook(ch, id) {
   if ((k.line || k.shade === 'ink') && !hasInk) {
     const w = k.line || 1.4;
     for (const m of meshes) {
-      if (!m.visible || m.material.transparent && k.shade !== 'holo') continue;
+      if (m.userData.lineArt || !m.visible || m.material.transparent && k.shade !== 'holo') continue;
       if (m.material.side === THREE.DoubleSide || /Plane|Shape|Lathe|Tube|Ring/.test(m.geometry.type) || m.geometry.parameters?.openEnded || (m.geometry.parameters?.phiLength ?? 7) < 6.2 || (m.geometry.parameters?.thetaLength ?? 4) < 3.1) continue;   // open shells (hair caps, skirts) would show the hull in front
       if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
       const r = m.geometry.boundingSphere.radius * Math.max(m.scale.x, m.scale.y, m.scale.z); if (r < 0.025) continue;
