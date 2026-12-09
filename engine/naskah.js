@@ -80,9 +80,14 @@ const MOVE = new Set(['rem_blong', 'tabrakan', 'ngebut', 'jatuh', 'lari', 'kejar
 const RIDE_G = new Set(['rem_blong', 'tabrakan', 'ngebut']);
 export function inferLine(text) {
   const t = ' ' + String(text || '').toLowerCase() + ' ';
-  const g = RULE_G.find(([r]) => r.test(t))?.[1] || '', e = RULE_E.find(([r]) => r.test(t))?.[1] || '', k = RULE_K.find(([r]) => r.test(t))?.[1] || '';
+  const gr = RULE_G.find(([r]) => r.test(t)); const g = gr?.[1] || '', e = RULE_E.find(([r]) => r.test(t))?.[1] || '', k = RULE_K.find(([r]) => r.test(t))?.[1] || '';
+  let at = null; if (gr) { const m = t.match(gr[0]); if (m && m.index != null) { const all = Math.max(1, syl(t)); at = Math.min(0.92, syl(t.slice(0, m.index)) / all); } }
+  // whose action is it? "awas, ada motor ngebut di belakangmu" is someone else's: the speaker points and warns instead of riding
+  let gg = g;
+  if (g && MOVE.has(g) && at != null) { const m = t.match(gr[0]); const clause = t.slice(0, m.index).split(/[.!?,;]/).pop(); const self = /\b(aku|saya|gue|gw|kita|kami)\b|\bku\w/.test(clause), other = /\b(kamu|kau|dia|mereka|orang|ada|motor|mobil|truk|bus|kucing|anjing|hantu|itu|si \w+)\b/.test(clause) || /\bawas\b/.test(t);
+    if (other && !self) gg = /awas|lihat|tuh|itu/.test(t) ? 'tunjuk' : 'kaget'; }
   const v = /sepeda|gowes/.test(t) ? 'sepeda' : /skuter/.test(t) ? 'skuter' : /skate/.test(t) ? 'skateboard' : /motor|bonceng|ojek/.test(t) ? 'motor' : '';
-  return { gesture: g, emo: e, kejadian: k, naik: v };
+  return { gesture: gg, emo: e, kejadian: k, naik: gg === g ? v : '', at };
 }
 export const LOKASI = {
   'jalan-kios': { label: 'Trotoar depan kios kopi', set: 'city', A: [0.35, 0, 9.15], sit: false, isi: 'trotoar kota, kios kopi kecil bertulisan KOPI, kucing oranye, bangku, mobil lewat, gedung tinggi' },
@@ -267,7 +272,9 @@ export function normalize(n) {
       const out = { who, text: String(l.text).trim(), emo: MOODS.includes(emo) ? emo : (ID_EMO[emo] || 'neutral'), gesture: GEST.includes(g) ? g : '', kejadian: KEJADIAN[kj] ? kj : '' }; const lp = lampOf(l.lamp); if (lp) out.lamp = lp;
       // what the line says happens must be acted out: a physical action in the words wins over a decorative gesture
       const f = inferLine(out.text);
-      if (f.gesture && (MOVE.has(f.gesture) || AKSI[f.gesture] || !out.gesture || !(MOVE.has(out.gesture) || AKSI[out.gesture]))) out.gesture = f.gesture;
+      if (f.gesture && (MOVE.has(f.gesture) || AKSI[f.gesture] || !out.gesture || !(MOVE.has(out.gesture) || AKSI[out.gesture]))) { out.gesture = f.gesture; if (f.at != null) out.gAt = Math.round(f.at * 100) / 100; }
+      // a gesture must fit the feeling: no cheering while sad, no waving in the middle of an argument
+      if (['cheer', 'laugh', 'wave'].includes(out.gesture) && ['sad', 'angry', 'cry', 'scared', 'worried'].includes(out.emo)) out.gesture = out.emo === 'angry' ? 'crossArms' : 'breath';
       if (out.gesture === 'baca_buku' && f.gesture !== 'baca_buku') out.gesture = '';
       if (f.emo && (out.emo === 'neutral' || f.emo === 'worried' && RIDE_G.has(out.gesture))) out.emo = f.emo;
       if (f.kejadian && !out.kejadian) out.kejadian = f.kejadian;
@@ -489,6 +496,23 @@ export function buildSegments(n, timing, castSpecs) {
 
 function yawTo(a, b) { return r2(Math.atan2(b[0] - a[0], b[2] - a[2]) * 180 / Math.PI); }
 
+// how the one who listens reacts to what is said (reading the situation, not a fixed rhythm)
+const RE_HI = /\b(halo|hai|hei|assalamu|selamat (pagi|siang|sore|malam)|apa kabar)\b/, RE_BYE = /\b(dadah|sampai jumpa|duluan ya|pamit|daah)\b/, RE_THX = /makasih|terima kasih|thanks/;
+const RE_SORRY = /\bmaaf\b|\bmaafin\b/, RE_JOKE = /haha|wkwk|hehe|lucu|bercanda/, RE_SCARE = /hantu|awas|tolong|lihat itu|di belakang|apa itu|siapa itu/;
+function react(l, who, other, k, T) {
+  const x = ' ' + String(l.text || '').toLowerCase() + ' ', e = l.emo, mid = r2(l.t + l.dur * 0.55), end = r2(l.t + l.dur - 0.2);
+  const g = (name, t, dur = 1.2) => T.push({ t, who: other, do: 'gesture', name, dur }), m = (mood, t, dur) => T.push({ t, who: other, do: 'mood', mood, dur: r2(dur) });
+  if (RE_SCARE.test(x) || e === 'scared') { m('scared', r2(l.t + 0.3), l.dur + 1.2); g('lookUp', r2(l.t + 0.3), 1.0); return; }
+  if (RE_HI.test(x) || RE_BYE.test(x)) { T.push({ t: r2(l.t + 0.6), who: other, do: 'wave', hand: 'R', dur: 1.3 }); m('happy', r2(l.t + 0.4), l.dur + 0.8); return; }
+  if (RE_THX.test(x)) { g('nod', mid, 1.0); m('happy', mid, l.dur); return; }
+  if (RE_JOKE.test(x) || e === 'laugh') { m('laugh', mid, l.dur * 0.6 + 1); g('laugh', mid, 1.3); return; }
+  if (e === 'angry') { m(k % 2 ? 'worried' : 'scared', r2(l.t + 0.4), l.dur + 0.6); g(k % 2 ? 'shrug' : 'breath', mid, 1.2); return; }
+  if (e === 'sad' || e === 'cry' || RE_SORRY.test(x)) { m('worried', r2(l.t + 0.4), l.dur + 1); g('tilt', mid, 1.6); return; }
+  if (e === 'surprised' || e === 'excited' || /\!\s*$/.test(String(l.text))) { m('surprised', r2(l.t + 0.3), Math.min(2, l.dur)); return; }
+  if (/\?\s*$/.test(String(l.text))) { g('think', end, 1.3); return; }   // a question: the other one thinks before answering
+  if (e === 'love' || e === 'shy') { m('shy', mid, l.dur); return; }
+  if (k % 2 === 1) g('nod', mid, 0.9);   // otherwise an occasional nod that they are listening
+}
 export function compileScene(n, s, si, lines, D, castSpecs) {
   // narration: a voice-over (n.vo) never moves the character's lips, so the character acts out the story instead
   if (n.vo) lines = lines.map((l, k) => l.gesture ? l : { ...l, gesture: k % 3 === 1 && s.pose !== 'duduk' ? 'jalan' : ['lookUp', 'think', 'tilt', 'breath', 'nod'][k % 5] });
@@ -551,7 +575,7 @@ export function compileScene(n, s, si, lines, D, castSpecs) {
   const add3 = (p, d) => { const dx = d[0] * FLIP, dz = d[2]; return clampP(ALONG_Z ? [p[0] + dz * 0.3, 0, p[2] + dx] : [p[0] + dx, 0, p[2] + dz]); };
   for (const l of lines) {
     const who = l.who, other = two ? (who === a ? b : a) : null;
-    const g = ride && who === a && ['lari', 'kejar', 'jalan_bareng', 'pergi'].includes(l.gesture) ? 'ngebut' : l.gesture, t1 = l.t, free = (id) => !(busy[id] > t1);
+    const g = ride && who === a && ['lari', 'kejar', 'jalan_bareng', 'pergi'].includes(l.gesture) ? 'ngebut' : l.gesture, t1 = r2(l.t + (l.gAt != null ? Math.max(0, l.gAt * l.dur - 0.25) : 0)), free = (id) => !(busy[id] > t1);   // the body moves when the word is spoken
     // ---- physical scene actions: the body really does what the line says ----
     let acted = false;
     if (ADEGAN[g] && (!sit || g === 'tunjuk' || g === 'kaget')) {
@@ -615,10 +639,10 @@ export function compileScene(n, s, si, lines, D, castSpecs) {
     T.push({ t: l.t, who, do: 'say', text: l.text, dur: l.dur, words: l.words || null });
     T.push({ t: l.t, who, do: 'mood', mood: l.emo, dur: r2(l.dur + 0.5) });
     if (acted) { /* done above */ }
-    else if (AKSI[l.gesture]) { T.push({ t: r2(l.t - 0.2), who, do: 'hold', item: l.gesture, dur: r2(Math.max(2, l.dur + 0.8)) }); const am = { menangis: 'cry', gemetar: 'scared', facepalm: 'worried', menguap: 'sleepy', garuk_kepala: 'confused', berdoa: 'determined', peluk: 'love' }[l.gesture]; if (am && !l.mood) T.push({ t: r2(l.t), who, do: 'mood', mood: am, dur: r2(l.dur + 0.6) }); }
-    else if (l.gesture === 'wave') T.push({ t: r2(l.t + 0.15), who, do: 'wave', hand: 'R', dur: 1.4 });
-    else if (l.gesture && !ADEGAN[l.gesture] && !(sit && ['hips', 'bow', 'straps'].includes(l.gesture))) T.push({ t: r2(l.t + 0.15), who, do: 'gesture', name: l.gesture, dur: Math.min(2.2, l.dur) });
-    if (other && k % 3 === 1) T.push({ t: r2(l.t + l.dur * 0.5), who: other, do: 'gesture', name: 'nod', dur: 1 });
+    else if (AKSI[l.gesture]) { const ta = r2(t1 - 0.2); T.push({ t: ta, who, do: 'hold', item: l.gesture, dur: r2(Math.max(2, l.t + l.dur + 1.0 - ta)) }); const am = { menangis: 'cry', gemetar: 'scared', facepalm: 'worried', menguap: 'sleepy', garuk_kepala: 'confused', berdoa: 'determined', peluk: 'love' }[l.gesture]; if (am && !l.mood) T.push({ t: r2(l.t), who, do: 'mood', mood: am, dur: r2(l.dur + 0.6) }); }
+    else if (l.gesture === 'wave') T.push({ t: r2(t1 + 0.15), who, do: 'wave', hand: 'R', dur: 1.4 });
+    else if (l.gesture && !ADEGAN[l.gesture] && !(sit && ['hips', 'bow', 'straps'].includes(l.gesture))) T.push({ t: r2(t1 + 0.15), who, do: 'gesture', name: l.gesture, dur: Math.min(2.2, Math.max(1, l.t + l.dur - t1)) });
+    if (other) react(l, who, other, k, T);
     const firstLine = k === 0;
     if (acted && lastCut >= l.t - 0.01) { k++; continue; }
     if ((firstLine && first > 1.6) || l.t - lastCut >= 2.8 || (two && curSubj && curSubj !== who && l.t - lastCut >= 1.3)) {
