@@ -8,7 +8,8 @@ import { addAtmosphere } from './suasana.js';
 import { buildNusantara, NUSANTARA_INFO } from './nusantara.js';
 import { buildExtra, EXTRA_INFO } from './tambahan.js';
 import { addGhosts, setHairTime } from './hantu.js';
-import { makeStylePass, holdT } from './gaya.js';
+import { makeStylePass, holdT, realOf } from './gaya.js';
+import { makeReal3D, skyFor } from './pov3d.js';
 
 export function createPlayer(host, S, opts = {}) {
   const RW = opts.w || 540, RH = opts.h || 960;
@@ -32,6 +33,11 @@ export function createPlayer(host, S, opts = {}) {
   const { comp, bokeh } = makeComposer(renderer, scene, camera, RW, RH, fx);
   // optional video style (opts.gaya: a style id, or a function returning one) drawn after tone mapping
   const stylePass = makeStylePass(RW, RH); comp.addPass(stylePass);
+  // Horor POV 3D: physical sky + one sun, grime on every material, GTAO, POV camera, red ripple on scares
+  const real = makeReal3D({ renderer, scene, camera, comp, light, W: RW, H: RH }); let realKey = '';
+  const SCARE = ['petir', 'hantu_lewat', 'jeritan', 'gempa', 'bayangan', 'lampu_padam', 'lampu_kedip'];
+  const scares = [...(S.world?.atmos?.events || []).filter(e => SCARE.includes(e.k)).map(e => e.t), ...(S.world?.hantu || []).flatMap(h => (h.ev || []).filter(e => e.aksi === 'muncul' || e.aksi === 'kejar').map(e => e.t)), ...(S.timeline || []).filter(e => e.do === 'kaget' || e.do === 'scare' || (e.do === 'emote' && /takut|kaget|teriak/.test(e.emo || e.face || ''))).map(e => e.t)].sort((a, b) => a - b);
+  const rippleAge = (t) => { let a = -1; for (const s0 of scares) if (t >= s0 && t < s0 + 1.1) a = (t - s0) / 1.1; return a; };
   const gayaNow = () => (typeof opts.gaya === 'function' ? opts.gaya() : opts.gaya) || 'asli';
   const groundAt = world.groundAt || ((x, z) => { if (z > world.CURB && z < world.CURB + world.ROADW) return 0.055; if (x > 2.88 && x < 11.1) return 0.04; return 0.12; });
   const ghosts = addGhosts(scene, S.world?.hantu, dir, world.bounds, groundAt);
@@ -44,8 +50,13 @@ export function createPlayer(host, S, opts = {}) {
   };
   function renderAt(t0) {
     const g = gayaNow(), gm = typeof opts.gerak === 'function' ? opts.gerak() : opts.gerak, t = holdT(g, t0, gm); stylePass.setGaya(g, t0, gm);
-    const cam = dir.camera(t);
-    if (cam.pos.z < world.CURB - 0.3 && !dir.shotAt(t).sh.free) cam.pos.x = clamp(cam.pos.x, -2.75, 12.5);
+    const rp = realOf(g), rk = rp ? rp.real + (rp.pov ? ':pov' : '') : '';
+    if (rk !== realKey) { realKey = rk; if (rp) real.enable(skyFor(rp.real, time)); else real.disable(); }
+    if (!rp?.pov) real.showBody();
+    stylePass.uniforms.rippleAge.value = rp?.ripple ? rippleAge(t) : -1;
+    let cam = dir.camera(t);
+    if (rp?.pov) { const povId = S.pov && S.cast[S.pov] ? S.pov : dir.ids[0]; if (povId) cam = Object.assign({}, cam, real.pov(dir, cast, povId, t, dir.shotAt(t).sh, groundAt)); }
+    if (!rp?.pov && cam.pos.z < world.CURB - 0.3 && !dir.shotAt(t).sh.free) cam.pos.x = clamp(cam.pos.x, -2.75, 12.5);
     if (world.bounds) { cam.pos.x = clamp(cam.pos.x, -world.bounds, world.bounds); cam.pos.z = clamp(cam.pos.z, -world.bounds, world.bounds); }
     const shk = atm.shake(t); if (shk) cam.pos.add(shk);
     camera.position.copy(cam.pos); camera.lookAt(cam.tgt); camera.fov = cam.fov; camera.updateProjectionMatrix();
@@ -53,6 +64,7 @@ export function createPlayer(host, S, opts = {}) {
       const st = dir.charState(id, t, cast[id]);
       const key = JSON.stringify(st.spec);
       if (key !== cast[id].specKey) cast[id].dress(st.spec);
+      if (world.gear) world.gear(cast[id]);
       st.pos.y = groundAt(st.pos.x, st.pos.z);
       const pa = st.pathAt; st.pathAt = (s) => { const r = pa(s); r.p.y = groundAt(r.p.x, r.p.z); return r; };
       cast[id].pose(t, st);
@@ -61,6 +73,8 @@ export function createPlayer(host, S, opts = {}) {
     const sh = dir.shotAt(t).sh;
     const focusId = (sh.subject || sh.a || sh.to || dir.ids[0]);
     light.update(dir.pos(focusId, t).setY(1), camera.position);
+    real.frame(dir.pos(focusId, t).setY(1));
+    if (rp) renderer.toneMappingExposure = baseExp * atm.exposure(t) * skyFor(rp.real, time).exp;
     if (bokeh) {
       const d = camera.position.distanceTo(cam.tgt);
       bokeh.uniforms.focus.value = d;
@@ -72,8 +86,9 @@ export function createPlayer(host, S, opts = {}) {
   }
   const lines = (S.timeline || []).filter(e => e.do === 'say').map(e => ({ who: e.who, t: e.t, dur: e.dur || 2, text: e.text, words: e.words || null }));
   function dispose() {
+    real.dispose();
     scene.traverse(o => { o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach(x => { for (const k in x) x[k]?.isTexture && x[k].dispose(); x.dispose(); }); });
     comp.dispose?.(); if (!shared) { renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); } else renderer.renderLists?.dispose();
   }
-  return { renderAt, dispose, renderer, canvas: renderer.domElement, duration: S.duration || 30, lines, ghosts, camera };
+  return { renderAt, dispose, renderer, canvas: renderer.domElement, duration: S.duration || 30, lines, ghosts, camera, scene, dir, cast };
 }

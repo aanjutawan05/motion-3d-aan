@@ -20,7 +20,7 @@ const MOOD = {
   tradisional: { bpm: 84, ch: [[60, 62, 67], [62, 64, 69], [60, 67, 69], [57, 60, 64]], bass: [48, 50, 48, 45], arp: 'gamelan', drum: 'kendang', gong: true },
 };
 export const GENRE = { otomatis: 'Otomatis (ikut suasana adegan)', warm: 'Hangat', upbeat: 'Ceria', sad: 'Sedih', tense: 'Tegang', dreamy: 'Melamun', romantis: 'Romantis', komedi: 'Komedi', epik: 'Epik / aksi', horor: 'Horor', lofi: 'Lo-fi santai', tradisional: 'Tradisional (gamelan & kendang)' };
-const BEACH = new Set(['pantai', 'pantaipadang', 'airmanis', 'carocok', 'pasumpahan', 'mandeh', 'komodo', 'rajaampat', 'telukbayur', 'batangarau', 'sitinurbaya']);
+const BEACH = new Set(['bawahlaut', 'pantai', 'pantaipadang', 'airmanis', 'carocok', 'pasumpahan', 'mandeh', 'komodo', 'rajaampat', 'telukbayur', 'batangarau', 'sitinurbaya']);
 const WATER = new Set(['danautoba', 'danaudiatas', 'danaukembar', 'jembatan', 'pasarterapung', 'lembahanai']);
 const CITY = new Set(['city', 'halte', 'ruko', 'spbu', 'bengkel', 'haltetranspadang', 'pasarraya', 'mall', 'monas', 'kotatua', 'malioboro', 'tugugempa', 'imambonjol', 'gor', 'klenteng', 'pasar', 'stasiun', 'rumahsakit', 'balaikota', 'kantorgubernur', 'perkantoran', 'bandara', 'gedungsate', 'tugujogja', 'ampera', 'minimarket', 'angkringan', 'rooftop']);
 
