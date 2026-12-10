@@ -7,6 +7,7 @@ import { buildSet, SET_INFO, addSceneProps } from './sets.js';
 import { addAtmosphere } from './suasana.js';
 import { buildNusantara, NUSANTARA_INFO } from './nusantara.js';
 import { buildExtra, EXTRA_INFO } from './tambahan.js';
+import { buildAlam, ALAM_INFO, windTick } from './alam.js';
 import { addGhosts, setHairTime } from './hantu.js';
 import { makeStylePass, holdT, realOf, celOf } from './gaya.js';
 import { makeCel, CEL } from './cel.js';
@@ -29,7 +30,7 @@ export function createPlayer(host, S, opts = {}) {
   const camera = new THREE.PerspectiveCamera(40, RW / RH, 0.05, 700);
   makeEnv(renderer, scene, fx.env ?? 0.3);
   const light = buildLighting(scene, time);
-  const world = EXTRA_INFO[S.world?.set] ? buildExtra(scene, S.world) : NUSANTARA_INFO[S.world?.set] ? buildNusantara(scene, S.world) : SET_INFO[S.world?.set] ? buildSet(scene, S.world) : buildCity(scene, S.world || {});
+  const world = ALAM_INFO[S.world?.set] ? buildAlam(scene, S.world) : EXTRA_INFO[S.world?.set] ? buildExtra(scene, S.world) : NUSANTARA_INFO[S.world?.set] ? buildNusantara(scene, S.world) : SET_INFO[S.world?.set] ? buildSet(scene, S.world) : buildCity(scene, S.world || {});
   const dir = new Director(S, opts.lip || S._lip || { lines: [] });
   const propsTick = addSceneProps(scene, S.world?.sceneProps, S.world?.pair || [[0, 0, 0]], S.world?.set === 'city' || S.world?.set === 'halte' ? 0.12 : 0, time);
   const worldObjs = scene.children.filter(o => !o.isLight && o.type !== 'Object3D');   // the 3D cartoon place (hidden in styles that draw their own)
@@ -91,7 +92,7 @@ export function createPlayer(host, S, opts = {}) {
       if (wy) cast[id].flatRig(camera.position, st, t);   // wayang: profile to the camera, pressed flat
       latar.seat(id, cast[id], st.sit || 0);
     }
-    world.update(t, ctx); setHairTime(t); ghosts.update(t); propsTick(t); atm.update(t); renderer.toneMappingExposure = baseExp * atm.exposure(t);
+    world.update(t, ctx); windTick(t); setHairTime(t); ghosts.update(t); propsTick(t); atm.update(t); renderer.toneMappingExposure = baseExp * atm.exposure(t);
     const sh = dir.shotAt(t).sh;
     const focusId = (sh.subject || sh.a || sh.to || dir.ids[0]);
     light.update(dir.pos(focusId, t).setY(1), camera.position);

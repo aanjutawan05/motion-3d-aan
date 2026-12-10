@@ -1,4 +1,5 @@
 // world.js — sets (city street), lighting by time of day, props, extras, cat
+import { pohon } from './alam.js';
 import { THREE, RoundedBoxGeometry, M, mesh, group, rng, V, clamp, lerp, smooth, canvasTex, triOutline } from './core.js';
 
 export const LIGHTING = {
@@ -116,7 +117,7 @@ export function buildCity(scene, cfg = {}) {
   }
   for (let i = 0; i < 26; i++) { const x = -140 + i * 11 + r() * 4, h = 30 + r() * 80; const t = glassTex.clone(); t.needsUpdate = true; t.repeat.set(2, h / 10); box(9, h, 9, M('#ffffff', { map: t, roughness: 0.5, emissive: '#f0b070', emissiveIntensity: 0.1 }), x, h / 2, 130 + r() * 60, false); box(9, 30 + r() * 60, 9, M('#b9a48f'), x, 20, -190 - r() * 50, false); }
   const treeGeo = new THREE.SphereGeometry(1, 12, 10);
-  const tree = (x, z, s = 1) => { const g = group(city, [x, 0.12, z]); mesh(new THREE.CylinderGeometry(0.09 * s, 0.13 * s, 2.6 * s, 8), M('#6b4a32'), g, [0, 1.3 * s, 0]); const a = M('#6e9a45', { roughness: 0.9 }), b = M('#87ad4f', { roughness: 0.9 }); mesh(treeGeo, a, g, [0, 3.1 * s, 0], [0, 0, 0], [1.3 * s, 1.1 * s, 1.3 * s]); mesh(treeGeo, b, g, [0.6 * s, 2.8 * s, 0.3 * s], [0, 0, 0], [0.8 * s, 0.75 * s, 0.8 * s]); mesh(treeGeo, a, g, [-0.5 * s, 3.4 * s, -0.4 * s], [0, 0, 0], [0.8 * s, 0.7 * s, 0.8 * s]); };
+  let treeN = 0; const tree = (x, z, s = 1) => pohon(city, x, z, s * 0.85, 'rindang', ++treeN, 0.12);
   const clear = (z) => (cfg.props || []).some(p => Math.abs(p.pos[2] - z) < 3.5 && p.pos[0] > 0.5);
   for (let z = -80; z < CURB - 2; z += 8) if (!clear(z + 2)) tree(2.15, z + 2, 0.9 + ((Math.abs(z) * 7) % 3) * 0.08);
   for (let z = -80; z < 90; z += 9) tree(12.2, z, 1.05);

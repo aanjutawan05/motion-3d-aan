@@ -3,6 +3,7 @@
 import { THREE, RoundedBoxGeometry, M, mesh, group, rng, canvasTex } from './core.js';
 import { buildPed, animPed } from './world.js';
 import { angkot, sateCart } from './nusantara.js';
+import { pohon } from './alam.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const tex = (w, h, draw, rx = 1, ry = 1) => { const t = canvasTex(w, h, draw); t.repeat.set(rx, ry); return t; };
@@ -82,12 +83,7 @@ function person(root, x, z, yaw, col, seed, sit = false) { // static background 
   const P = buildPed(root, col, '#2d2d33', ['#d8a582', '#c98e6a', '#e8bfa0', '#b77a58'][seed % 4], '#1a1410', 0.97);
   animPed(P, x, z, yaw, 0, 0); if (sit) P.root?.position && (P.root.position.y -= 0.35); return P;
 }
-function tree(root, x, z, s = 1, seed = 1) {
-  const g = group(root, [x, 0, z]); g.scale.setScalar(s); const r = rng(seed);
-  cyl(g, 0.12, 0.18, 2.2, '#6b4a32', [0, 1.1, 0], 10);
-  const lm = M(['#5d9a4a', '#4f8a43', '#6aa356'][seed % 3], { roughness: 0.85 });
-  for (let i = 0; i < 5; i++) mesh(new THREE.SphereGeometry(0.75 + r() * 0.4, 14, 10), lm, g, [(r() - 0.5) * 1.1, 2.5 + r() * 0.9, (r() - 0.5) * 1.1]);
-}
+function tree(root, x, z, s = 1, seed = 1) { return pohon(root, x, z, s * 0.85, seed % 4 === 3 ? 'pinus' : 'rindang', seed); }
 function palm(root, x, z, s = 1, lean = 0.2) {
   const g = group(root, [x, 0, z]); g.scale.setScalar(s); g.rotation.z = lean;
   const tm = M('#9a7a52', { roughness: 0.9 });

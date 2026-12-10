@@ -1,6 +1,7 @@
 // nusantara.js — Indonesian landmark and regional sets for motion-3D aan.
 // The pair stands near the origin; the landmark sits on the +x side (behind the second
 // character in two-shots), local scenery and people fill the other directions. Floors at y=0.
+import { pohon } from './alam.js';
 import { THREE, RoundedBoxGeometry, M, mesh, group, rng, canvasTex } from './core.js';
 import { PROPS } from './sets.js';
 import { buildPed, animPed } from './world.js';
@@ -27,7 +28,7 @@ const label = (text, bg, fg, w = 256) => canvasTex(w, 64, (g, W, H) => { g.fillS
 function ground(root, map, c, rep = 30) { const m = mesh(new THREE.PlaneGeometry(200, 200), M(c, { map, roughness: 1 }), root, [0, 0, 0], [-Math.PI / 2, 0, 0]); m.castShadow = false; if (map) map.repeat.set(rep, rep); return m; }
 function water(root, c, pos, size, dyn, y = -0.35) { const geo = new THREE.PlaneGeometry(size[0], size[1], 40, 40); const m = mesh(geo, M(c, { roughness: 0.15, metalness: 0.15 }), root, [pos[0], y, pos[1]], [-Math.PI / 2, 0, 0]); m.castShadow = false; const P = geo.attributes.position, base = Float32Array.from(P.array); dyn.push((t) => { for (let i = 0; i < P.count; i++) P.array[i * 3 + 2] = Math.sin(base[i * 3] * 0.35 + t * 1.1) * 0.05 + Math.cos(base[i * 3 + 1] * 0.3 + t * 0.8) * 0.05; P.needsUpdate = true; }); return m; }
 function hills(root, cols, R0, n, h0, seed = 1, y = -2) { const r = rng(seed); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + r() * 0.3, R = R0 + r() * R0 * 0.4, s = 10 + r() * 14; ball(root, s, cols[i % cols.length], [Math.cos(a) * R, y, Math.sin(a) * R], [1.4, (h0 + r() * h0) / s, 1.1]); } }
-function tree(root, x, z, s = 1, c = '#5d9a4a') { const g = group(root, [x, 0, z]); g.scale.setScalar(s); cyl(g, 0.12, 0.18, 2.2, '#6b4a32', [0, 1.1, 0], 8); for (let i = 0; i < 4; i++) ball(g, 0.8, c, [Math.sin(i * 1.7) * 0.5, 2.6 + (i % 2) * 0.5, Math.cos(i * 1.7) * 0.5]); }
+let treeN = 0; function tree(root, x, z, s = 1, c = '#5d9a4a') { return pohon(root, x, z, s * 0.75, 'rindang', ++treeN); }
 function palm(root, x, z, s = 1, lean = 0.15) { const g = group(root, [x, 0, z]); g.scale.setScalar(s); g.rotation.z = lean; for (let i = 0; i < 8; i++) cyl(g, 0.12, 0.14, 0.55, '#9a7a52', [0, 0.28 + i * 0.52, 0], 8); const lm = M('#3f8a45', { side: THREE.DoubleSide }); for (let i = 0; i < 7; i++) { const f = group(g, [0, 4.3, 0]); f.rotation.set(0, i * 0.9, -0.6); box(f, 2.2, 0.03, 0.42, lm, [1.0, 0, 0]); } }
 function people(root, spots, dyn, walk) {
   const cols = ['#4f6d8f', '#c46a3c', '#6b8f5a', '#8a4f7d', '#e5d8b8', '#a93f3f', '#3e5a74'];

@@ -179,6 +179,13 @@ export const LOKASI = {
   ruko: { label: 'Deretan ruko', set: 'ruko', sit: false, isi: 'deretan ruko 3 lantai: APOTEK, FOTOKOPI, TOKO EMAS, LAUNDRY, BAKSO, CELULER, kanopi warna-warni, balkon, motor berjajar parkir, gerobak jualan, bus dan mobil lewat' },
   jembatan: { label: 'Jembatan sungai', set: 'jembatan', sit: false, isi: 'jembatan merah di atas sungai yang mengalir, perahu lewat di bawah, lampu jembatan, pohon di tepi sungai, gedung di kejauhan, pesepeda lewat' },
   padepokan: { label: 'Padepokan silat', set: 'padepokan', sit: false, isi: 'pendopo kayu tempat latihan bela diri dengan matras biru dan lingkaran arena, spanduk PERGURUAN SILAT, rak senjata tongkat, bedug, boneka latihan, obor; cocok untuk adegan bertarung' },
+  // alam (alam.js): tempat alam yang hidup
+  kebunbunga: { label: 'Kebun bunga dengan gazebo', set: 'kebunbunga', sit: false, isi: 'kebun bunga luas: rumput hijau, jalan batu melengkung, petak tulip, mawar, peony dan lupin warna-warni, gazebo putih, air mancur, lengkung mawar, bangku taman, pohon rindang' },
+  hutan: { label: 'Hutan pagi bercahaya', set: 'hutan', sit: false, isi: 'hutan hijau pagi hari: pohon-pohon tinggi berbatang besar, sinar matahari menembus dedaunan, jalan rumput di antara hamparan tulip dan bunga liar, semak hijau' },
+  tepisungai: { label: 'Tepi sungai jernih', set: 'tepisungai', sit: false, isi: 'tepi sungai jernih berwarna toska, batu-batu sungai, semak bunga merah muda, pohon rindang menjuntai, rumput tinggi, gunung di kejauhan' },
+  kolam: { label: 'Tepi kolam / danau taman', set: 'kolam', sit: false, isi: 'tepi kolam yang tenang, rumput hijau landai, bebek putih, bunga daffodil kuning, pohon besar melengkung di atas air' },
+  padangbunga: { label: 'Perbukitan berbunga', set: 'padangbunga', sit: false, isi: 'jalan rumput di antara hamparan bunga lupin, peony, lavender dan bunga kuning, bukit-bukit hijau bergelombang, pohon cemara, pagar kayu, pegunungan biru di kejauhan' },
+  ayunan: { label: 'Pohon sakura dan ayunan', set: 'ayunan', sit: false, isi: 'halaman dengan pohon besar berbunga merah muda dan ayunan kayu, rumput hijau, petak bunga warna-warni, kupu-kupu, pondok kecil, kelopak bunga berjatuhan' },
   // horor
   kuburan: { label: 'Kuburan / TPU (horor)', set: 'kuburan', sit: false, isi: 'pemakaman tua: deretan batu nisan dan nisan kayu, pohon mati tanpa daun, burung gagak, cungkup makam, tembok dan gerbang besi TPU, lilin dan lentera; paling seram saat malam' },
   hutangelap: { label: 'Hutan gelap (horor)', set: 'hutangelap', sit: false, isi: 'hutan lebat yang gelap, jalan setapak tanah, batang pohon tumbang, jamur bercahaya hijau, mata kuning menyala di antara pohon' },
@@ -253,6 +260,25 @@ function lineOf(l) {
 }
 // The narrator is not a character on screen: a voice that tells or explains while the characters act it out.
 // Lines spoken by "Narator" (or pencerita, dalang, suara latar ...) keep who = NARATOR and carry vo: true.
+
+// where a scene happens, read from its own words (used when the AI gave no place, or kept a street for a scene
+// that clearly happens elsewhere)
+const SPOT_WORDS = [
+  [/kebun bunga|taman bunga|bunga-bunga|tulip|mawar|gazebo|petak bunga/, 'kebunbunga'], [/ayunan|sakura|pohon (besar )?berbunga|kupu-kupu/, 'ayunan'],
+  [/hutan(?! (gelap|angker|seram))|pepohonan|rimba/, 'hutan'], [/sungai|tepi kali|\bkali\b|aliran air|arus air/, 'tepisungai'], [/kolam|danau|bebek|angsa|telaga/, 'kolam'],
+  [/bukit|padang rumput|ladang bunga|pegunungan|lereng|perbukitan/, 'padangbunga'], [/pantai|laut|ombak|pasir/, 'pantai'], [/sawah|petani|padi/, 'sawah'],
+  [/kampung|desa|pedesaan/, 'kampung'], [/pasar malam/, 'pasarmalam'], [/pasar/, 'pasar'], [/kelas|guru|murid|pelajaran/, 'kelas'], [/lapangan|upacara|main bola/, 'lapangan'],
+  [/kantin/, 'kantin'], [/perpustakaan/, 'perpustakaan'], [/dapur|memasak|masak/, 'dapur'], [/kamar|tempat tidur|kasur/, 'kamar'], [/kafe|ngopi|barista/, 'kafe'],
+  [/kantor|rapat|bos/, 'kantor'], [/rumah sakit|klinik|dokter|perawat/, 'klinik'], [/stasiun|kereta/, 'stasiun'], [/terminal|bus antarkota/, 'terminal'], [/halte/, 'halte'],
+  [/kemah|api unggun|tenda/, 'kemah'], [/masjid|salat|sholat|mengaji/, 'masjiddalam'], [/mal\b|mall|belanja baju/, 'mallindoor'], [/warung|makan siang/, 'warung'],
+  [/bioskop|nonton film/, 'bioskop'], [/kolam renang|berenang/, 'kolamrenang'], [/gym|fitness/, 'gym'], [/rumah|ruang tamu/, 'rumah'], [/taman/, 'taman'],
+];
+export function spotGuess(txt) { const t = String(txt || '').toLowerCase(); for (const [re, k] of SPOT_WORDS) if (re.test(t) && LOKASI[k]) return k; return ''; }
+// how many other people the story puts around the characters: "orang-orang", "warga", "penonton", "ramai" ...
+const CROWD_BIG = /kerumunan|penonton|ramai sekali|banyak orang|semua orang|massa|sorak|berdesakan|orang banyak|keramaian|antrean panjang|orang-orang/;
+const CROWD = /warga|ramai|pengunjung|penumpang|jamaah|jemaah|pembeli|pedagang|murid-murid|siswa-siswa|teman-teman|rombongan|tetangga|antre|para |orang lain|mereka semua|anak-anak/;
+const BUSY = ['pasar', 'pasarmalam', 'stasiun', 'terminal', 'malioboro', 'mall', 'mallindoor', 'bandara', 'pasarraya', 'monas', 'kotatua', 'lapangan', 'kantin', 'halte'];
+export function crowdGuess(txt, spot) { const t = String(txt || '').toLowerCase(); if (CROWD_BIG.test(t)) return 10; if (CROWD.test(t)) return 6; return BUSY.includes(spot) ? 3 : 0; }
 export const NARATOR = 'narator';
 const NAR_RE = /^(narator|narrator|narasi|pencerita|pendongeng|penutur|pembawa cerita|suara latar|suara narator|voice ?-?over|vo|dalang)$/i;
 export const isNarator = (raw) => NAR_RE.test(String(raw ?? '').replace(/\(.*?\)|\[.*?\]/g, '').trim());
@@ -294,7 +320,7 @@ export function normalize(n) {
     const txt = raw.map(l => String(l.text)).join(' ').toLowerCase() + ' ' + String(s.ringkasan || '').toLowerCase();
     return {
       judul: s.judul || `Adegan ${i + 1}`,
-      spot: LOKASI[s.spot] ? s.spot : LOKASI[s.lokasi] ? s.lokasi : 'jalan-kios',
+      spot: (() => { const own = spotGuess(txt), k = LOKASI[s.spot] ? s.spot : LOKASI[s.lokasi] ? s.lokasi : ''; return !k ? own || 'taman' : /^jalan-/.test(k) && own && !/jalan|trotoar|kota|toko|zebra/.test(txt) ? own : k; })(),
       pose: POSE[s.pose] ? s.pose : 'berdiri',
       suasana: SUASANA[s.suasana] && s.suasana !== 'cerah' ? s.suasana : /badai/.test(txt) ? 'badai' : /kehujanan|hujan deras|hujannya/.test(txt) ? 'hujan' : /gerimis/.test(txt) ? 'gerimis' : 'cerah',
       naik: NAIK[s.naik] ? s.naik : (lines.find(l => l._naik)?._naik || ''),
@@ -302,6 +328,8 @@ export function normalize(n) {
       waktu: TIMES[s.waktu] ? s.waktu : 'morning',
       musik: MUSIC.includes(s.musik) ? s.musik : 'warm',
       hantu: s.hantu === '-' ? '-' : HANTU[s.hantu] ? s.hantu : (hantuOf(txt) || (Array.isArray(s.props) ? s.props : String(s.props || '').split(',')).map(x => String(x).trim().toLowerCase()).map(x => x === 'hantu' ? 'kuntilanak' : x).find(x => HANTU[x]) || ''),
+      ramai: s.ramai !== '' && s.ramai != null && Number.isFinite(+s.ramai) ? Math.max(0, Math.min(12, Math.round(+s.ramai))) : null,
+      _txt: txt,
       tokoh, lines,
     };
   }).filter(s => s.lines.length);
@@ -328,6 +356,8 @@ export function normalize(n) {
   }
   n.scenes = out.map(({ extra, ...s }) => s);
   for (const s of n.scenes) {
+    if (s.ramai == null) s.ramai = crowdGuess((s._txt || '') + ' ' + s.lines.map(l => l.text).join(' '), s.spot);
+    delete s._txt;
     const rl = s.lines.find(l => l._naik);
     if (s.naik) {
       if (rl && RIDE_G.has(rl.gesture) && onStage(rl)) s.tokoh = [onStage(rl), ...s.tokoh.filter(x => x !== onStage(rl))];
@@ -534,6 +564,45 @@ function react(l, who, other, k, T) {
   if (e === 'love' || e === 'shy') { m('shy', mid, l.dur); return; }
   if (k % 2 === 1) g('nod', mid, 0.9);   // otherwise an occasional nod that they are listening
 }
+
+// people around the characters: groups that chat, people passing by, or an audience watching
+const FIG = [
+  ['dimas', 'm'], ['nadia', 'f'], ['bayu', 'm'], ['linda', 'f'], ['aisyah', 'f'], ['friend', 'm'], ['ibu', 'f'], ['kelvin', 'm'], ['girl', 'f'], ['naldo', 'm'], ['joni', 'm'], ['dinda', 'f'], ['adit', 'm'], ['ijah', 'f'], ['jefri', 'm'], ['nadia', 'f'],
+];
+const FIG_TOP = ['#e8e4dc', '#2a2a2e', '#7a8fa8', '#c95a4a', '#6b8f5a', '#e0b84a', '#8a5a9a', '#3a5a8a', '#d98aa0', '#f2efe8', '#5a4a3a', '#2f6b6b'];
+const FIG_BOT = ['#2a2d36', '#3a4a6a', '#5a5048', '#1f1f24', '#8a7a66', '#4a5a7a', '#e8e4dc'];
+function addCrowd(cast, T, n, ctr, o) {
+  const r = (() => { let x = o.seed * 9301 + 49297; return () => ((x = (x * 9301 + 49297) % 233280) / 233280); })();
+  const watch = o.watch, ids = [];
+  const spotOK = (p) => o.room ? true : Math.hypot(p[0] - ctr[0], p[2] - ctr[2]) > 2.4;
+  // behind the characters as the cameras see them: along each shot's line of sight, inside its narrow 9:16 frame
+  const V = o.views && o.views.length ? o.views : [{ o: [ctr[0], ctr[2]], v: [0, -1], d: 4 }]; let vi = 0;
+  const place = (R0, R1, back) => { for (let k = 0; k < 30; k++) { const R = R0 + r() * (R1 - R0); let p; if (back) { const w = V[(vi++) % V.length], lat = (r() - 0.5) * 2 * 0.16 * (R + w.d); p = o.clampP([w.o[0] + w.v[0] * R - w.v[1] * lat, 0, w.o[1] + w.v[1] * R + w.v[0] * lat]); } else { const a = r() * Math.PI * 2; p = o.clampP([ctr[0] + Math.sin(a) * R, 0, ctr[2] - Math.cos(a) * R]); } if (spotOK(p) && ids.every(id => Math.hypot(cast[id].start[0] - p[0], cast[id].start[2] - p[2]) > 0.8)) return p; } return null; };
+  let i = 0, group = [];
+  while (i < n) {
+    const [preset, sex] = FIG[(o.seed + i * 5) % FIG.length], id = 'figuran' + (i + 1);
+    const outfit = { top: { color: FIG_TOP[Math.floor(r() * FIG_TOP.length)] }, bottom: { color: FIG_BOT[Math.floor(r() * FIG_BOT.length)] }, acc: [] };
+    const walker = !watch && !o.room && r() < 0.35;
+    let start, path = null;
+    if (walker) {   // crosses the place behind the characters
+      const w = V[(vi++) % V.length], R = 3.5 + r() * 4, dir = r() < 0.5 ? 1 : -1, cx = w.o[0] + w.v[0] * R, cz = w.o[1] + w.v[1] * R, px = -w.v[1], pz = w.v[0], half = 0.25 * (R + w.d) + 2;
+      start = o.clampP([cx - px * dir * half, 0, cz - pz * dir * half]); path = [o.clampP([cx + px * dir * half * 1.6, 0, cz + pz * dir * half * 1.6])];
+    } else start = o.room ? place(1.6, 2.6, false) : place(watch ? 3.2 : 2.8, watch ? 6 : 7.5, !watch && r() < 0.9);
+    if (!start) break;
+    cast[id] = { preset, outfit, start, yaw: 0, headphonesOn: false, figuran: true }; ids.push(id);
+    if (walker) { T.push({ t: r2(r() * 2), who: id, do: 'walk', path }); }
+    else if (watch) { cast[id].yaw = yawTo(start, ctr); T.push({ t: 0.2, who: id, do: 'face', target: o.main[i % o.main.length] }); for (let t = 1.5 + r() * 2; t < o.D - 1; t += 3 + r() * 4) T.push({ t: r2(t), who: id, do: 'gesture', name: r() < 0.5 ? 'cheer' : r() < 0.5 ? 'laugh' : 'nod', dur: 1.4 }); }
+    else {
+      // small groups of two or three face each other and chat
+      group.push(id); if (group.length === 1) group.c = start;
+      else { const p = o.clampP([group.c[0] + (r() - 0.5) * 1.6, 0, group.c[2] + (r() - 0.5) * 1.6]); cast[id].start = p; }
+      if (group.length >= 2 && (r() < 0.5 || group.length === 3)) { const g = group.slice(); g.forEach((a, k) => { const b = g[(k + 1) % g.length]; cast[a].yaw = yawTo(cast[a].start, cast[b].start); T.push({ t: 0.1, who: a, do: 'face', target: b }); for (let t = 1 + r() * 3; t < o.D - 1; t += 2.5 + r() * 4) T.push({ t: r2(t), who: a, do: 'gesture', name: ['nod', 'laugh', 'think', 'shrug', 'tilt'][Math.floor(r() * 5)], dur: 1.3 }); }); group = []; }
+    }
+    i++;
+  }
+  if (group.length === 1) { const a = group[0]; cast[a].yaw = yawTo(cast[a].start, ctr); }
+  return ids;
+}
 export function compileScene(n, s, si, lines, D, castSpecs) {
   const L = LOKASI[s.spot], ids = s.tokoh, two = ids.length === 2;
   // narration: a narrator's line (or every line of a voice-over script, n.vo) never moves anyone's lips; the character
@@ -712,6 +781,18 @@ export function compileScene(n, s, si, lines, D, castSpecs) {
     hantu = [{ jenis: s.hantu, ev }];
   }
   if (D - endT > 1.4) shot(two ? { t: r2(endT + 0.2), cam: 'twoShot', a, b, angle: -45, side: 1, push: 0.12 } : { t: r2(endT + 0.2), cam: 'full', subject: a, angle: 15, dist: 3.2, push: 0.1 });
+  if (s.ramai > 0 && !hantu) {
+    const watch = /penonton|menonton|sorak|tepuk tangan|pertunjukan|lomba|panggung/.test(lines.map(l => String(l.text)).join(' ').toLowerCase());
+    const C0 = two ? [(P[0][0] + P[1][0]) / 2, 0, (P[0][2] + P[1][2]) / 2] : P[0];
+    const views = [];
+    for (const sh of shots) {
+      if (sh.cam === 'twoShot' && sh.a && sh.b && cast[sh.a] && cast[sh.b]) { const A0 = cast[sh.a].start, B0 = cast[sh.b].start; let ax = [B0[0] - A0[0], B0[2] - A0[2]]; const l = Math.hypot(...ax) || 1; ax = [ax[0] / l, ax[1] / l]; const pr = [-ax[1] * (sh.side ?? 1), ax[0] * (sh.side ?? 1)], a = (sh.angle ?? 30) * Math.PI / 180; const d = [pr[0] * Math.cos(a) + ax[0] * Math.sin(a), pr[1] * Math.cos(a) + ax[1] * Math.sin(a)]; views.push({ o: [(A0[0] + B0[0]) / 2, (A0[2] + B0[2]) / 2], v: [-d[0], -d[1]], d: 3.5 }); continue; }
+      if (sh.cam === 'ots') { const A0 = cast[sh.from || sh.a]?.start, B0 = cast[sh.to || sh.b]?.start; if (!A0 || !B0) continue; const l = Math.hypot(B0[0] - A0[0], B0[2] - A0[2]) || 1; views.push({ o: [B0[0], B0[2]], v: [(B0[0] - A0[0]) / l, (B0[2] - A0[2]) / l], d: 1.2 }); continue; }
+      const sj = sh.subject || sh.a || sh.from; if (!sj || !cast[sj]) continue; if (['lookUp', 'feet', 'feetToFace', 'orbit', 'crane'].includes(sh.cam)) continue;
+      const a = ((cast[sj].yaw || 0) + (sh.angle ?? 15)) * Math.PI / 180, st = cast[sj].start; views.push({ o: [st[0], st[2]], v: [-Math.sin(a), -Math.cos(a)], d: sh.dist ?? (sh.cam === 'wide' ? 9 : sh.cam === 'full' ? 3.6 : 1.9) });
+    }
+    addCrowd(cast, T, Math.min(ROOM ? 3 : 12, s.ramai), C0, { seed: si * 7 + 3, room: ROOM, watch, clampP, D, main: ids, views });
+  }
   const lip = { lines: lines.filter(l => !l.vo).map(l => ({ who: l.who, t: l.t, dur: l.dur, env: l.env || synthEnv(l.text, l.dur), gesture: sit ? 0.45 : 0.7 })) };
   const world = city
     ? { set: 'city', time: s.waktu, curbZ: 30, extras: 3, props: [{ type: 'kiosk', pos: [1.75, 0, 9], label: 'KOPI' }, { type: 'cat', pos: [0.75, 0, 11.6], yaw: -150 }, { type: 'bench', pos: [-2, 0, 13], yaw: 90 }] }
