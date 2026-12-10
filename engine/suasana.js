@@ -90,7 +90,7 @@ export function addAtmosphere(scene, W, light) {
   if (scene.fog) {
     if (kind === 'kabut') { scene.fog.near = 2; scene.fog.far = inside ? 22 : 28; scene.fog.color.set('#c9cfd6'); }
     if (kind === 'seram') { scene.fog.near = 3; scene.fog.far = 24; scene.fog.color.set('#2a3036'); }
-    if (kind === 'romantis') { scene.fog.near = 8; scene.fog.far = 60; scene.fog.color.set('#f2c7cf'); }
+    if (kind === 'romantis') { const gelap = scene.fog.color.r + scene.fog.color.g + scene.fog.color.b < 0.9; scene.fog.near = 8; scene.fog.far = gelap ? 90 : 60; scene.fog.color.set(gelap ? '#3b2a3c' : '#f2c7cf'); }
     if (['hujan', 'badai'].includes(kind) && !inside) { scene.fog.near = 10; scene.fog.far = 70; scene.fog.color.set('#9aa6b2'); }
   }
   if (light?.sun && ['mendung', 'gerimis', 'hujan', 'badai', 'kabut', 'seram'].includes(kind)) { light.sun.intensity *= 0.35; light.sun.castShadow = kind !== 'badai'; }

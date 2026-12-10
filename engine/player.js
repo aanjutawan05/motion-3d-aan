@@ -10,6 +10,7 @@ import { buildExtra, EXTRA_INFO } from './tambahan.js';
 import { buildAlam, ALAM_INFO, windTick } from './alam.js';
 import { buildFantasi, FANTASI_INFO } from './fantasi.js';
 import { buildRumah, RUMAH_INFO } from './rumah.js';
+import { buildPeta, PETA_INFO, makeGradePass } from './peta.js';
 import { makeAwan } from './awan.js';
 import { addGhosts, setHairTime } from './hantu.js';
 import { makeStylePass, holdT, realOf, celOf } from './gaya.js';
@@ -23,7 +24,7 @@ export function createPlayer(host, S, opts = {}) {
   const RW = opts.w || 540, RH = opts.h || 960;
   const fx = Object.assign({ bloom: true, dof: false }, S.fx || {}, opts.fast ? { dof: false, bloom: false } : {});
   // bloom only at night (lamps, neon): in daylight bright sand, paving and white floors bloomed into a white haze over the whole frame
-  if ((S.world?.time || 'morning') !== 'night') fx.bloom = false;
+  if ((S.world?.time || 'morning') !== 'night' && !(S.world?.set === 'peta' && S.world?.peta?.a?.akhir?.bloom)) fx.bloom = false;
   const time = S.world?.time || 'morning';
   // opts.renderer lets many short-lived scenes share one WebGL context (phones allow only a handful)
   const shared = !!opts.renderer;
@@ -35,15 +36,17 @@ export function createPlayer(host, S, opts = {}) {
   const light = buildLighting(scene, time);
   const awan = FANTASI_INFO[S.world?.set] ? null : makeAwan(scene, time, light.SUN);   // textured clouds for the hour (fantasy places paint their own sky)
   if (awan) scene.children.filter(o => o.isSprite && o.position.length() > 200).forEach(o => { o.visible = false; o.userData.oldCloud = true; });
-  const world = FANTASI_INFO[S.world?.set] ? buildFantasi(scene, S.world) : RUMAH_INFO[S.world?.set] ? buildRumah(scene, S.world) : ALAM_INFO[S.world?.set] ? buildAlam(scene, S.world) : EXTRA_INFO[S.world?.set] ? buildExtra(scene, S.world) : NUSANTARA_INFO[S.world?.set] ? buildNusantara(scene, S.world) : SET_INFO[S.world?.set] ? buildSet(scene, S.world) : buildCity(scene, S.world || {});
+  const world = PETA_INFO[S.world?.set] ? buildPeta(scene, S.world) : FANTASI_INFO[S.world?.set] ? buildFantasi(scene, S.world) : RUMAH_INFO[S.world?.set] ? buildRumah(scene, S.world) : ALAM_INFO[S.world?.set] ? buildAlam(scene, S.world) : EXTRA_INFO[S.world?.set] ? buildExtra(scene, S.world) : NUSANTARA_INFO[S.world?.set] ? buildNusantara(scene, S.world) : SET_INFO[S.world?.set] ? buildSet(scene, S.world) : buildCity(scene, S.world || {});
   const dir = new Director(S, opts.lip || S._lip || { lines: [] });
   const propsTick = addSceneProps(scene, S.world?.sceneProps, S.world?.pair || [[0, 0, 0]], S.world?.set === 'city' || S.world?.set === 'halte' ? 0.12 : 0, time);
   const worldObjs = scene.children.filter(o => !o.isLight && o.type !== 'Object3D');   // the 3D cartoon place (hidden in styles that draw their own)
   const atm = addAtmosphere(scene, S.world, light);
+  if (world.exposure) renderer.toneMappingExposure *= world.exposure;
   const baseExp = renderer.toneMappingExposure;
   const { comp, bokeh } = makeComposer(renderer, scene, camera, RW, RH, fx);
   // optional video style (opts.gaya: a style id, or a function returning one) drawn after tone mapping
   const stylePass = makeStylePass(RW, RH); comp.addPass(stylePass);
+  if (world.akhir) comp.addPass(makeGradePass(world.akhir));   // peta: the AI's last layer (grade, vignette, contrast)
   // Horor POV 3D: physical sky + one sun, grime on every material, GTAO, POV camera, red ripple on scares
   const real = makeReal3D({ renderer, scene, camera, comp, light, W: RW, H: RH }); let realKey = '';
   // Malam Lentera (cel): night scene with lanterns, banded light, flat colours, haze, beams and steam
