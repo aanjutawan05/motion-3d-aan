@@ -127,6 +127,8 @@ function recolor(c, k) {
 }
 function toonGrad(n) { const d = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { const v = Math.round(60 + 195 * (n === 1 ? 1 : i / (n - 1))); d.set([v, v, v, 255], i * 4); } const t = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; }
 const grads = {};
+let softGrad = null;
+const SOFT_GRAD = () => { if (softGrad) return softGrad; const d = new Uint8Array([150, 150, 150, 255, 205, 205, 205, 255, 255, 255, 255, 255]); softGrad = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat); softGrad.minFilter = softGrad.magFilter = THREE.NearestFilter; softGrad.needsUpdate = true; return softGrad; };
 // ---- shape motion in the vertex shader: snap to a grid (voxel / low-poly), boil (hand-drawn) ----
 function shapeFx(m, k) {
   if (!k.snap && !k.wob) return m;
@@ -153,7 +155,9 @@ function convert(src, k, isSkin) {
     case 'plastic': m = new THREE.MeshPhysicalMaterial({ color: c, side, roughness: 0.32, metalness: k.metal || 0, clearcoat: 1, clearcoatRoughness: 0.12 }); break;
     case 'toon': m = new THREE.MeshToonMaterial({ color: c, side, map: src.map || null, gradientMap: grads[k.steps || 3] || (grads[k.steps || 3] = toonGrad(k.steps || 3)) }); if (k.glow) { m.emissive = c.clone(); m.emissiveIntensity = k.glow; } break;
     case 'flat': m = new THREE.MeshStandardMaterial({ color: c, side, roughness: 0.75, metalness: k.metal || 0, flatShading: true }); break;
-    case 'unlit': m = new THREE.MeshBasicMaterial({ color: k.glow ? c.clone().multiplyScalar(1 + k.glow) : c, side }); break;
+    // "flat" print/graphic styles keep their bold colours but are no longer dead flat: a soft two-tone light and shadow
+    // (cel) gives the forms volume, and a little self-light keeps the colours as saturated as the printed look
+    case 'unlit': m = new THREE.MeshToonMaterial({ color: c, side, gradientMap: SOFT_GRAD(), emissive: c.clone().multiplyScalar((k.pal ? 0.5 : 0.28) + (k.glow || 0)) }); break;
     case 'silhouette': m = new THREE.MeshBasicMaterial({ color: new THREE.Color(k.col || '#0a0a0a'), side }); break;
     case 'ink': m = new THREE.MeshBasicMaterial({ color: new THREE.Color(k.paper || '#ffffff').lerp(recolor(src.color || new THREE.Color('#888'), Object.assign({}, k, { col: null })), k.tintAmt || 0), side }); break;
     case 'holo': m = new THREE.MeshBasicMaterial({ color: new THREE.Color(k.col || '#28c8ff'), transparent: true, opacity: k.opacity ?? 0.55, blending: THREE.AdditiveBlending, depthWrite: false, wireframe: !!k.wire, side: THREE.DoubleSide }); break;

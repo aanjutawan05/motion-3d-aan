@@ -120,6 +120,7 @@ dan gabungkan dengan ffmpeg concat.
 - Aksi pegang benda (`AKSI`), adegan fisik (`ADEGAN`, termasuk berkelahi/pukul/tendang/tangkis/menghindar/kena_pukul),
   kendaraan (`NAIK`), properti (`PROP_LIST`, 62 termasuk bus Trans Padang dan bendi), `SUASANA`, `KEJADIAN`: lihat `engine/naskah.js`.
 - Gerak bertarung tokoh (gesture): `kuda`, `pukul`, `tendang`, `tangkis`, `kena`, `hindar`.
+- Narator per kalimat (bisa dicampur dialog): pembicara `"Narator"` adalah suara latar; tokoh yang disebut (atau kolom ke-7 "pelaku") memperagakan kalimatnya tanpa gerak bibir. `engine/arahan.js` memilih cara bercerita (dialog hanya untuk film/drama; penjelasan, berita, tutorial, dan cerita dibawakan narator/presenter) dan arahan per gaya (lokasi, cahaya, suasana, musik, nada narator, motion graphic). `engine/grafis.js` menggambar motion graphic di atas video (judul pembuka, judul adegan kinetik, lower-third berita dan ticker, kartu langkah bernomor, judul komik).
 - Narasi: `"narasi": true` (satu narator bicara ke kamera) atau tambah `"vo": true` (suara latar: tokoh beraksi tanpa gerak bibir).
 - `engine/naskah.js` juga berisi pencocokan suara ke naskah: `splitVoice(env, hop, N, texts)` memotong rekaman sesuai panjang
   tiap kalimat (bukan hanya jeda terpanjang), `alignWords(texts, words)` mencocokkan hasil pengenal suara (Whisper) kata per kata,
