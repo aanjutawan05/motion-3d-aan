@@ -88,6 +88,15 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border:1
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .status{font-size:14px;color:var(--red);font-weight:500}
 .note{font-size:14px;color:var(--mute);margin:0}
+.petabox{border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:8px 0;background:rgba(255,255,255,.55);display:grid;gap:8px}
+.petabox b{font-size:15px}.petabox .lap{display:flex;flex-wrap:wrap;gap:6px}.petabox .lap span{font-size:12.5px;padding:4px 9px;border-radius:99px;background:rgba(42,118,130,.1);color:#22646f;font-weight:700}
+.petabox .sw{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:2px;border:1px solid rgba(0,0,0,.15)}
+#petaModal{position:fixed;inset:0;z-index:90;background:rgba(20,30,45,.55);display:flex;align-items:center;justify-content:center;padding:12px}
+#petaModal .box{background:#f4f6f9;border-radius:22px;max-width:760px;width:100%;max-height:96vh;overflow:auto;padding:16px;display:grid;gap:10px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+#petaModal h3{margin:0;font-size:19px}#petaMap{height:340px;border-radius:16px;overflow:hidden;background:#dfe6ec}
+#petaHasil{display:grid;gap:6px}#petaHasil button{text-align:left;font-size:13.5px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer}
+#petaModal input[type=text]{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font:inherit}
+#petaModal .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .facts div{background:var(--panel);border-radius:10px;padding:10px 12px}
 .facts b{display:block;font:800 22px Archivo,sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums}
@@ -308,6 +317,7 @@ import { familyOf } from './e36/tokoh-gaya.js';
 import { PRESETS, MODEL, JOBS, applyJob } from './e36/character.js';
 import { makeRenderer } from './e36/core.js';
 import * as A from './e36/arahan.js';
+import * as PD from './e36/peta-data.js';
 import { paintGrafis } from './e36/grafis.js';
 {
 const $ = (s) => document.querySelector(s);
@@ -403,7 +413,7 @@ const castOf = (id) => voiceCast().find(x => x.id === id) || S.cast[0];
 // how the story is told: chosen by the user, or from the mode, story type and style
 const bentukNow = () => A.BENTUK[S.bentuk] ? S.bentuk : A.bentukOf(S.mode3, S.jenis, S.gaya);
 // story kata-kata: every line is on-screen words / inner voice; characters only act it out
-const kataFlag = () => bentukNow() === 'kata' ? { kata: true, vo: true } : {};
+const kataFlag = () => ({ ...(bentukNow() === 'kata' ? { kata: true, vo: true } : {}), ...(S.peta?.d ? { peta: S.peta } : {}) });
 const arahHint = () => '\n' + A.arahText(S.gaya, bentukNow()) + '\n';
 
 // ---------- character snapshots (rendered by the same engine) ----------
@@ -517,6 +527,7 @@ function naskahBase(total) {
   if (S.nrActive) return narasiBase(total);
   return `Kamu sutradara dan penulis naskah animasi 3D kartun. Kita menulis SATU naskah utuh berbahasa Indonesia.
 Judul: ${S.idea.judul}. Premis: ${S.idea.premis}. Hook: ${S.idea.hook || ''}. Jenis: ${S.jenis || 'bebas'}.${modeHint()} Durasi suara target: ${fmtDur(S.durasi)} (sekitar ${total} kalimat).${arahHint()}${S.idea.masalah ? `\nFORMAT MASALAH → SOLUSI. Masalah: ${S.idea.masalah}. Solusi: ${S.idea.solusi || ''}. Alur wajib: (1) hook + masalah diperankan nyata (tokoh kesal, bingung, gagal, sedih) sekitar 30% durasi; (2) solusi datang (dari tokoh lain atau dijelaskan Narator sesuai BENTUK di atas), setiap langkah solusi dijelaskan jelas dan diperagakan (aksi/properti yang cocok) sekitar 55%; (3) hasil setelah solusi dipakai + kalimat penutup yang mengajak penonton mencoba, sekitar 15%. Solusi harus benar, aman, dan praktis.` : ''}
+${S.peta?.d ? `\nLOKASI NYATA dari peta: ${S.peta.nama}${S.peta.d.roads.find(r => r.n) ? ' (' + S.peta.d.roads.find(r => r.n).n + ')' : ''}. Semua adegan di luar ruangan terjadi di lokasi ini: isi "spot":"peta". Adegan di dalam ruangan (rumah, kafe, kelas) tetap boleh memakai ruangan biasa. Sebut nama tempat atau jalannya sesekali supaya terasa nyata.` : ''}
 Tokoh:\n${castBrief()}\n${RULES()}`;
 }
 function naskahPromptFull() {
@@ -1253,6 +1264,7 @@ function panel(k) {
       <div class="seg" role="radiogroup" aria-label="Jenis ide"><button type="button" data-ideamode="cerita" aria-pressed="${S.ideaMode !== 'masalah'}">🎬 Cerita bebas</button><button type="button" data-ideamode="masalah" aria-pressed="${S.ideaMode === 'masalah'}">💡 Masalah → Solusi</button></div>
       ${S.ideaMode === 'masalah' ? '<p class="note">Video dari masalah yang sering dihadapi orang, lalu tokoh memberi solusinya. Tulis masalahnya (misal: <i>gaji selalu habis sebelum akhir bulan</i>), atau kosongkan dan tekan <b>Saran ide</b>: AI memilih 5 masalah populer sekaligus.</p>' : ''}
       <p class="note">${S.writer === 'gpt' ? 'Halaman ini menyiapkan prompt lengkap untuk ChatGPT. Salin, tempel di chatgpt.com, lalu tempel jawabannya kembali ke sini.' : 'Tulis satu kalimat ide, atau minta saran ide dari AI.'}</p>
+      ${petaCard()}
       <textarea id="kalimat" placeholder="${S.ideaMode === 'masalah' ? 'Contoh: Susah bangun pagi dan selalu telat ke sekolah.' : 'Contoh: Raka ketinggalan bus tapi malah ketemu teman lama di Pantai Padang.'}">${esc(S.kalimat)}</textarea>
       <div class="row">${S.writer === 'gpt' ? '<button class="btn" type="button" data-act="gptIdeas">Prompt ide dari kalimat</button><button class="btn g" type="button" data-act="gptSuggest">Prompt saran ide</button>' : '<button class="btn" type="button" data-act="ideas">Kembangkan jadi 5 ide</button><button class="btn g" type="button" data-act="suggest">Saran 5 ide</button><button class="btn g" type="button" data-act="autoAll" title="Dari satu kalimat: ide dipilih otomatis lalu naskah langsung ditulis">⚡ Otomatis: kalimat → naskah</button>'}</div>
       ${S.writer === 'gpt' && S.gptStage ? `<div class="gptbox"><div class="part"><h5>${S.gptStage === 'naskah' ? 'Prompt naskah' : 'Prompt ide'} untuk ChatGPT</h5><div class="row tight"><button class="btn g s" type="button" data-copy="gptPrompt">Salin prompt</button><a class="btn s" href="https://chatgpt.com/" target="_blank" rel="noopener">Buka ChatGPT</a></div></div>
@@ -1641,6 +1653,131 @@ root.addEventListener('change', async (e) => {
   $('#ktest').addEventListener('click', test);
   f.addEventListener('click', (e) => { const b = e.target.closest('.kp'); if (b) { K.setProv(b.dataset.prov); show(); } });
   st.addEventListener('click', (e) => { if (e.target.id === 'kdel') { e.preventDefault(); K.set(K.prov(), ''); show(); } }); }
+// ---------- Lokasi nyata: a real place from the map (Google Maps or OpenStreetMap to pick, OpenStreetMap data to build) ----------
+const LAPIS = [['model', '🧱 Model'], ['warna', '🎨 Warna dasar'], ['tekstur', '🪵 Tekstur'], ['shading', '✨ Shading'], ['cahaya', '💡 Cahaya'], ['kabut', '🌫️ Kabut'], ['suasana', '🌦️ Suasana'], ['akhir', '🎬 Sentuhan akhir']];
+const WAKTU_ID = { morning: 'pagi', noon: 'siang', afternoon: 'sore', sunset: 'senja', night: 'malam' };
+function lapisTeks(a) {
+  return {
+    model: `detail ${a.model.detail}, ${a.model.props.length} properti`, warna: a.warna.dinding.slice(0, 4).map(c => `<i class="sw" style="background:${c}"></i>`).join('') + ' dinding', tekstur: `${a.tekstur.dinding}, jalan ${a.tekstur.jalan}`,
+    shading: a.shading.gaya, cahaya: `${WAKTU_ID[a.cahaya.waktu] || a.cahaya.waktu}${a.cahaya.lampuJalan ? ', lampu jalan' : ''}`, kabut: a.kabut.kepadatan < 0.15 ? 'tipis' : a.kabut.kepadatan < 0.5 ? 'sedang' : 'tebal',
+    suasana: `${a.suasana.cuaca}, ${a.suasana.keramaian < 0.25 ? 'sepi' : a.suasana.keramaian < 0.6 ? 'cukup ramai' : 'ramai'}`, akhir: `${a.akhir.grading}${a.akhir.bloom ? ', glow' : ''}`,
+  };
+}
+function petaCard() {
+  if (S.writer === 'gpt') return '';
+  const P = S.peta;
+  if (!P?.d) return `<div class="petabox"><b>📍 Lokasi nyata (baru)</b><p class="note">Pakai jalan dan bangunan sungguhan dari peta: cari tempatnya, klik titiknya, lalu AI membangun jalan, gedung, taman dan suasananya dalam 8 lapis (model, warna, tekstur, shading, cahaya, kabut, suasana, sentuhan akhir).</p><div class="row tight"><button class="btn s" type="button" data-peta="buka">Pilih lokasi di peta</button></div></div>`;
+  const L = lapisTeks(P.a);
+  return `<div class="petabox"><b>📍 ${esc(P.nama)}</b><p class="note">${P.d.bld.length} bangunan, ${P.d.roads.length} jalan${P.d.area.length ? `, ${P.d.area.length} taman/area` : ''} dalam radius ${P.r || P.d.R || 150} m. Semua adegan luar ruangan memakai tempat ini.</p>
+    <div class="lap">${LAPIS.map(([k, t]) => `<span title="${t}">${t}: ${L[k]}</span>`).join('')}</div>
+    <div class="row tight"><button class="btn s" type="button" data-peta="buka">Ganti lokasi</button><button class="btn g s" type="button" data-peta="arah">Atur ulang suasana (AI)</button><button class="btn g s" type="button" data-peta="hapus">Hapus lokasi</button></div>
+    <p class="note" style="font-size:12px">Data peta © kontributor OpenStreetMap. Cantumkan "Peta © OpenStreetMap" di keterangan video.</p></div>`;
+}
+const PM = { lat: null, lon: null, nama: '', r: PD.PETA_R.def, map: null, mk: null, g: null };
+const loadJS = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const loadCSS = (href) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); };
+function petaStatus(t) { const el = document.getElementById('petaSt'); if (el) el.textContent = t; }
+function petaTitik(lat, lon, nama) {
+  PM.lat = +lat; PM.lon = +lon; if (nama != null) PM.nama = nama;
+  const el = document.getElementById('petaTitik'); if (el) el.textContent = `${PM.nama ? PM.nama.split(',').slice(0, 2).join(',') + ' · ' : ''}${PM.lat.toFixed(5)}, ${PM.lon.toFixed(5)}`;
+  document.getElementById('petaPakai').disabled = false;
+  if (PM.g) { const p = { lat: PM.lat, lng: PM.lon }; if (!PM.mk) PM.mk = new google.maps.Marker({ map: PM.map, position: p }); else PM.mk.setPosition(p); if (PM.cir) PM.cir.setCenter(p); else PM.cir = new google.maps.Circle({ map: PM.map, center: p, radius: PM.r, strokeColor: '#2a7682', fillColor: '#4aa6b1', fillOpacity: 0.12, strokeWeight: 2 }); }
+  else if (PM.map) { if (!PM.mk) PM.mk = L.marker([PM.lat, PM.lon]).addTo(PM.map); else PM.mk.setLatLng([PM.lat, PM.lon]); if (PM.cir) PM.cir.setLatLng([PM.lat, PM.lon]); else PM.cir = L.circle([PM.lat, PM.lon], { radius: PM.r, color: '#2a7682', weight: 2, fillOpacity: 0.12 }).addTo(PM.map); }
+}
+async function petaBuka() {
+  document.getElementById('petaModal')?.remove();
+  const P = S.peta; PM.map = PM.mk = PM.cir = null; PM.lat = P?.lat ?? null; PM.lon = P?.lon ?? null; PM.nama = P?.nama || ''; PM.r = P?.r || PD.PETA_R.def;
+  const m = document.createElement('div'); m.id = 'petaModal'; m.innerHTML = `<div class="box" role="dialog" aria-label="Pilih lokasi nyata">
+    <h3>📍 Pilih lokasi nyata</h3>
+    <div class="row"><input type="text" id="petaQ" placeholder="Cari tempat, misal: Jam Gadang Bukittinggi, Jalan Braga Bandung"><button class="btn s" type="button" data-peta="cari">Cari</button></div>
+    <div id="petaHasil"></div>
+    <div id="petaMap"></div>
+    <p class="note">Klik di peta untuk menaruh titik tepat di jalan tempat tokoh berdiri. Tempat ramai dengan banyak bangunan memberi hasil paling bagus.</p>
+    <div class="row"><label class="mini">Luas area <select id="petaR">${[100, 150, 200, 250].map(v => `<option value="${v}" ${v === PM.r ? 'selected' : ''}>${v} m</option>`).join('')}</select></label><span class="note" id="petaTitik">Belum ada titik</span></div>
+    <p class="note" id="petaSt" aria-live="polite"></p>
+    <div class="row"><button class="btn" type="button" data-peta="pakai" id="petaPakai" disabled>Bangun lokasi ini</button><button class="btn g" type="button" data-peta="tutup">Batal</button></div>
+    <p class="note" style="font-size:12px">Bangunan & jalan: © kontributor OpenStreetMap.</p></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'petaQ') { e.preventDefault(); petaCari(); } if (e.key === 'Escape') m.remove(); });
+  m.querySelector('#petaR').onchange = (e) => { PM.r = +e.target.value; if (PM.cir) PM.cir.setRadius(PM.r); };
+  const c0 = PM.lat != null ? [PM.lat, PM.lon] : [-2.5, 117.5], z0 = PM.lat != null ? 17 : 5;
+  let gkey = ''; try { gkey = (await (await fetch('/peta.php?a=cfg')).json()).gkey || ''; } catch (e) { }
+  if (gkey) {
+    try {
+      if (!window.google?.maps) await new Promise((ok, no) => { window.__gmOk = ok; loadJS(`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(gkey)}&libraries=places&language=id&callback=__gmOk`).catch(no); setTimeout(() => no(new Error('timeout')), 15000); });
+      PM.g = true; PM.map = new google.maps.Map(document.getElementById('petaMap'), { center: { lat: c0[0], lng: c0[1] }, zoom: z0, mapTypeControl: false, streetViewControl: false, fullscreenControl: false, clickableIcons: false });
+      PM.map.addListener('click', (e) => petaTitik(e.latLng.lat(), e.latLng.lng(), ''));
+      const ac = new google.maps.places.Autocomplete(document.getElementById('petaQ'), { fields: ['geometry', 'name', 'formatted_address'] });
+      ac.addListener('place_changed', () => { const p = ac.getPlace(); if (!p?.geometry) return; PM.map.setCenter(p.geometry.location); PM.map.setZoom(18); petaTitik(p.geometry.location.lat(), p.geometry.location.lng(), [p.name, p.formatted_address].filter(Boolean).join(', ')); });
+      if (PM.lat != null) petaTitik(PM.lat, PM.lon, PM.nama);
+      return;
+    } catch (e) { PM.g = false; }
+  }
+  PM.g = false;
+  if (!window.L) { loadCSS('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'); await loadJS('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'); }
+  PM.map = L.map('petaMap').setView(c0, z0);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(PM.map);
+  PM.map.on('click', (e) => petaTitik(e.latlng.lat, e.latlng.lng, ''));
+  if (PM.lat != null) petaTitik(PM.lat, PM.lon, PM.nama);
+}
+async function petaCari() {
+  const q = document.getElementById('petaQ').value.trim(); if (q.length < 3) { petaStatus('Tulis nama tempat minimal 3 huruf.'); return; }
+  petaStatus('Mencari tempat…'); let hasil = [];
+  try { const j = await (await fetch('/peta.php?a=cari&q=' + encodeURIComponent(q))).json(); hasil = j.hasil || []; if (j.error) throw j; }
+  catch (e) { try { hasil = (await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=id&q=' + encodeURIComponent(q))).json()).map(r => ({ nama: r.display_name, lat: +r.lat, lon: +r.lon })); } catch (e2) { } }
+  const box = document.getElementById('petaHasil');
+  box.innerHTML = hasil.length ? hasil.map((h, i) => `<button type="button" data-petahasil="${i}">${esc(h.nama)}</button>`).join('') : '';
+  box.onclick = (e) => { const b = e.target.closest('[data-petahasil]'); if (!b) return; const h = hasil[+b.dataset.petahasil]; box.innerHTML = ''; if (PM.g) { PM.map.setCenter({ lat: h.lat, lng: h.lon }); PM.map.setZoom(18); } else PM.map.setView([h.lat, h.lon], 18); petaTitik(h.lat, h.lon, h.nama); petaStatus('Geser titiknya dengan klik di peta kalau perlu, lalu tekan Bangun lokasi ini.'); };
+  petaStatus(hasil.length ? 'Pilih salah satu hasil:' : 'Tempat tidak ketemu. Coba nama lain atau klik langsung di peta.');
+}
+async function ambilOSM(lat, lon, r) {
+  // the server fetches the map in four small parts and keeps what it got; while it answers "lanjut" we simply ask again
+  for (let k = 0; k < 6; k++) {
+    try {
+      const res = await fetch(`/peta.php?a=data&lat=${lat}&lon=${lon}&r=${r}${k >= 4 ? '&boleh_sebagian=1' : ''}`); const j = await res.json();
+      if (j.elements) return j;
+      if (j.lanjut) { petaStatus(`Server peta sedang ramai, data diambil bertahap… (${j.dapat.length}/${j.perlu.length} bagian)`); continue; }
+      if (j.error) throw new Error(j.error);
+    } catch (e) { if (location.protocol.startsWith('http') && /terlalu banyak/i.test(e.message || '')) throw e; if (k >= 1) break; }
+  }
+  // no server relay (artifact, local file): ask Overpass directly
+  const R = r + 40, q = `[out:json][timeout:40];(way["highway"](around:${R},${lat},${lon});way["building"](around:${R},${lat},${lon});way["leisure"](around:${R},${lat},${lon});way["landuse"](around:${R},${lat},${lon});way["natural"](around:${R},${lat},${lon});way["waterway"](around:${R},${lat},${lon});way["amenity"="parking"](around:${R},${lat},${lon});node["natural"="tree"](around:${R},${lat},${lon});node["amenity"](around:${R},${lat},${lon});node["shop"](around:${R},${lat},${lon}););out geom qt 4000;`;
+  const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+  if (!res.ok) throw new Error('Server peta sedang sibuk. Coba lagi sebentar lagi.'); return res.json();
+}
+const ceritaNow = () => [S.idea?.judul, S.idea?.premis, S.kalimat].filter(Boolean).join('. ');
+async function petaArahan(d, nama, prog) {
+  prog('AI menyusun arahan 8 lapis (model, warna, tekstur, shading, cahaya, kabut, suasana, sentuhan akhir)…');
+  try { const r = await ask(PD.promptArahan(d, ceritaNow(), nama)); if (r && typeof r === 'object' && (r.warna || r.cahaya)) return PD.normArahan(r); } catch (e) { }
+  return PD.arahanDariCerita(ceritaNow(), d);
+}
+function petaTerapkan() {
+  if (S.naskah) { if (S.peta?.d) S.naskah.peta = S.peta; else delete S.naskah.peta; S.naskah = N.normalize(S.naskah); try { rebuildVideo(); } catch (e) { } }
+  save(); render();
+}
+async function petaPakai() {
+  if (PM.lat == null) return; const btn = document.getElementById('petaPakai'); btn.disabled = true;
+  try {
+    petaStatus('Mengambil data jalan, bangunan, taman dan pohon dari OpenStreetMap…');
+    const osm = await ambilOSM(PM.lat.toFixed(5), PM.lon.toFixed(5), PM.r);
+    const d = PD.kompres(osm, PM.lat, PM.lon, PM.r);
+    if (!d.roads.length && !d.bld.length) { petaStatus('Di titik ini belum ada data jalan atau bangunan. Pilih titik lain yang lebih dekat ke jalan atau pusat kota.'); btn.disabled = false; return; }
+    const nama = (PM.nama || d.roads.find(r => r.n)?.n || 'Lokasi pilihan').split(',').slice(0, 2).join(',').trim();
+    petaStatus(`Dapat ${d.bld.length} bangunan dan ${d.roads.length} jalan.`);
+    const a = await petaArahan(d, nama, petaStatus);
+    S.peta = { lat: +PM.lat.toFixed(5), lon: +PM.lon.toFixed(5), r: PM.r, nama, d, a };
+    document.getElementById('petaModal')?.remove(); busy(`Lokasi nyata dipakai: ${nama}`); petaTerapkan();
+  } catch (e) { petaStatus(e?.message || 'Data peta gagal diambil. Coba lagi.'); btn.disabled = false; }
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-peta]'); if (!b) return; const k = b.dataset.peta;
+  if (k === 'buka') petaBuka();
+  else if (k === 'tutup') document.getElementById('petaModal')?.remove();
+  else if (k === 'cari') petaCari();
+  else if (k === 'pakai') petaPakai();
+  else if (k === 'hapus') { S.peta = null; busy('Lokasi nyata dihapus.'); petaTerapkan(); }
+  else if (k === 'arah' && S.peta?.d) { b.disabled = true; S.peta.a = await petaArahan(S.peta.d, S.peta.nama, busy); busy('Suasana lokasi diperbarui.'); petaTerapkan(); }
+});
 // ---------- boot ----------
 window.__booted = true;
 applyWM();
