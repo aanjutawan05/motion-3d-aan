@@ -65,17 +65,18 @@ export function buildCity(scene, cfg = {}) {
   const CURB = cfg.curbZ ?? 30; const ROADW = 8;
   const city = group(scene);
   const box = (w, h, d, mat, x, y, z, shadow = true) => { const m = mesh(new THREE.BoxGeometry(w, h, d), mat, city, [x, y, z]); m.castShadow = shadow; m.receiveShadow = true; return m; };
-  const texMat = (tex, rx, ry, o = {}) => { const t = tex.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); return M('#ffffff', Object.assign({ map: t, roughness: 0.8 }, o)); };
+  const texMat = (tex, rx, ry, o = {}) => { const t = tex.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); const { selfE, ...rest } = o; if (selfE) rest.emissiveMap = t; return M('#ffffff', Object.assign({ map: t, roughness: 0.8 }, rest)); };
   const facadeTex = (base, gt, gb, seed) => canvasTex(256, 256, (g, w, h) => {
-    g.fillStyle = base; g.fillRect(0, 0, w, h); const r = rng(seed);
+    g.fillStyle = base; g.fillRect(0, 0, w, h); const r = rng(seed); const dark = 'rgba(14,18,38,0.72)';
+    if (time === 'night') { g.fillStyle = dark; g.fillRect(0, 0, w, h); }   // at night the wall is dark; only the lit windows glow (the texture is also the emissive map)
     for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
       const x = 26 + i * 128, y = 30 + j * 128, ww = 76, hh = 80;
-      const gr = g.createLinearGradient(x, y, x, y + hh); gr.addColorStop(0, gt); gr.addColorStop(1, gb); g.fillStyle = gr; g.fillRect(x, y, ww, hh);
+      const gr = g.createLinearGradient(x, y, x, y + hh); gr.addColorStop(0, gt); gr.addColorStop(1, gb); g.fillStyle = gr; g.fillRect(x, y, ww, hh); if (time === 'night') { g.fillStyle = dark; g.fillRect(x, y, ww, hh); }
       if (r() < lit) { g.fillStyle = time === 'night' ? 'rgba(255,205,130,0.95)' : 'rgba(255,200,120,0.55)'; g.fillRect(x + 4, y + hh * 0.3, ww - 8, hh * 0.65); }
       g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x, y + hh, ww, 6); g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(x + ww / 2 - 2, y, 4, hh);
     }
   });
-  const nightE = time === 'night' ? { emissive: '#ffffff', emissiveIntensity: 0.35 } : {};
+  const nightE = time === 'night' ? { emissive: '#ffffff', emissiveIntensity: 0.7, selfE: true } : {};
   const facades = [['#e7d3b5', '#a9c7e0', '#5b7290'], ['#d9a77f', '#b8d2e6', '#5e6f86'], ['#c7c9cf', '#9fc1df', '#4f6584'], ['#efe2c9', '#c5dcef', '#6a7f9d'], ['#b98a6e', '#a6c3dc', '#4c5f7c'], ['#dcc39a', '#b6d0e4', '#566c8a']].map((a, i) => facadeTex(...a, i + 2));
   const glassTex = canvasTex(256, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#9cc6ea'); gr.addColorStop(0.5, '#f3c995'); gr.addColorStop(1, '#6f8fb3'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(40,50,70,0.55)'; g.lineWidth = 5; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.stroke(); } g.lineWidth = 3; for (let j = 0; j <= 8; j++) { g.beginPath(); g.moveTo(0, j * 32); g.lineTo(w, j * 32); g.stroke(); } if (time === 'night') { const r = rng(4); for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) if (r() < 0.5) { g.fillStyle = 'rgba(255,210,140,0.9)'; g.fillRect(i * 64 + 4, j * 32 + 4, 56, 24); } } });
   const tileTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#c9b8a2'; g.fillRect(0, 0, w, h); const r = rng(3); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = 190 + r() * 25; g.fillStyle = `rgb(${v},${v - 14},${v - 32})`; g.fillRect(i * 64 + 2, j * 64 + 2, 60, 60); } });
@@ -101,7 +102,7 @@ export function buildCity(scene, cfg = {}) {
   }
   function storefront(xFace, z, len, awning) {
     const g = group(city, [xFace, 0.12, z]);
-    mesh(new THREE.BoxGeometry(0.1, 2.3, len - 0.8), M('#2f3a44', { roughness: 0.1, metalness: 0.2, emissive: '#ffb468', emissiveIntensity: time === 'night' ? 0.32 : 0.18 }), g, [0.06, 1.35, 0]);
+    mesh(new THREE.BoxGeometry(0.1, 2.3, len - 0.8), M('#2f3a44', { roughness: 0.1, metalness: 0.2, emissive: '#ffb468', emissiveIntensity: time === 'night' ? 0.2 : 0.18 }), g, [0.06, 1.35, 0]);
     mesh(new THREE.BoxGeometry(0.2, 0.35, len), M('#555'), g, [0.08, 2.75, 0]);
     const n = Math.floor(len / 0.5);
     for (let i = 0; i < n; i++) mesh(new THREE.BoxGeometry(1.0, 0.05, len / n), M(i % 2 ? '#f3ede2' : awning), g, [0.55, 2.55, -len / 2 + (i + 0.5) * len / n], [0, 0, -0.32]);

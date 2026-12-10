@@ -484,7 +484,7 @@ export class Character {
 
   buildAcc(spec, fem) {
     const acc = spec.acc || []; const black = M('#1b1b1e', { roughness: 0.75 }), red = M(spec.top?.color || '#b81e2a');
-    this.hasHP = acc.includes('headphones'); this.hasBP = acc.includes('backpack');
+    this.hasHP = acc.includes('headphones'); this.hasBP = acc.includes('backpack'); this.skate = null;
     if (this.hasHP) {
       const g = new THREE.Group(); this.hp = g; this.scene.add(g);
       mesh(new THREE.TorusGeometry(0.178, 0.013, 8, 36, Math.PI), black, g, [0, 0, 0], [0, 0, 0], [1, 1.12, 1]);
@@ -578,7 +578,7 @@ export class Character {
       this.add(new THREE.CylinderGeometry(0.19, 0.24, 0.34, 20, 1, true, Math.PI * 0.6, Math.PI * 0.8), fm, this.pelvis, [0, -0.12, 0.0], [0, 0, 0], [1, 1, 0.8]);
     }
     if (acc.includes('skateboard')) {   // a skateboard held by its edge in the right hand, hanging beside the leg, deck facing out
-      const R = this.arms.find(a => a.sx < 0) || this.arms[0]; const sg = group(R.hand, [R.sx * 0.11, -0.05, 0.0]); this.parts.push(sg);
+      const R = this.arms.find(a => a.sx < 0) || this.arms[0]; const sg = group(R.hand, [R.sx * 0.11, -0.05, 0.0]); this.parts.push(sg); this.skate = sg;
       const deckT = canvasTex(32, 128, (g, w, h) => { g.fillStyle = spec.boardColor || '#1b1b1e'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8b23a'; g.fillRect(0, 50, w, 6); g.fillRect(0, 72, w, 6); });
       this.add(new RoundedBoxGeometry(0.21, 0.8, 0.018, 2, 0.008), M('#ffffff', { map: deckT, roughness: 0.6 }), sg, [0, -0.36, 0], [0, 0, 0]);
       const wm = M('#f2efe8', { roughness: 0.5 }), tm = M('#b9bcc2', { metalness: 0.8, roughness: 0.3 });
@@ -850,6 +850,7 @@ export class Character {
         A.up.quaternion.copy(su).slerp(iu, ikW); A.lo.quaternion.copy(sl).slerp(il, ikW);
       }
     });
+    if (this.skate) { setWorldQuat(this.skate, yawQ); this.skate.updateMatrixWorld(true); }   // the board hangs straight down beside the leg, whatever the arm does
   }
 
   face(t, S, look) {
