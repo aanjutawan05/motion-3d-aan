@@ -2,7 +2,7 @@
 // peta.php — OpenStreetMap data around a point, for the studio's "Lokasi nyata" scenes
 //   peta.php?a=data&lat=-0.305&lon=100.369&r=150  -> Overpass JSON (roads, buildings, parks, water, trees, shops)
 //   peta.php?a=cari&q=jam+gadang                    -> place search (Nominatim), up to 6 results
-//   peta.php?a=cfg                                  -> {"gkey": "..."} the Google Maps browser key, if the owner set one
+//   peta.php?a=cfg                                  -> {"google": true} when the owner set a Google key (the key itself stays here)
 // Results are cached on disk for 30 days, so a popular spot is fetched from OpenStreetMap only once.
 // Data © OpenStreetMap contributors (ODbL). The studio shows this credit in the video.
 header('Content-Type: application/json; charset=utf-8');
@@ -18,9 +18,9 @@ if (!file_exists($dir . '/.htaccess')) @file_put_contents($dir . '/.htaccess', "
 $ua = 'kartun.aanjutawan.pro (3D cartoon studio)';
 
 @set_time_limit(160);
-function ambil($url, $post, $ua, $timeout = 40) {
+function ambil($url, $post, $ua, $timeout = 40, $headers = []) {
   $ch = curl_init($url);
-  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => $timeout, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_USERAGENT => $ua, CURLOPT_FOLLOWLOCATION => true]);
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => $timeout, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_USERAGENT => $ua, CURLOPT_FOLLOWLOCATION => true, CURLOPT_HTTPHEADER => $headers]);
   if ($post !== null) { curl_setopt($ch, CURLOPT_POST, true); curl_setopt($ch, CURLOPT_POSTFIELDS, $post); }
   $body = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
   return [$code, $body];
@@ -36,22 +36,29 @@ function batas($dir) {
   $t[] = $now; @file_put_contents($f, implode(',', $t));
 }
 
-if ($a === 'cfg') {
-  $k = trim(@file_get_contents(__DIR__ . '/peta-gkey.txt') ?: '');
-  echo json_encode(['gkey' => preg_match('/^[A-Za-z0-9_\-]{20,60}$/', $k) ? $k : '']); exit;
-}
-
+// the Google key never leaves the server: the browser only learns whether Google search is available
+function gkey() { $k = trim(@file_get_contents(__DIR__ . '/peta-gkey.txt') ?: ''); return preg_match('/^[A-Za-z0-9_\-]{20,60}$/', $k) ? $k : ''; }
+if ($a === 'cfg') { echo json_encode(['google' => gkey() !== '']); exit; }
 if ($a === 'cari') {
   $q = trim(mb_substr($_GET['q'] ?? '', 0, 120));
   if (mb_strlen($q) < 3) gagal('Tulis nama tempat minimal 3 huruf.');
-  $f = $dir . '/cari-' . md5(mb_strtolower($q)) . '.json';
+  $f = $dir . '/cari2-' . md5(mb_strtolower($q)) . '.json';
   if (is_file($f) && time() - filemtime($f) < 30 * 86400) { readfile($f); exit; }
   batas($dir);
-  [$code, $body] = ambil('https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=id&countrycodes=&q=' . rawurlencode($q), null, $ua, 20);
-  if ($code !== 200 || !$body) gagal('Pencarian tempat sedang tidak bisa. Coba lagi.', 502);
-  $out = [];
-  foreach (json_decode($body, true) ?: [] as $r) $out[] = ['nama' => $r['display_name'] ?? '', 'lat' => (float)$r['lat'], 'lon' => (float)$r['lon']];
-  $j = json_encode(['hasil' => $out]); @file_put_contents($f, $j); echo $j; exit;
+  $out = []; $src = 'osm';
+  if ($k = gkey()) { // Google Places (New) Text Search, called from here so the key stays private
+    [$code, $body] = ambil('https://places.googleapis.com/v1/places:searchText', json_encode(['textQuery' => $q, 'languageCode' => 'id', 'regionCode' => 'ID', 'pageSize' => 6]), $ua, 15,
+      ['Content-Type: application/json', 'X-Goog-Api-Key: ' . $k, 'X-Goog-FieldMask: places.displayName,places.formattedAddress,places.location']);
+    if ($code === 200 && $body) foreach (json_decode($body, true)['places'] ?? [] as $p) if (isset($p['location']))
+      $out[] = ['nama' => trim(($p['displayName']['text'] ?? '') . ', ' . ($p['formattedAddress'] ?? ''), ', '), 'lat' => (float)$p['location']['latitude'], 'lon' => (float)$p['location']['longitude']];
+    if ($out) $src = 'google';
+  }
+  if (!$out) {
+    [$code, $body] = ambil('https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=id&countrycodes=&q=' . rawurlencode($q), null, $ua, 20);
+    if ($code !== 200 || !$body) gagal('Pencarian tempat sedang tidak bisa. Coba lagi.', 502);
+    foreach (json_decode($body, true) ?: [] as $r) $out[] = ['nama' => $r['display_name'] ?? '', 'lat' => (float)$r['lat'], 'lon' => (float)$r['lon']];
+  }
+  $j = json_encode(['hasil' => $out, 'sumber' => $src]); if ($out) @file_put_contents($f, $j); echo $j; exit;
 }
 
 // a=data
