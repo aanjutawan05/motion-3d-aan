@@ -57,10 +57,11 @@ export function angkot(p, pos, rotY = 0, dyn) { // angkot Padang: loud colours, 
   dyn && dyn.push((t) => lights.forEach((l, i) => l.visible = Math.sin(t * 8 + i) > 0));
   return g;
 }
+import { tusukSate, piringSate } from './makanan.js';
 export function sateCart(p, pos, rotY = 0, dyn) {
   const g = group(p, pos); g.rotation.y = rotY; box(g, 1.6, 0.9, 0.7, '#c0392b', [0, 0.75, 0]); box(g, 1.7, 0.06, 0.8, '#f4f1ea', [0, 1.22, 0]); for (const a of [-0.7, 0.7]) box(g, 0.05, 0.9, 0.05, '#555', [a, 1.7, 0.3]); box(g, 1.8, 0.4, 0.06, '#f2c94c', [0, 2.2, 0.32]);
   mesh(new THREE.PlaneGeometry(1.7, 0.36), new THREE.MeshStandardMaterial({ map: label('SATE PADANG', '#f2c94c', '#8b1a1a') }), g, [0, 2.2, 0.36], [0, 0, 0], [1, 1, 1], false);
-  box(g, 0.9, 0.1, 0.3, '#2a2a2e', [0.2, 1.3, -0.1]); for (let i = 0; i < 7; i++) { box(g, 0.02, 0.02, 0.35, '#c9a27a', [-0.1 + i * 0.08, 1.4, -0.1]); for (let k = 0; k < 3; k++) ball(g, 0.025, '#6b3a1a', [-0.1 + i * 0.08, 1.42, -0.2 + k * 0.08]); }
+  box(g, 0.9, 0.1, 0.3, '#2a2a2e', [0.2, 1.3, -0.1]); for (let i = 0; i < 7; i++) tusukSate(g, [-0.1 + i * 0.08, 1.4, -0.1], [0, Math.PI / 2, 0], 4, 1.15); for (let i = 0; i < 2; i++) piringSate(g, [-0.55 + i * 0.32, 1.25, 0.2], 4);
   const smoke = []; const sm = M('#e9e6e1', { transparent: true, opacity: 0.4 }); for (let i = 0; i < 5; i++) smoke.push(ball(g, 0.15, sm, [0.2, 1.5, -0.1]));
   dyn && dyn.push((t) => smoke.forEach((s, i) => { const u = (t * 0.4 + i / 5) % 1; s.position.set(0.2 + Math.sin(i + t) * 0.1, 1.45 + u * 1.2, -0.1); s.scale.setScalar(0.6 + u * 1.4); s.material.opacity = 0.4 * (1 - u); }));
   for (let i = 0; i < 2; i++) mesh(new THREE.TorusGeometry(0.28, 0.05, 6, 16), M('#1b1b1e'), g, [-0.5 + i * 1.0, 0.28, 0.38]);

@@ -3,6 +3,7 @@
 import { THREE, RoundedBoxGeometry, M, mesh, group, rng, canvasTex } from './core.js';
 import { buildPed, animPed } from './world.js';
 import { angkot, sateCart } from './nusantara.js';
+import { geoBuah, matKulit, jenisDariWarna, nasiGorengPiring, mangkukBakso, piringSate } from './makanan.js';
 import { pohon } from './alam.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -154,15 +155,66 @@ export function buildSet(scene, cfg = {}) {
     dyn.push((t) => cars.forEach((c, i) => { c.position.x = 30 - ((t * 7 + i * 20) % 60); }));
     person(root, 3.6, -1.0, Math.PI * 0.6, '#8a4f7d', 2);
   } else if (kind === 'pasar') {
-    floor(root, 160, M('#a39a8a', { map: noiseTex('#a39a8a', ['#958c7d', '#b0a796'], 2000, 14), roughness: 1 })).material.map.repeat.set(25, 25);
-    const tarp = ['#e94b3c', '#3a8fd1', '#f2c94c', '#6b8f5a', '#e8577a', '#f08a3c'];
-    const goods = [['#e94b3c', '#c0392b'], ['#f2c94c', '#e9b44c'], ['#7fb35a', '#4f8a43'], ['#f08a3c', '#d9822b'], ['#8a4f7d', '#6d3b63'], ['#f4f1ea', '#e0d7c6']];
-    const stall = (x, z, yaw, i) => { const g = group(root, [x, 0, z]); g.rotation.y = yaw; box(g, 2.2, 0.8, 1.0, '#8b5a3c', [0, 0.4, 0]); for (const [a, b] of [[-1.05, -0.5], [1.05, -0.5], [-1.05, 0.5], [1.05, 0.5]]) box(g, 0.06, 2.3, 0.06, '#5a3c28', [a, 1.15, b]); box(g, 2.6, 0.06, 1.5, tarp[i % 6], [0, 2.35, 0.1], [0.12, 0, 0]); const r = rng(i + 40); for (let k = 0; k < 18; k++) mesh(new THREE.SphereGeometry(0.07 + r() * 0.04, 8, 6), M(goods[(i + Math.floor(k / 6)) % 6][k % 2]), g, [-0.9 + (k % 6) * 0.36 + r() * 0.08, 0.86 + Math.floor(k / 6) * 0.05, -0.3 + Math.floor(k / 6) * 0.3]); for (let k = 0; k < 2; k++) box(g, 0.45, 0.3, 0.35, '#c9a27a', [-0.7 + k * 1.4, 0.15, 0.75]); const L = mesh(new THREE.SphereGeometry(0.07, 8, 6), M('#fff3d0', { emissive: '#ffd890', emissiveIntensity: night ? 1.5 : 0.3 }), g, [0, 2.15, 0.2]); };
-    [[-3.2, -3, 0.3], [0.2, -4.2, 0], [3.6, -3.2, -0.3], [-4.6, 0.8, 1.4], [4.8, 0.6, -1.4], [-3.4, 4.6, 2.8], [3.4, 4.8, -2.8]].forEach(([x, z, y], i) => stall(x, z, y, i));
-    if (night) for (let i = 0; i < 4; i++) { const L = new THREE.PointLight('#ffcf8a', 2.5, 8, 2); L.position.set(-4 + i * 2.7, 2.2, -2.5 + (i % 2) * 4); root.add(L); }
-    [[-1.8, -1.6, 0.5, '#4f6d8f'], [2.2, -1.9, -0.6, '#c46a3c'], [-3.2, -2.2, 0, '#6b8f5a'], [3.6, -2.4, 0, '#8a4f7d'], [1.5, 3.4, 3, '#e5d8b8']].forEach(([x, z, y, c], i) => person(root, x, z, y, c, i));
-    const walker = buildPed(root, '#a93f3f', '#2d2d33', '#d8a582', '#1a1410', 0.95);
-    dyn.push((t) => { const x = -8 + ((t * 0.9) % 16); animPed(walker, x, 1.9, Math.PI / 2, x * 2.6, 1); });
+    // a busy traditional market: stalls all round the actors, a covered hall and shophouses behind, tarps and bulbs overhead
+    floor(root, 160, M('#a39a8a', { map: noiseTex('#a39a8a', ['#958c7d', '#b0a796', '#8c8476'], 2600, 14), roughness: 1 })).material.map.repeat.set(25, 25);
+    const tarp = ['#e94b3c', '#3a8fd1', '#f2c94c', '#6b8f5a', '#e8577a', '#f08a3c', '#2e8b7a', '#7a3fb0'];
+    const goods = [['#e94b3c', '#c0392b'], ['#f2c94c', '#e9b44c'], ['#7fb35a', '#4f8a43'], ['#f08a3c', '#d9822b'], ['#8a4f7d', '#6d3b63'], ['#f4f1ea', '#e0d7c6'], ['#b5371f', '#8c2a18'], ['#9bc53d', '#6a9a2a']];
+    const signs = ['SAYUR SEGAR', 'BUAH', 'IKAN', 'BUMBU', 'TELUR', 'BERAS', 'KUE', 'AYAM', 'TAHU TEMPE', 'KELONTONG'];
+    const pile = (g, x, y, z, cols, n, r, w = 0.5, d = 0.32) => { for (let k = 0; k < n; k++) { const lay = Math.floor(k / 9), u = (k % 9) / 9; const c = cols[k % cols.length], jn = jenisDariWarna(cols[0]); mesh(geoBuah(jn), matKulit(c, jn), g, [x + (u - 0.45) * w + (r() - 0.5) * 0.05, y + lay * 0.06 + r() * 0.02, z + ((k * 7) % 5 / 5 - 0.4) * d * (1 - lay * 0.3)], [0, 0, 0], [0.05 + r() * 0.02, 0.05, 0.05 + r() * 0.02]); } };
+    const stall = (x, z, yaw, i) => {
+      const g = group(root, [x, 0, z]); g.rotation.y = yaw; const r = rng(i + 40), tc = tarp[i % tarp.length];
+      box(g, 2.4, 0.8, 1.1, '#8b5a3c', [0, 0.4, 0]); box(g, 2.5, 0.05, 1.2, '#a8784e', [0, 0.82, 0]);
+      for (const [a, b] of [[-1.15, -0.55], [1.15, -0.55], [-1.15, 0.55], [1.15, 0.55]]) box(g, 0.06, 2.3, 0.06, '#5a3c28', [a, 1.15, b]);
+      // a sagging tarp with a scalloped valance
+      const tg = new THREE.PlaneGeometry(2.9, 1.8, 8, 4); tg.rotateX(-Math.PI / 2); const tp = tg.attributes.position; for (let k = 0; k < tp.count; k++) tp.setY(k, -Math.cos(tp.getX(k) / 1.45 * Math.PI / 2) * -0.06 - Math.abs(Math.sin(tp.getZ(k) * 2)) * 0.05 + tp.getZ(k) * 0.12); tg.computeVertexNormals();
+      mesh(tg, M(tc, { roughness: 0.8, side: THREE.DoubleSide }), g, [0, 2.36, 0.1]);
+      for (let k = 0; k < 7; k++) mesh(new THREE.CircleGeometry(0.21, 10, Math.PI, Math.PI), M(k % 2 ? '#f4f1ea' : tc, { side: THREE.DoubleSide }), g, [-1.26 + k * 0.42, 2.48, 1.0]);
+      const sg = canvasTex(256, 48, (c, w, h) => { c.fillStyle = '#fbf6e9'; c.fillRect(0, 0, w, h); c.fillStyle = tc; c.font = 'bold 30px sans-serif'; c.textAlign = 'center'; c.fillText(signs[i % signs.length], w / 2, 35); });
+      mesh(new THREE.PlaneGeometry(1.4, 0.26), new THREE.MeshStandardMaterial({ map: sg, side: THREE.DoubleSide }), g, [0, 2.05, 0.56], [0, 0, 0], [1, 1, 1], false);
+      const kind = i % 5;
+      for (let c = 0; c < 4; c++) { box(g, 0.52, 0.12, 0.42, '#b88a5a', [-0.86 + c * 0.57, 0.9, 0.05]); pile(g, -0.86 + c * 0.57, 0.98, 0.05, goods[(i + c) % goods.length], kind === 3 ? 10 : 22, r, 0.42, 0.34); }
+      if (kind === 0 || kind === 2) for (let k = 0; k < 5; k++) { const b = group(g, [-0.9 + k * 0.45, 1.9, 0.45]); for (let q = 0; q < 6; q++) mesh(new THREE.CapsuleGeometry(0.03, 0.16, 3, 6), M(kind ? '#f2d14a' : '#c0392b', { roughness: 0.6 }), b, [(q % 3 - 1) * 0.05, -0.12 - Math.floor(q / 3) * 0.1, (q % 2) * 0.04], [0.3, 0, (q % 3 - 1) * 0.3]); }
+      for (let k = 0; k < 3; k++) { const kr = group(g, [-0.8 + k * 0.8, 0, 0.85]); cyl(kr, 0.24, 0.18, 0.3, '#c9a27a', [0, 0.15, 0], 14); pile(kr, 0, 0.32, 0, goods[(i + k + 3) % goods.length], 9, r, 0.3, 0.25); }
+      box(g, 0.5, 0.45, 0.45, '#e9e1d3', [1.5, 0.23, -0.2]);
+      mesh(new THREE.SphereGeometry(0.07, 8, 6), M('#fff3d0', { emissive: '#ffd890', emissiveIntensity: night ? 1.6 : 0.3 }), g, [0, 2.15, 0.2]);
+      return g;
+    };
+    // the inner ring the actors stand in, then two long rows down the aisles
+    [[-3.2, -3, 0.3], [0.2, -4.4, 0], [3.6, -3.2, -0.3], [-4.8, 0.8, 1.4], [5, 0.6, -1.4], [-3.4, 4.8, 2.8], [3.4, 5, -2.8]].forEach(([x, z, y], i) => stall(x, z, y, i));
+    for (let i = 0; i < 7; i++) { stall(-7.5, -8 - i * 3.1, Math.PI / 2, i + 7); stall(7.5, -8 - i * 3.1, -Math.PI / 2, i + 14); stall(-7.5 - i * 3.1, 7.5, Math.PI, i + 21); stall(7.5 + i * 3.1, 7.5, Math.PI, i + 28); }
+    for (let i = 0; i < 5; i++) { stall(-10 - i * 3.1, -1.5, Math.PI / 2 + 0.05, i + 35); stall(10 + i * 3.1, -1.5, -Math.PI / 2 - 0.05, i + 40); }
+    // the market hall behind: long roof on columns, PASAR sign
+    const hall = group(root, [0, 0, -32]);
+    for (let i = 0; i < 9; i++) for (const zz of [-5, 5]) box(hall, 0.4, 5, 0.4, '#d9d2c2', [-16 + i * 4, 2.5, zz]);
+    const rf = new THREE.CylinderGeometry(0.01, 1, 1, 4, 1); rf.rotateY(Math.PI / 4); mesh(rf, M('#8a3b2b', { roughness: 0.8 }), hall, [0, 6.4, 0], [0, 0, 0], [24, 3, 9]);
+    box(hall, 34, 0.5, 11, '#e9e1d3', [0, 5.1, 0]);
+    const ps = canvasTex(512, 96, (c, w, h) => { c.fillStyle = '#2f6b4f'; c.fillRect(0, 0, w, h); c.fillStyle = '#f7e9b0'; c.font = 'bold 58px sans-serif'; c.textAlign = 'center'; c.fillText('PASAR RAKYAT', w / 2, 70); });
+    mesh(new THREE.PlaneGeometry(9, 1.6), new THREE.MeshStandardMaterial({ map: ps, emissive: '#ffffff', emissiveMap: ps, emissiveIntensity: night ? 0.6 : 0.1 }), hall, [0, 5.1, 5.6], [0, 0, 0], [1, 1, 1], false);
+    for (let i = 0; i < 6; i++) stall(-12 + i * 4.8, -30.5, 0, i + 50);
+    // shophouses all round the edge
+    const shop = (x, z, yaw, i) => {
+      const g = group(root, [x, 0, z]); g.rotation.y = yaw; const r = rng(i + 90), W = 5 + r() * 2, H = 7 + r() * 4;
+      const wallC = ['#e8dcc0', '#d9c4a1', '#cfd8cf', '#e7c9b0', '#c9d3e0', '#efe4cf'][i % 6];
+      const ft = canvasTex(128, 192, (c, w, h) => { c.fillStyle = wallC; c.fillRect(0, 0, w, h); for (let k = 0; k < 2; k++) { c.fillStyle = night ? '#ffd27a' : '#46566a'; c.fillRect(14 + k * 58, 30, 40, 46); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(14 + k * 58, 74, 40, 6); } c.fillStyle = 'rgba(0,0,0,.08)'; for (let k = 0; k < 30; k++) c.fillRect(r() * w, r() * h, 3, 3); c.fillStyle = night ? '#f2b85a' : '#5b4a3a'; c.fillRect(8, 120, w - 16, 72); c.fillStyle = '#7a7a7a'; for (let y = 122; y < 190; y += 6) c.fillRect(8, y, w - 16, 2); });
+      box(g, W, H, 4, new THREE.MeshStandardMaterial({ map: ft, roughness: 0.9 }), [0, H / 2, 0]);
+      box(g, W + 0.4, 0.15, 1.4, tarp[(i + 3) % tarp.length], [0, 3.1, 2.6], [-0.2, 0, 0]);
+      const sn = canvasTex(256, 48, (c, w, h) => { c.fillStyle = ['#c0392b', '#1e5a8a', '#2e7a4a', '#7a3fb0'][i % 4]; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = 'bold 28px sans-serif'; c.textAlign = 'center'; c.fillText(['TOKO EMAS', 'GROSIR', 'TOKO KAIN', 'APOTEK', 'SEMBAKO', 'ELEKTRONIK'][i % 6], w / 2, 34); });
+      mesh(new THREE.PlaneGeometry(W * 0.8, 0.75), new THREE.MeshStandardMaterial({ map: sn, emissive: '#ffffff', emissiveMap: sn, emissiveIntensity: night ? 0.5 : 0.05 }), g, [0, 4.0, 2.02], [0, 0, 0], [1, 1, 1], false);
+    };
+    for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, R = 22 + (i % 3) * 2.5; if (Math.abs(Math.sin(a)) > 0.92 && Math.cos(a) > -0.2 && Math.sin(a) < 0) continue; shop(Math.cos(a) * R, Math.sin(a) * R, -a - Math.PI / 2, i); }
+    // bunting and bulb strings over the aisles
+    const bulbs = new THREE.MeshStandardMaterial({ color: '#fff1c8', emissive: '#ffcf70', emissiveIntensity: night ? 2.2 : 0.25 });
+    for (const [x0, z0, x1, z1] of [[-6.5, -6, 6.5, -6], [-6.5, 6, 6.5, 6], [-6.5, -6, -6.5, 6], [6.5, -6, 6.5, 6], [-6.5, -14, 6.5, -14], [-6.5, -22, 6.5, -22]]) {
+      for (let k = 0; k <= 16; k++) { const u = k / 16, sag = Math.sin(u * Math.PI) * 0.5; const p = [x0 + (x1 - x0) * u, 3.6 - sag, z0 + (z1 - z0) * u]; if (k % 2) mesh(new THREE.ConeGeometry(0.16, 0.3, 3), M(tarp[k % tarp.length], { side: THREE.DoubleSide }), root, [p[0], p[1] - 0.18, p[2]], [Math.PI, Math.atan2(x1 - x0, z1 - z0), 0], [1, 1, 0.1], false); else mesh(new THREE.SphereGeometry(0.06, 8, 6), bulbs, root, p, [0, 0, 0], [1, 1, 1], false); }
+    }
+    for (const [x, z] of [[-6.2, 2.5], [6.4, -4.5], [-9, -12], [9.5, -18]]) { const u = group(root, [x, 0, z]); cyl(u, 0.04, 0.04, 2.6, '#444', [0, 1.3, 0]); mesh(new THREE.ConeGeometry(1.6, 0.6, 10, 1, true), M(tarp[(x * 3 & 7 + 8) % 8], { side: THREE.DoubleSide, roughness: 0.8 }), u, [0, 2.7, 0]); }
+    // sacks and crates on the ground
+    const rr = rng(66); for (let i = 0; i < 26; i++) { const a = rr() * Math.PI * 2, R = 6 + rr() * 10, x = Math.cos(a) * R, z = Math.sin(a) * R; if (Math.abs(x) < 6.2 && z > -7 && z < 6) continue; if (i % 2) box(root, 0.5, 0.35, 0.4, '#b88a5a', [x, 0.18, z], [0, rr() * 3, 0]); else mesh(new THREE.SphereGeometry(0.3, 10, 8), M('#d8c9a0', { roughness: 1 }), root, [x, 0.25, z], [0, rr() * 3, 0], [1, 1.3, 0.8]); }
+    if (night) for (let i = 0; i < 6; i++) { const L = new THREE.PointLight('#ffcf8a', 3, 10, 2); L.position.set(-5 + i * 2, 3, -3 + (i % 2) * 6); root.add(L); }
+    [[-1.8, -1.9, 0.5, '#4f6d8f'], [2.2, -2.1, -0.6, '#c46a3c'], [-3.2, -2.3, 0, '#6b8f5a'], [3.6, -2.5, 0, '#8a4f7d'], [1.5, 3.6, 3, '#e5d8b8'], [-6.6, -9, 1.6, '#3a73c4'], [6.6, -12, -1.6, '#c0392b'], [-6.6, -15, 1.6, '#6b8f5a'], [6.6, -18, -1.6, '#e8577a'], [-2, -12, 0, '#7a5a3a'], [1.5, -16, 3, '#2e8b7a'], [-9, 6.8, 3.1, '#8a4f7d'], [9, 6.8, 3.1, '#c46a3c']].forEach(([x, z, y, c], i) => person(root, x, z, y, c, i));
+    const walkers = [0, 1, 2, 3, 4].map(i => buildPed(root, ['#a93f3f', '#2f5d82', '#e9b44c', '#6b8f5a', '#7a3fb0'][i], ['#2d2d33', '#3a3a40', '#4a3a2a', '#20242c', '#5a4a3a'][i], ['#d8a582', '#c68e6a', '#e8b896', '#b07a58', '#d9a07a'][i], '#1a1410', 0.92 + (i % 3) * 0.04));
+    // shoppers walking down the far aisle and across the front and back rows (never through the actors' ring)
+    dyn.push((t) => walkers.forEach((w, i) => { if (i < 2) { const u = (t * 0.8 + i * 9) % 18, z = i ? -8 - u : -26 + u; animPed(w, i ? 1.3 : -1.3, z, i ? Math.PI : 0, u * 2.6, 1); } else { const u = (t * 0.85 + i * 9) % 32, dir = i === 3 ? -1 : 1, x = dir * (-16 + u); animPed(w, x, i === 2 ? 6.2 : i === 3 ? -6.6 : -11, dir * Math.PI / 2, u * 2.6, 1); } }));
   } else if (kind === 'stasiun') {
     floor(root, 160, M('#c9c4b8', { map: tiles('#c9c4b8', '#bdb7aa', 4), roughness: 0.8 })).material.map.repeat.set(30, 30);
     box(root, 60, 0.02, 0.35, '#f2c94c', [0, 0.01, 2.4]);

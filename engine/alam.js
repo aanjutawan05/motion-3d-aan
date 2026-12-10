@@ -316,7 +316,7 @@ function hills(root, size, amp, tint, o = {}) {
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z); const k = Math.max(0, Math.min(1, (d - flat) / (size * 0.25))); p.setY(i, (noise1(x * 0.03, 2) * noise1(z * 0.025, 5) * 2 + noise1((x + z) * 0.05, 9) * 0.6) * amp * k * k + (o.bowl ? k * k * amp * 0.5 : 0) - (o.carve ? o.carve(x, z) : 0)); }
   g.computeVertexNormals(); const t = lawnTex(); t.repeat.set(size / 3, size / 3);
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, color: tint || '#ffffff', roughness: 0.95 })); m.receiveShadow = true; root.add(m);
-  return (x, z) => { const d = Math.hypot(x, z), k = Math.max(0, Math.min(1, (d - flat) / (size * 0.25))); return (noise1(x * 0.03, 2) * noise1(z * 0.025, 5) * 2 + noise1((x + z) * 0.05, 9) * 0.6) * amp * k * k + (o.bowl ? k * k * amp * 0.5 : 0); };
+  return (x, z) => { const d = Math.hypot(x, z), k = Math.max(0, Math.min(1, (d - flat) / (size * 0.25))); return (noise1(x * 0.03, 2) * noise1(z * 0.025, 5) * 2 + noise1((x + z) * 0.05, 9) * 0.6) * amp * k * k + (o.bowl ? k * k * amp * 0.5 : 0) - (o.carve ? o.carve(x, z) : 0); };
 }
 // far mountains: a jagged ring, hazy blue toward the horizon
 function gunung(root, R, H, col = '#7f97a8', seed = 3) {
@@ -329,9 +329,24 @@ function gunung(root, R, H, col = '#7f97a8', seed = 3) {
 // water: dark glossy surface with moving ripples over a visible bed
 function air(root, geo, o = {}) {
   const n = waterNormal(); n.repeat.set(o.rep || 6, o.rep || 6);
-  const m = new THREE.MeshPhysicalMaterial({ color: o.color || '#2d5a4c', roughness: 0.06, metalness: 0.05, normalMap: n, normalScale: new THREE.Vector2(0.35, 0.35), transparent: true, opacity: o.opacity ?? 0.86, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.4 });
+  const m = new THREE.MeshPhysicalMaterial({ color: o.color || '#2d5a4c', roughness: o.clear ? 0.02 : 0.06, ior: 1.33, specularIntensity: o.clear ? 1 : 0.5, metalness: 0.05, normalMap: n, normalScale: new THREE.Vector2(o.clear ? 0.16 : 0.35, o.clear ? 0.16 : 0.35), transparent: true, depthWrite: !o.clear, opacity: o.opacity ?? 0.86, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.4 });
   const w = new THREE.Mesh(geo, m); w.position.y = o.y ?? 0.02; w.receiveShadow = true; w.castShadow = false; root.add(w);
   return (t) => { n.offset.set(t * 0.012 * (o.flow || 1), t * 0.03 * (o.flow || 0.4)); };
+}
+// water lilies: round pads with a notch, a few pale flowers, bobbing gently
+function teratai(root, dyn, cx, cz, rx, rz, y, n, r, o = {}) {
+  const pad = new THREE.CircleGeometry(0.32, 18, 0.25, TAU - 0.5); pad.rotateX(-Math.PI / 2);
+  const pm = new THREE.MeshStandardMaterial({ color: o.pad || '#4f8a3c', roughness: 0.55, side: THREE.DoubleSide });
+  const fm = new THREE.MeshStandardMaterial({ color: o.flower || '#fbe6ee', roughness: 0.5, emissive: o.glow || '#000000', emissiveIntensity: o.glow ? 1.4 : 0 });
+  const items = [];
+  for (let i = 0; i < n; i++) {
+    const a = r() * TAU, d = 0.35 + r() * 0.55, g = group(root, [cx + Math.cos(a) * rx * d, y, cz + Math.sin(a) * rz * d]);
+    const k = 2 + Math.floor(r() * 4); for (let j = 0; j < k; j++) { const p = mesh(pad, pm, g, [(r() - 0.5) * 1.2, 0.005 * j, (r() - 0.5) * 1.2], [0, r() * TAU, 0], [0.6 + r() * 0.8, 1, 0.6 + r() * 0.8], false); p.receiveShadow = true; }
+    if (i % 2 === 0 || o.glow) { const f = group(g, [(r() - 0.5) * 0.6, 0.03, (r() - 0.5) * 0.6]); for (let j = 0; j < 8; j++) { const pt = mesh(new THREE.SphereGeometry(0.06, 8, 6), fm, f, [Math.cos(j / 8 * TAU) * 0.06, 0.05, Math.sin(j / 8 * TAU) * 0.06], [Math.cos(j / 8 * TAU) * 0.6, 0, -Math.sin(j / 8 * TAU) * 0.6], [0.6, 0.5, 1.6], false); pt.rotation.y = -j / 8 * TAU; } mesh(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshStandardMaterial({ color: '#f5c542', emissive: o.glow ? '#ffb030' : '#000', emissiveIntensity: o.glow ? 2 : 0 }), f, [0, 0.07, 0]); }
+    items.push(g);
+  }
+  dyn.push((t) => items.forEach((g, i) => { g.position.y = y + Math.sin(t * 0.9 + i) * 0.01; g.rotation.y = Math.sin(t * 0.2 + i) * 0.1; }));
+  return items;
 }
 // stepping stones / flagstone path along a polyline
 function jalanBatu(root, pts, w = 1.2, o = {}) {
@@ -510,8 +525,12 @@ export function buildAlam(scene, cfg = {}) {
     groundAt = g;
     
     const lw = mesh(pond.clone().scale(1.02, 1, 1.04), new THREE.MeshStandardMaterial({ color: '#59783e', roughness: 1 }), root, [pondC[0], -0.02, pondC[1]], [0, 0, 0], [1, 1, 1], false); lw.visible = false;
-    const wv = air(root, pond.clone(), { color: '#4f7468', opacity: 0.95, y: -0.06, rep: 3, flow: 0.4 }); dyn.push(wv);
+    const bedT = stoneTex(); const bed = mesh(pond.clone().scale(1.04, 1, 1.06), new THREE.MeshStandardMaterial({ map: bedT, color: '#b9a888', roughness: 1 }), root, [pondC[0], -0.72, pondC[1]], [0, 0, 0], [1, 1, 1], false); bed.receiveShadow = true;
+    const wv = air(root, pond.clone(), { color: '#6fb3c2', opacity: 0.62, y: -0.06, rep: 5, flow: 0.4, clear: true }); dyn.push(wv);
     root.children[root.children.length - 1].position.set(pondC[0], -0.3, pondC[1]);
+    teratai(root, dyn, pondC[0], pondC[1], 12, 6.4, -0.29, 14, r);
+    for (let i = 0; i < 46; i++) { const a = r() * TAU, x = pondC[0] + Math.cos(a) * 13.4 * (1 + r() * 0.06), z = pondC[1] + Math.sin(a) * 7.3 * (1 + r() * 0.06); if (z > -4.2 && Math.abs(x) < 4) continue; mesh(new THREE.DodecahedronGeometry(0.2 + r() * 0.35, 1), new THREE.MeshStandardMaterial({ map: stoneTex(), color: '#a39b8c', roughness: 0.9 }), root, [x, -0.25, z], [r(), r(), r()], [1.4, 0.6, 1.1]); }
+    rumput(root, 600, (rr) => { const a = rr() * TAU, x = pondC[0] + Math.cos(a) * 12.8, z = pondC[1] + Math.sin(a) * 6.9; return z > -5 ? null : [x, -0.3, z]; }, { h: 0.7, seed: 31 });
     // bank edge: slight dark lip of earth
     
     pohon(root, 4.2, -3.2, 1.5, 'willow', 4); pohon(root, -6.5, -2.5, 1.4, 'rindang', 3);
@@ -552,3 +571,5 @@ export function buildAlam(scene, cfg = {}) {
 }
 // for other places: let their trees and gardens share the wind
 export const windTick = (t) => { WIND.value = t; };
+// shared with fantasi.js (fantasy worlds and the night fair)
+export { lawn, hills, gunung, air, teratai, jalanBatu, bangku, kupu, kelopakJatuh, stoneTex, lawnTex, leafMat };
