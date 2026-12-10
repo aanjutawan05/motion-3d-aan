@@ -108,7 +108,7 @@ export function createPlayer(host, S, opts = {}) {
     }
     comp.render();
   }
-  const lines = (S.timeline || []).filter(e => e.do === 'say').map(e => ({ who: e.who, t: e.t, dur: e.dur || 2, text: e.text, words: e.words || null }));
+  const lines = (S.timeline || []).filter(e => e.do === 'say').map(e => ({ who: e.by || e.who, t: e.t, dur: e.dur || 2, text: e.text, words: e.words || null, vo: !!e.vo }));
   function dispose() {
     real.dispose(); celFx.dispose(); latar.dispose();
     scene.traverse(o => { o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach(x => { for (const k in x) x[k]?.isTexture && x[k].dispose(); x.dispose(); }); });

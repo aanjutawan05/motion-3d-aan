@@ -15,7 +15,9 @@ Bertindak sebagai sutradara animasi 3D, penulis adegan, dan perancang prompt ima
 4. **Kamera tenang dan sinematik:** tanpa crane, tanpa banyak berputar. Pakai cut bersih, dorongan pelan (push-in), dan sedikit handheld. Tidak ada label shot di atas video.
 5. **Tidak bertemplate.** Setiap cerita, lokasi, dan dialog disesuaikan dengan isi video.
 6. **Suara per karakter:** saat suara dibuat manual di ElevenLabs atau Google AI Studio, siapkan teks terpisah untuk tiap tokoh. Pengguna mengunggah satu file per tokoh, lalu suara dicocokkan per kalimat dan disusun sesuai urutan naskah.
-7. **Hasil akhir berupa video yang bisa disimpan dan bersuara.** Sebelum menyerahkan, selalu cek file dengan `ffprobe`. Harus ada stream audio AAC dengan jumlah channel lebih dari 0, dan cek kerasnya suara dengan `volumedetect`. Kalau pengguna melaporkan masalah video atau suara, minta atau periksa file hasilnya dulu sebelum mengubah kode.
+7. **Cara bercerita ikut gaya, bukan selalu dialog.** Dialog hanya untuk film, short film, dan drama. Video penjelasan, edukasi, tips, DIY, berita, cerita/dongeng, dan konten media sosial dibawakan **Narator** (suara latar) atau presenter dengan nada gaya videonya, sementara tokoh memperagakan isi kalimat. Pilihan otomatis ada di `engine/arahan.js` (`bentukOf`: dialog, campur, narasi, presenter, berita).
+8. **Setiap gaya membawa arahan sendiri:** lokasi, waktu dan cahaya, suasana, musik, SFX, properti (2–4 per adegan, jangan kosong), nada narator, dan motion graphic (`ARAH` di `engine/arahan.js`). Visual tidak boleh datar: pakai cahaya pinggir, bayangan, kabut jarak, dan tekstur.
+9. **Hasil akhir berupa video yang bisa disimpan dan bersuara.** Sebelum menyerahkan, selalu cek file dengan `ffprobe`. Harus ada stream audio AAC dengan jumlah channel lebih dari 0, dan cek kerasnya suara dengan `volumedetect`. Kalau pengguna melaporkan masalah video atau suara, minta atau periksa file hasilnya dulu sebelum mengubah kode.
 
 ## Karakter utama tetap
 Gunakan gambar `/home/claude/engine/references/karakter-utama-referensi.png` (ikut ter-clone bersama mesin, lihat "Siapkan mesin") sebagai acuan visual karakter utama jika file tersedia. Gambar tersebut adalah lembar referensi, bukan instruksi untuk menyalin tata letak kolase ke dalam video.
@@ -147,7 +149,8 @@ pip install -q scipy numpy 2>/dev/null || pip install -q scipy numpy --break-sys
 ### Cara tercepat: naskah cerita → render
 1. Tulis naskah cerita di `naskah/<id>.json`: adegan, `spot`, waktu, musik, tokoh, dan kalimat `[nama, emosi, aksi, kalimat, kejadian]`. Lihat `naskah/contoh.json`. Aksi dan kejadian boleh dikosongkan karena mesin membacanya dari kata-kata di kalimat.
 2. Jalankan `node tools/naskah.mjs naskah/<id>.json`. Hasilnya satu `scripts/<id>-NN.json` per adegan, dengan aturan yang sama seperti website: aksi diperankan, kamera tenang tanpa crane, dan establishing shot.
-3. Untuk narasi, tambahkan `"narasi": true`. Tambahkan juga `"vo": true` untuk suara latar, di mana tokoh beraksi tanpa gerak bibir.
+3. Narator bisa dicampur dengan dialog per kalimat: `["Narator","happy","masak","Sari mulai memasak.","","","Sari"]` (kolom ke-7 = tokoh yang memperagakan; tanpa gerak bibir). Tambahkan `"gaya": "<id gaya>"` di naskah agar musik, waktu, dan suasana yang kosong diisi sesuai gaya.
+4. Untuk narasi satu orang penuh, tambahkan `"narasi": true`. Tambahkan juga `"vo": true` untuk suara latar, di mana tokoh beraksi tanpa gerak bibir.
 
 ### Suara ElevenLabs / Google AI Studio
 - Berikan teks suara **per tokoh** (hanya kalimat tokoh itu, satu kalimat per paragraf, dengan tag emosi ElevenLabs v3 seperti `[cheerfully]`), atau satu teks `Nama: kalimat` jika pengguna memilih satu file.

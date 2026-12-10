@@ -123,7 +123,7 @@ export function makeLatar({ scene, worldObjs, setId, time, centers, groundAt }) 
       add(S.box(1.2, 0.8, 0.5), pick(pal.bld), [1.6, 0.4, -RW + 0.4]);
       add(S.ball(0.25), mat('#fff2c8', { emissive: '#ffd890', emissiveIntensity: 0.9 }), [0, H - 0.4, 0]);
     } else {
-      if (kind === KOTA) { ring(14, r1 + 2, r2, (x, z) => building(x, z, 3 + r() * 4, 3 + r() * 3, 4 + r() * 12, pick(pal.bld))); ring(8, r1, r1 + 2, (x, z) => tree(x, z, 2.4 + r() * 1.5), 0.2); ring(6, r1 - 0.5, r1 + 0.5, (x, z) => lamp(x, z), 0.5); }
+      if (kind === KOTA) { ring(8, r1 + 4, r1 + 11, (x, z) => building(x, z, 3 + r() * 3, 3 + r() * 3, 3.5 + r() * 6, pick(pal.bld))); ring(18, r2 + 6, r2 + 45, (x, z) => building(x, z, 5 + r() * 6, 4 + r() * 4, 10 + r() * 26, pick(pal.bld)), 0.13); ring(8, r1, r1 + 2, (x, z) => tree(x, z, 2.4 + r() * 1.5), 0.2); ring(6, r1 - 0.5, r1 + 0.5, (x, z) => lamp(x, z), 0.5); }
       if (kind === ALAM) { ring(22, r1, r2, (x, z) => tree(x, z, 2.5 + r() * 3)); ring(7, r2, r2 + 25, (x, z) => hill(x, z, 8 + r() * 10, 4 + r() * 8)); ring(2, r1 + 3, r1 + 6, (x, z) => house(x, z, 3 + r() * 1.5), 1); }
       if (kind === PANTAI) {
         add(new THREE.PlaneGeometry(400, 200), mat(pal.sea, { roughness: 0.3 }), [0, -0.02, -R - 104], [-Math.PI / 2, 0, 0]).castShadow = false;
@@ -222,7 +222,9 @@ export function makeLatar({ scene, worldObjs, setId, time, centers, groundAt }) 
     saved = { bg: scene.background, fog: scene.fog ? { c: scene.fog.color.clone(), n: scene.fog.near, f: scene.fog.far } : null, vis: worldObjs.map(o => o.visible) };
     worldObjs.forEach(o => { o.visible = false; });
     scene.background = g.userData.skyCol.clone();
-    if (scene.fog) { scene.fog.color.set(g.userData.fog); scene.fog.near = 40; scene.fog.far = familyOf(id) === 'liat' ? 120 : 220; }
+    // aerial perspective: things further away fade into the sky colour, so the place reads in layers (near, middle, far)
+    // instead of one flat backdrop; paper and line styles keep their clean page
+    if (scene.fog) { const fam = familyOf(id), flatPage = fam === 'garis' || fam === 'kertas' || fam === 'wayang'; scene.fog.color.set(g.userData.fog); scene.fog.near = flatPage ? 40 : g.userData.R + 6; scene.fog.far = flatPage ? 220 : fam === 'liat' ? 70 : g.userData.R + 85; }
     g.visible = true; active = g; activeId = id;
     if (g.userData.wy) { saved.suns = []; scene.traverse(o => { if (o.isDirectionalLight && o.castShadow) { saved.suns.push(o); o.castShadow = false; } }); }
   }

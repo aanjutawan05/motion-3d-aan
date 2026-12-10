@@ -19,7 +19,10 @@ export function buildLighting(scene, time = 'morning') {
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
   scene.add(sun); scene.add(sun.target);
   const fill = new THREE.DirectionalLight(time === 'night' ? '#ffcf9a' : '#ffe7d0', time === 'night' ? 1.2 : 0.85); scene.add(fill); scene.add(fill.target);
-  const rim = new THREE.DirectionalLight('#ffffff', 0.0); scene.add(rim); scene.add(rim.target);
+  // rim (back) light: a thin bright edge on hair and shoulders separates the characters from the background, so the
+  // picture reads in depth instead of flat; colour follows the time of day (warm sun, cool moon)
+  const RIM = { morning: ['#ffd9a8', 1.6], noon: ['#fff6e6', 1.2], sunset: ['#ffb070', 2.0], night: ['#8fb4ff', 1.8] }[time] || ['#ffffff', 1.3];
+  const rim = new THREE.DirectionalLight(RIM[0], RIM[1]); scene.add(rim); scene.add(rim.target);
   const [top, mid, hor] = L.sky;
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
@@ -45,6 +48,7 @@ export function buildLighting(scene, time = 'morning') {
     update(focus, camPos) {
       sun.position.copy(focus.clone().add(SUN.clone().multiplyScalar(80))); sun.target.position.copy(focus);
       const fd = camPos.clone().sub(focus).setY(0).normalize();
+      rim.position.copy(focus.clone().sub(fd.clone().multiplyScalar(8)).add(V(fd.z * 3, 5, -fd.x * 3))); rim.target.position.copy(focus);
       fill.position.copy(focus.clone().add(fd.multiplyScalar(10)).add(V(0, 4, 0))); fill.target.position.copy(focus);
       sky.position.copy(camPos);
     },

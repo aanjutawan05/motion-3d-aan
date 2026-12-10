@@ -118,7 +118,7 @@ const withMove = (id, g) => Object.assign({}, P[id] || {}, MOVE[g] || {});
 
 const FRAG = `
 uniform sampler2D tDiffuse; uniform vec2 res; uniform float time; uniform float bars;
-uniform float zoom, sat, con, bri, sepia, tintAmt, post, palAmt, edge, lineOnly, paper, halftone, halfCell, hatch, dith, grain, scan, vign, pix, chroma, blur, tilt, wob, flick, frame, jitter, glow, glowEdge, invert, thermal, grid, scratch, ghost, circle, ripple, rippleAge;
+uniform float shade, zoom, sat, con, bri, sepia, tintAmt, post, palAmt, edge, lineOnly, paper, halftone, halfCell, hatch, dith, grain, scan, vign, pix, chroma, blur, tilt, wob, flick, frame, jitter, glow, glowEdge, invert, thermal, grid, scratch, ghost, circle, ripple, rippleAge;
 uniform vec3 tint, palA, palB, palC, edgeCol, paperCol;
 varying vec2 vUv;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -151,6 +151,9 @@ void main(){
   if (thermal > 0.0) c = mix(c, therm(clamp(L * 1.1, 0.0, 1.0)), thermal);
   if (palAmt > 0.0) c = mix(c, grad3(clamp(lum(c), 0.0, 1.0)), palAmt);
   if (post > 0.0) c = floor(c * post + 0.5) / post;
+  // keep depth: posterizing and palettes flatten light and shadow; give back some of the original shading so faces,
+  // folds and distance still read (shade = how much), then a fine paper/film tooth so no area is a dead flat fill
+  if (shade > 0.0) { float Lc = lum(c); c *= mix(1.0, clamp((L + 0.06) / (Lc + 0.06), 0.55, 1.6), shade); c += (hash(gl_FragCoord.xy * 0.5 + 3.1) - 0.5) * 0.035 * shade; }
   vec2 fc = gl_FragCoord.xy;
   if (halftone > 0.0) { float ang = 0.785; vec2 q = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * fc / halfCell; vec2 cell = fract(q) - 0.5; float rad = sqrt(clamp(1.0 - lum(c), 0.0, 1.0)) * 0.62; float dot_ = 1.0 - smoothstep(rad - 0.08, rad + 0.08, length(cell)); c = mix(c, mix(vec3(1.0, 0.98, 0.94), c * 0.35, dot_), halftone); }
   if (hatch > 0.0) { float h = 1.0; float v = lum(c); if (v < 0.75 && mod(fc.x + fc.y, 7.0) < 1.2) h = 0.25; if (v < 0.5 && mod(fc.x - fc.y, 7.0) < 1.2) h = 0.2; if (v < 0.3 && mod(fc.x, 5.0) < 1.0) h = 0.15; c = mix(c, c * h + (1.0 - h) * 0.0, hatch * 0.8); }
@@ -175,7 +178,7 @@ void main(){
   if (bars > 0.0 && (vUv.y < bars || vUv.y > 1.0 - bars)) c = vec3(0.0);   // cinematic letterbox (video mode)
   gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
-const KEYS = ['zoom', 'sat', 'con', 'bri', 'sepia', 'tintAmt', 'post', 'palAmt', 'edge', 'lineOnly', 'paper', 'halftone', 'halfCell', 'hatch', 'dith', 'grain', 'scan', 'vign', 'pix', 'chroma', 'blur', 'tilt', 'wob', 'flick', 'frame', 'jitter', 'glow', 'glowEdge', 'invert', 'thermal', 'grid', 'scratch', 'ghost', 'circle', 'ripple'];
+const KEYS = ['shade', 'zoom', 'sat', 'con', 'bri', 'sepia', 'tintAmt', 'post', 'palAmt', 'edge', 'lineOnly', 'paper', 'halftone', 'halfCell', 'hatch', 'dith', 'grain', 'scan', 'vign', 'pix', 'chroma', 'blur', 'tilt', 'wob', 'flick', 'frame', 'jitter', 'glow', 'glowEdge', 'invert', 'thermal', 'grid', 'scratch', 'ghost', 'circle', 'ripple'];
 const DEF = { sat: 1, con: 1, halfCell: 6 };
 export function makeStylePass(W, H) {
   const uniforms = { tDiffuse: { value: null }, res: { value: new THREE.Vector2(W, H) }, time: { value: 0 }, tint: { value: V3('#ffffff') }, palA: { value: V3('#000000') }, palB: { value: V3('#808080') }, palC: { value: V3('#ffffff') }, edgeCol: { value: V3('#000000') }, paperCol: { value: V3('#ffffff') } };
@@ -188,6 +191,8 @@ export function makeStylePass(W, H) {
     pass.enabled = (!!id && id !== 'asli') || ['goyang', 'film', 'napas', 'mimpi', 'patah'].includes(gerak); U.time.value = t || 0;
     if (cur === key) return; cur = key;
     for (const k of KEYS) U[k].value = (k === 'halftone' ? p.half : p[k]) ?? DEF[k] ?? 0;
+    // styles that flatten colour (posterize, palette, dither) get some depth back unless they set shade themselves
+    if (p.shade == null) U.shade.value = p.lineOnly ? 0 : (p.post || p.palAmt || p.dith) ? 0.45 : 0.15;
     U.tint.value.set(p.tint || '#ffffff'); U.edgeCol.value.set(p.edgeCol || '#000000'); U.paperCol.value.set(p.paperCol || '#ffffff');
     const pal = p.pal || ['#000000', '#808080', '#ffffff']; U.palA.value.set(pal[0]); U.palB.value.set(pal[1]); U.palC.value.set(pal[2]);
     if (!p.pal && p.dith) { U.palA.value.set('#000000'); U.palC.value.set('#ffffff'); }
