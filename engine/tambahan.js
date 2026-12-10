@@ -3,6 +3,7 @@
 // content studio, bank, police station, fire station, bus terminal, basketball court, village, bakery, canteen, mosque).
 // Same contract as the other set builders: the pair stands near the origin, floors at y=0, indoor rooms are 9 x 9 m.
 // It also adds horror props (ghosts, tombstones, dead tree, coffin, pumpkin, cobweb, bats, crow, creepy doll...).
+import { kueTart, cupcake, mangkukBakso, nasiGorengPiring } from './makanan.js';
 import { THREE, RoundedBoxGeometry, M, mesh, group, rng, canvasTex } from './core.js';
 import { PROPS, TALL, FAR, SKY, chair, windowOn, frame, table } from './sets.js';
 import { buildPed, animPed } from './world.js';
@@ -212,8 +213,8 @@ export function buildExtra(scene, cfg = {}) {
     PROPS.tanaman?.(root, -4, 3.6, 0, dyn);
   } else if (kind === 'tokokue') {
     room(root, W, D, H, M('#ffffff', { map: tiles('#f6e7d8', '#efd9c4', 6), roughness: 0.6 }), '#f2d6e0');
-    const et = g0(root, 0, -3.2); box(et, 5, 0.9, 0.9, '#b07a5a', [0, 0.45, 0]); mesh(new THREE.BoxGeometry(5, 0.55, 0.9), M('#dff2ff', { transparent: true, opacity: 0.3, roughness: 0.05 }), et, [0, 1.2, 0]);
-    const r = rng(12); for (let i = 0; i < 12; i++) { const x = -2.2 + (i % 6) * 0.88, y = i < 6 ? 0.98 : 1.28; cyl(et, 0.16, 0.16, 0.12 + r() * 0.08, ['#f6d6e0', '#7a4a2a', '#f2e6c4', '#e8577a', '#ffffff'][i % 5], [x, y, 0], 16); ball(et, 0.03, '#d7263d', [x, y + 0.1, 0]); }
+    const et = g0(root, 0, -3.2); box(et, 5, 0.9, 0.9, '#b07a5a', [0, 0.45, 0]); mesh(new THREE.BoxGeometry(5, 0.55, 0.9), M('#dff2ff', { transparent: true, opacity: 0.12, roughness: 0.05, depthWrite: false }), et, [0, 1.2, 0]);
+    const r = rng(12); for (let i = 0; i < 12; i++) { const x = -2.2 + (i % 6) * 0.88, y = i < 6 ? 0.98 : 1.28; if (i % 3 === 2) for (let k = 0; k < 3; k++) cupcake(et, [x - 0.12 + k * 0.12, y - 0.06, (k % 2) * 0.1 - 0.05], 1.2, ['#ffc8d8', '#fff4ec', '#6a3a20'][k]); else kueTart(et, [x, y - 0.07, 0], 0.15, { rasa: i % 2 ? 'cokelat' : 'krim', krim: ['#fff8f0', '#ffd8e4', '#fff0c8'][i % 3] }); }
     const oven = g0(root, 3.4, -4.1); box(oven, 1.4, 1.6, 0.7, '#c9ccd2', [0, 0.8, 0], [0, 0, 0], { metalness: 0.6, roughness: 0.3 }); box(oven, 1.1, 0.6, 0.02, M('#ff9a3a', { emissive: '#ff7a1a', emissiveIntensity: 0.8 }), [0, 0.9, 0.36]);
     sign(root, 'TOKO KUE MANIS', [-0.4, 2.55, -4.46], 0, '#e8577a', '#ffffff', 2.6);
     table(root, [-2.6, 0, 2.2], '#f4f1ea'); table(root, [2.6, 0, 2.2], '#f4f1ea');
@@ -221,7 +222,7 @@ export function buildExtra(scene, cfg = {}) {
     seatChairs('#e8577a');
   } else if (kind === 'kantin') {
     room(root, W, D, H, M('#ffffff', { map: tiles('#e2dccf', '#d4cdbd', 6), roughness: 0.7 }), '#f2e6c4');
-    for (let i = 0; i < 3; i++) { const st = g0(root, -3 + i * 3, -3.8); box(st, 2.4, 1.0, 0.8, ['#3a8ad6', '#e9b44c', '#6b8f5a'][i], [0, 0.5, 0]); box(st, 2.6, 0.08, 1.2, '#f2f2f0', [0, 2.3, 0.2]); sign(st, ['BAKSO', 'NASI GORENG', 'ES TEH'][i], [0, 2.55, 0.6], 0, ['#1f4f8a', '#b0761a', '#3e6a2a'][i], '#ffffff', 1.8); for (let j = 0; j < 4; j++) cyl(st, 0.1, 0.08, 0.1, '#f4f1ea', [-0.8 + j * 0.5, 1.05, 0.1], 12); }
+    for (let i = 0; i < 3; i++) { const st = g0(root, -3 + i * 3, -3.8); box(st, 2.4, 1.0, 0.8, ['#3a8ad6', '#e9b44c', '#6b8f5a'][i], [0, 0.5, 0]); box(st, 2.6, 0.08, 1.2, '#f2f2f0', [0, 2.3, 0.2]); sign(st, ['BAKSO', 'NASI GORENG', 'ES TEH'][i], [0, 2.55, 0.6], 0, ['#1f4f8a', '#b0761a', '#3e6a2a'][i], '#ffffff', 1.8); for (let j = 0; j < 4; j++) { if (i === 0) mangkukBakso(st, [-0.8 + j * 0.5, 1.0, 0.1], 0.1, j); else if (i === 1) nasiGorengPiring(st, [-0.8 + j * 0.5, 1.0, 0.1], 0.12, j); else { const gl = cyl(st, 0.045, 0.04, 0.14, M('#c8803a', { transparent: true, opacity: 0.8, roughness: 0.1 }), [-0.8 + j * 0.5, 1.07, 0.1], 12); } } }
     for (const [x, z] of [[-2.4, 0.4], [2.4, 0.4], [-2.4, 2.8], [2.4, 2.8]]) { box(root, 1.8, 0.05, 0.8, '#c9a27a', [x, 0.72, z]); for (const sx of [-0.8, 0.8]) box(root, 0.05, 0.72, 0.7, '#555', [x + sx, 0.36, z]); for (const dz of [-0.6, 0.6]) box(root, 1.8, 0.05, 0.3, '#8a6a4a', [x, 0.45, z + dz]); }
     people(root, [[-2.4, 1.1, Math.PI], [2.4, 3.5, Math.PI]], dyn);
     ceilLight(-2, 0); ceilLight(2, 0);

@@ -45,7 +45,8 @@ const SHAPES = {
 };
 
 export function makeLatar({ scene, worldObjs, setId, time, centers, groundAt }) {
-  const kind = kindOf(setId), night = time === 'night', dusk = time === 'evening' || time === 'sore';
+  const kind = kindOf(setId), night = time === 'night', dusk = time === 'sunset' || time === 'evening', sore = time === 'afternoon' || time === 'sore', pagi = time === 'morning';
+  const awanCol = night ? '#4a5578' : dusk ? '#ffb48a' : sore ? '#fff0d0' : pagi ? '#fff6ec' : '#ffffff';   // painted clouds take the hour's colour too
   const built = new Map();   // style id -> group
   let active = null, activeId = '', saved = null;
   const tmp = new THREE.Vector3();
@@ -65,7 +66,7 @@ export function makeLatar({ scene, worldObjs, setId, time, centers, groundAt }) 
     const pick = (a) => a[Math.floor(r() * a.length) % a.length];
     const bob = []; const facing = []; let update = null; let wy = null;
     const bg = k.paper || (k.shade === 'holo' ? '#03070d' : k.shade === 'silhouette' && fam !== 'wayang' ? '#0a0610' : pal.sky);
-    const skyCol = new THREE.Color(bg); if (!k.paper && k.shade !== 'holo') { if (night) skyCol.multiplyScalar(0.22).lerp(new THREE.Color('#0c1430'), 0.5); else if (dusk) skyCol.lerp(new THREE.Color('#f0a070'), 0.35); }
+    const skyCol = new THREE.Color(bg); if (!k.paper && k.shade !== 'holo') { if (night) skyCol.multiplyScalar(0.22).lerp(new THREE.Color('#0c1430'), 0.5); else if (dusk) skyCol.lerp(new THREE.Color('#f0a070'), 0.35); else if (sore) skyCol.lerp(new THREE.Color('#f6d29a'), 0.18); else if (pagi) skyCol.lerp(new THREE.Color('#ffe4c8'), 0.12); }
     const ring = (n, r1, r2, fn, skip = 0) => { for (let i = 0; i < n; i++) { const a = (i + r() * 0.6) / n * Math.PI * 2 + skip; const d = r1 + r() * (r2 - r1); fn(Math.sin(a) * d, Math.cos(a) * d, a, i); } };
 
     // ---------- generic pieces, drawn with the family's shapes ----------
@@ -135,8 +136,32 @@ export function makeLatar({ scene, worldObjs, setId, time, centers, groundAt }) 
         ring(6, r2 + 4, r2 + 30, (x, z) => hill(x, z, 12 + r() * 10, 10 + r() * 10, fam === 'garis' ? null : '#6a8a5a'));
         ring(3, r1 + 4, r1 + 8, (x, z) => house(x, z, 2.6)); ring(6, r1, r2, (x, z) => tree(x, z, 3 + r() * 2), 0.4);
       }
+      // a painted sky dome: the hour's gradient with soft brushed clouds, so painted styles get a real sky, not a flat colour
+      if (fam !== 'maneken' && fam !== 'wayang' && k.shade !== 'holo' && k.shade !== 'silhouette') {
+        const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const c2 = cv.getContext('2d');
+        const hourTop = night ? '#0e1838' : dusk ? '#5a6ab0' : sore ? '#6a9ad0' : pagi ? '#7ab0e4' : '#5a9ae0', hourLow = night ? '#2a3260' : dusk ? '#ffa070' : sore ? '#ffe0a8' : pagi ? '#ffe8d0' : '#cfe6f6';
+        const tone = (h, f) => '#' + new THREE.Color(bg).lerp(new THREE.Color(h), f).getHexString();
+        const mix = k.paper ? 0.72 : 0.8, top = tone(hourTop, mix + 0.08), low = tone(hourLow, mix);
+        const gr = c2.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, top); gr.addColorStop(0.55, tone(hourTop, mix * 0.7)); gr.addColorStop(0.88, low); gr.addColorStop(1, low); c2.fillStyle = gr; c2.fillRect(0, 0, 1024, 512);
+        if (dusk) { const sg = c2.createRadialGradient(300, 450, 10, 300, 450, 300); sg.addColorStop(0, 'rgba(255,214,140,.85)'); sg.addColorStop(1, 'rgba(255,170,110,0)'); c2.fillStyle = sg; c2.fillRect(0, 0, 1024, 512); }
+        if (night) for (let i = 0; i < 260; i++) { c2.fillStyle = `rgba(255,250,230,${0.3 + r() * 0.7})`; const z = r() * 1.6 + 0.4; c2.fillRect(r() * 1024, r() * 400, z, z); }
+        const ac = new THREE.Color(awanCol), shade = '#' + ac.clone().multiplyScalar(night ? 0.7 : 0.82).lerp(new THREE.Color(top), 0.25).getHexString();
+        for (let i = 0; i < (night ? 7 : 16); i++) {   // each cloud: a darker belly, then many soft dabs of light on top
+          const cx0 = r() * 1024, cy0 = 270 + r() * 170, w = (70 + r() * 120) * (1.3 - (cy0 - 270) / 400);
+          for (const [col, dy, al] of [[shade, 8, 0.55], ['#' + ac.getHexString(), -4, 0.7]]) for (let j = 0; j < 14; j++) {
+            const x = cx0 + (r() - 0.5) * w, y = cy0 + dy + (r() - 0.5) * w * 0.18 - Math.max(0, 1 - Math.abs(x - cx0) / w * 2) * 14, rr = 10 + r() * w * 0.22;
+            for (const xo of [-1024, 0, 1024]) { const g2 = c2.createRadialGradient(x + xo, y, 1, x + xo, y, rr); g2.addColorStop(0, col); g2.addColorStop(1, col + '00'); c2.globalAlpha = al; c2.fillStyle = g2; c2.beginPath(); c2.ellipse(x + xo, y, rr * 1.5, rr, 0, 0, Math.PI * 2); c2.fill(); }
+          }
+          c2.globalAlpha = 1;
+        }
+        if (k.paper) { c2.globalAlpha = 0.08; for (let i = 0; i < 900; i++) { c2.strokeStyle = r() < 0.5 ? '#ffffff' : '#000000'; c2.beginPath(); const x = r() * 1024, y = r() * 512; c2.moveTo(x, y); c2.lineTo(x + 6 + r() * 10, y - 3 - r() * 4); c2.stroke(); } c2.globalAlpha = 1; }   // crayon/paper grain
+        const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(150, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, fog: false, depthWrite: false }));
+        dome.renderOrder = -10; dome.userData.noLine = true; dome.userData.keepMat = true; dome.castShadow = dome.receiveShadow = false; root.add(dome);
+        skyCol.set(low);
+      }
       // sky pieces: clouds (and the storybook sun)
-      if (!night && fam !== 'maneken' && k.shade !== 'holo') ring(fam === 'anime' ? 7 : 5, 60, 90, (x, z) => { const g = new THREE.Group(); g.position.set(x, 26 + r() * 14, z); root.add(g); const n = fam === 'anime' ? 7 : 4; for (let i = 0; i < n; i++) { const m = add(S.ball(3 + r() * 3), '#ffffff', [(r() - 0.5) * 10, r() * 3 + (fam === 'anime' ? i * 0.6 : 0), (r() - 0.5) * 4], null, null, g); m.castShadow = false; m.userData.noLine = true; } });
+      if (fam !== 'maneken' && k.shade !== 'holo') ring(night ? 4 : fam === 'anime' ? 7 : 5, 60, 90, (x, z) => { const g = new THREE.Group(); g.position.set(x, 26 + r() * 14, z); root.add(g); const n = fam === 'anime' ? 7 : 4; for (let i = 0; i < n; i++) { const m = add(S.ball(3 + r() * 3), awanCol, [(r() - 0.5) * 10, r() * 3 + (fam === 'anime' ? i * 0.6 : 0), (r() - 0.5) * 4], null, null, g); m.castShadow = false; m.userData.noLine = true; } });
       if ((fam === 'dongeng' || fam === 'karet') && !night) { const s = add(S.ball(5), mat('#ffd84a', { emissive: '#ffb830', emissiveIntensity: 0.6 }), [40, 45, -70]); s.castShadow = false; bob.push(s); }
       if (fam === 'anime' && kind !== PANTAI) {   // utility poles and sagging wires
         const poles = []; for (let i = 0; i < 6; i++) { const x = -20 + i * 8, z = -(R + 3); const g = new THREE.Group(); g.position.set(x, 0, z); root.add(g); add(S.post(0.13, 8), '#6a6a6a', [0, 4, 0], null, null, g); add(S.box(1.6, 0.12, 0.12), '#5a5a5a', [0, 7.5, 0], null, null, g); poles.push(x); }

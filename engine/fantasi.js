@@ -29,7 +29,7 @@ function langit(root, o = {}) {
     g.fillStyle = hor; g.fillRect(0, H * 0.52, W, H);
     if (o.nebula) for (let i = 0; i < 40; i++) { const x = r() * W, y = r() * H * 0.4, rr = 60 + r() * 160, c = g.createRadialGradient(x, y, 0, x, y, rr); c.addColorStop(0, o.nebula[i % o.nebula.length]); c.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 0.18; g.fillStyle = c; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); g.globalAlpha = 1; }
     if (o.swirl) {   // thick oil-paint strokes following a few vortices
-      const vort = [[0.12, 0.22, 1], [0.32, 0.3, -1], [0.55, 0.18, 1], [0.78, 0.28, -1], [0.95, 0.2, 1]].map(([u, v, s]) => [u * W, v * H, s]);
+      const vort = [[0.08, 0.36, 1], [0.24, 0.3, -1], [0.42, 0.38, 1], [0.6, 0.32, -1], [0.78, 0.37, 1], [0.93, 0.3, -1]].map(([u, v, s]) => [u * W, v * H, s]);
       const pal = ['#1b2f8f', '#2c4fb8', '#3f6fd6', '#6a9be8', '#9cc6f2', '#cfe3f7', '#5a3fa8', '#24308a', '#f0e6a8'];
       for (let i = 0; i < 26000; i++) {
         let x = r() * W, y = r() * H * 0.5; const c = pal[Math.floor(r() * (i % 9 === 0 ? 9 : 8))]; g.strokeStyle = c; g.lineWidth = 3 + r() * 5; g.globalAlpha = 0.55 + r() * 0.4; g.beginPath(); g.moveTo(x, y);
@@ -48,7 +48,7 @@ function langit(root, o = {}) {
     if (o.rainbow) { const [u, v] = o.rainbow; ['#ff5a5a', '#ffa64a', '#ffe85a', '#6ade6a', '#5ab0ff', '#8a6aff'].forEach((c, k) => { g.strokeStyle = c; g.globalAlpha = 0.28; g.lineWidth = 9; g.beginPath(); g.arc(u * W, v * H, 260 - k * 9, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }); g.globalAlpha = 1; }
   });
   t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(300, 48, 24), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false }));
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(300, 48, 24), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: true }));   // writes depth so the physical sky of the realistic style cannot paint over it
   dome.renderOrder = -10; dome.rotation.y = o.rot || 0; root.add(dome);
   if (o.moon) {   // a moon with a halo, in front of the dome
     const [az, el, sz] = o.moon; const p = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(280);
