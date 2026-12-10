@@ -1,7 +1,7 @@
 // wayang-kulit.js — a proper flat wayang kulit puppet: carved, painted leather parts (canvas textures with punched
 // holes) hung on the same 3D rig, so every gesture, walk and nod the director gives still plays. Each frame the
 // puppet is turned to show its profile to the camera, pressed flat, and its arms are folded into the picture plane.
-import { THREE } from './core.js';
+import { THREE, noise1 } from './core.js';
 
 const ink = '#2a1206', gold = '#d6a12c', gold2 = '#f3cf6a', dark = '#1a0c04';
 const shade = (hex, f) => { const c = new THREE.Color(hex); if (f > 0) c.lerp(new THREE.Color('#fff'), f); else c.multiplyScalar(1 + f); return '#' + c.getHexString(); };
@@ -125,7 +125,7 @@ function plane(k, tex, parent, w, h, cx, cy, x = 0) {
   const mat = new THREE.MeshStandardMaterial({ map: tex.map, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.62, metalness: 0.05 });
   mat.userData = { mask: tex.mask };
   const g = new THREE.PlaneGeometry(w, h); g.translate((0.5 - cx) * w, (cy - 0.5) * h, 0);
-  const m = k.A(g, mat, parent, [x, 0, 0], [0, Math.PI / 2, 0]); m.userData.keepMat = true; m.castShadow = false; return m;
+  const m = k.A(g, mat, parent, [x, 0, 0], [0, Math.PI / 2, 0]); m.userData.keepMat = true; m.castShadow = true; return m;   // the blencong throws the carving onto the kelir
 }
 
 export function buildWayang(ch, k, I, face) {
@@ -154,8 +154,8 @@ export function buildWayang(ch, k, I, face) {
   });
   // every frame: show the profile to the camera, press flat, fold the arms into the picture plane
   const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), v = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0), wp = new THREE.Vector3();
-  let side = 0;
-  ch.flatRig = (camPos) => {
+  let side = 0; const rest = new THREE.Quaternion();
+  ch.flatRig = (camPos, S = {}, t = 0) => {
     const r = ch.root, yaw = r.rotation.y; r.getWorldPosition(wp);
     const a = Math.atan2(camPos.x - wp.x, camPos.z - wp.z);
     const d = (u) => Math.abs(Math.atan2(Math.sin(u - yaw), Math.cos(u - yaw)));
@@ -171,6 +171,14 @@ export function buildWayang(ch, k, I, face) {
       const nUp = fold(qUp), nLo = fold(qLo);
       A.up.quaternion.copy(nUp); A.lo.quaternion.copy(qa.copy(nUp).invert().multiply(nLo));
     }
+    // held up by the dalang: a puppet does not step, it glides on its rod with a little hop, leans into the walk,
+    // trembles on stressed words and drifts while it waits
+    const W = (S.w || 0) * (1 - (S.ride || 0)), sit = S.sit || 0, em = S.emph || 0, sd = ch.id ? ch.id.length * 1.7 : 1;
+    for (const l of ch.legs) { l.th.quaternion.slerp(rest, W * 0.85); l.sn.quaternion.slerp(rest, W * 0.85); }
+    const ph = (S.s || 0) * 2.4;
+    r.position.y += (Math.abs(Math.sin(ph)) * 0.07 * W + noise1(t * 0.45, sd) * 0.012 * (1 - W) + em * 0.018 * Math.abs(Math.sin(t * 11))) * s * (1 - sit);
+    ch.pelvis.rotation.x += 0.1 * W + Math.sin(ph * 2) * 0.03 * W + noise1(t * 0.35, sd + 2) * 0.03 * (1 - W) + em * Math.sin(t * 9.5) * 0.04;
+    ch.head.rotation.x += em * 0.06 * Math.sin(t * 7.3 + 1);
   };
   ch.unflat = () => { const s = ch.root.scale.y; ch.root.scale.set(s, s, s); };
   return { head: 1, eye: 1, h: 1.08 };

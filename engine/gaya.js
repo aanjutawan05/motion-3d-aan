@@ -25,7 +25,7 @@ const P = {
   'coretan': { lineOnly: 1, edgeCol: '#111111', paperCol: '#ffffff', step: 10 }, 'sketsa-digital': { edge: 0.85, edgeCol: '#222', paper: 0.3, paperCol: '#ffffff', sat: 0.85 },
   'spidol': { post: 5, edge: 0.7, edgeCol: '#151515', paper: 0.45, paperCol: '#fffdf6', sat: 1.2 },
   // Tradisi
-  'tinta': { sat: 0, blur: 0.45, edge: 0.55, edgeCol: '#141414', paper: 0.6, paperCol: '#f1ead8', post: 5 }, 'wayang': { pal: ['#120c08', '#a8401a', '#f2b45a'], palAmt: 1, post: 2, con: 2, vign: 0.5, step: 12 },
+  'tinta': { sat: 0, blur: 0.45, edge: 0.55, edgeCol: '#141414', paper: 0.6, paperCol: '#f1ead8', post: 5 }, 'wayang': { pal: ['#120c08', '#a8401a', '#f2b45a'], palAmt: 0.5, post: 6, con: 1.35, sat: 1.3, vign: 0.55, step: 12, grain: 0.08 },
   'cetak-jepang': { post: 6, edge: 0.75, edgeCol: '#2a2420', paper: 0.5, paperCol: '#efe2c4', sat: 0.8, pal: ['#1f3550', '#b5482a', '#efe2c4'], palAmt: 0.35 },
   'gunting-merah': { pal: ['#b0141c', '#d8262e', '#f6ead2'], palAmt: 1, post: 2, step: 10 }, 'lampion': { pal: ['#2a0f05', '#d8641c', '#ffd68a'], palAmt: 0.85, post: 3, vign: 0.7, glow: 0.3 },
   // Cetak
