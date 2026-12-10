@@ -4,7 +4,7 @@
 // flat diagram, a wayang screen with its lamp, a pop-up paper theatre, an anime street with poles and big clouds,
 // a bouncing rubber-hose cartoon land, a white architect's model, a clay diorama on a table, a storybook land.
 // The realistic styles (news, old film, evidence, Horor POV 3D, Malam Lentera) keep the real-shaped places.
-import { THREE, RoundedBoxGeometry, M, rng } from './core.js';
+import { THREE, RoundedBoxGeometry, M, rng, noise1, clamp, ease } from './core.js';
 import { familyOf } from './tokoh-gaya.js';
 import { styleGroup, lookOf } from './karakter-gaya.js';
 
@@ -63,7 +63,7 @@ export function makeLatar({ scene, worldObjs, setId, time, centers, groundAt }) 
     const mats = new Map(); const mat = (c, o = {}) => { const key = c + JSON.stringify(o); if (!mats.has(key)) mats.set(key, M(c, Object.assign({ roughness: 0.85, flatShading: fam === 'lowpoly' }, o))); return mats.get(key); };
     const add = (geo, c, p, rot, sc, parent = root, o) => { const m = new THREE.Mesh(geo, typeof c === 'string' ? mat(c, o) : c); m.position.set(...p); if (rot) m.rotation.set(...rot); if (sc) m.scale.set(...sc); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
     const pick = (a) => a[Math.floor(r() * a.length) % a.length];
-    const bob = []; const facing = []; let update = null;
+    const bob = []; const facing = []; let update = null; let wy = null;
     const bg = k.paper || (k.shade === 'holo' ? '#03070d' : k.shade === 'silhouette' && fam !== 'wayang' ? '#0a0610' : pal.sky);
     const skyCol = new THREE.Color(bg); if (!k.paper && k.shade !== 'holo') { if (night) skyCol.multiplyScalar(0.22).lerp(new THREE.Color('#0c1430'), 0.5); else if (dusk) skyCol.lerp(new THREE.Color('#f0a070'), 0.35); }
     const ring = (n, r1, r2, fn, skip = 0) => { for (let i = 0; i < n; i++) { const a = (i + r() * 0.6) / n * Math.PI * 2 + skip; const d = r1 + r() * (r2 - r1); fn(Math.sin(a) * d, Math.cos(a) * d, a, i); } };
@@ -171,6 +171,17 @@ export function makeLatar({ scene, worldObjs, setId, time, centers, groundAt }) 
       add(new THREE.CylinderGeometry(0.22, 0.22, 30, 12), '#6a7a3a', [0, 0.2, 1.6], [0, 0, Math.PI / 2], null, scr).userData.keepMat = true;
       const lampM = new THREE.MeshBasicMaterial({ color: '#ffd27a' }); const lp = add(new THREE.SphereGeometry(0.3, 12, 10), lampM, [0, 4.6, R * 0.6 + 2], null, null, scr); lp.userData.keepMat = true; lp.castShadow = false;
       const pl = new THREE.PointLight('#ffb050', 30, 30, 1.6); pl.position.set(0, 4.4, R * 0.6 + 1.5); scr.add(pl);
+      // the blencong flame sits between the dalang and the puppets: it throws their carved shadows, bigger and soft, onto the kelir
+      const catcher = add(new THREE.PlaneGeometry(64, 26), new THREE.ShadowMaterial({ color: id2 === 'gunting-merah' ? '#4a0804' : '#140600', opacity: id2 === 'siluet-senja' ? 0.6 : 0.78 }), [0, 13, 0.12], null, null, scr);
+      catcher.castShadow = false; catcher.receiveShadow = true; catcher.userData.keepMat = true;
+      const spot = new THREE.SpotLight('#ffbf6a', 2.4, 0, 1.1, 0.75, 0); spot.castShadow = true; spot.shadow.mapSize.set(512, 512); spot.shadow.bias = -0.002; spot.shadow.normalBias = 0.01; spot.shadow.camera.near = 0.3; spot.shadow.camera.far = 90;
+      root.add(spot); root.add(spot.target);
+      // the gunungan (kayon): opens the scene by twirling aside, closes it by sweeping back in
+      const kayon = new THREE.Group(); root.add(kayon); kayon.visible = false;
+      const kg = new THREE.PlaneGeometry(0.62, 1); kg.translate(0, 0.5, 0);
+      const km = new THREE.Mesh(kg, new THREE.MeshStandardMaterial({ map: kayonTex(id2), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6, metalness: 0.1 })); km.castShadow = true; km.userData.keepMat = true; kayon.add(km);
+      const kr = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.005, 0.5, 6), M('#3a2410')); kr.position.y = -0.24; kr.userData.keepMat = true; kayon.add(kr);
+      wy = { spot, cloth, pl, kayon, base: 2.4 };
       const fl = add(new THREE.CircleGeometry(170, 32), new THREE.MeshBasicMaterial({ color: id2 === 'siluet-senja' ? '#f0c070' : id2 === 'gunting-merah' ? '#e8dcc8' : '#a85a20' }), [0, -0.01, 0], [-Math.PI / 2, 0, 0]); fl.userData.keepMat = true; fl.castShadow = false;   // a light floor so the figures read as shadows
     }
 
@@ -200,7 +211,7 @@ export function makeLatar({ scene, worldObjs, setId, time, centers, groundAt }) 
 
     styleGroup(root, id, parts);
     root.traverse(o => { if (o.isMesh && (o.userData.lineArt || o.userData.ink)) o.castShadow = false; });
-    root.userData = { skyCol, fog: k.shade === 'holo' ? '#03070d' : skyCol.getStyle(), bob, facing, C, R };
+    root.userData = { skyCol, fog: k.shade === 'holo' ? '#03070d' : skyCol.getStyle(), bob, facing, C, R, wy };
     root.visible = false; scene.add(root);
     return root;
   }
@@ -213,22 +224,45 @@ export function makeLatar({ scene, worldObjs, setId, time, centers, groundAt }) 
     scene.background = g.userData.skyCol.clone();
     if (scene.fog) { scene.fog.color.set(g.userData.fog); scene.fog.near = 40; scene.fog.far = familyOf(id) === 'liat' ? 120 : 220; }
     g.visible = true; active = g; activeId = id;
+    if (g.userData.wy) { saved.suns = []; scene.traverse(o => { if (o.isDirectionalLight && o.castShadow) { saved.suns.push(o); o.castShadow = false; } }); }
   }
   function disable() {
-    if (!active) return; active.visible = false;
+    if (!active) return; active.visible = false; (saved.suns || []).forEach(o => { o.castShadow = true; });
     worldObjs.forEach((o, i) => { o.visible = saved.vis[i]; });
     scene.background = saved.bg; if (scene.fog && saved.fog) { scene.fog.color.copy(saved.fog.c); scene.fog.near = saved.fog.n; scene.fog.far = saved.fog.f; }
     active = null; activeId = ''; saved = null;
   }
   // per frame: backdrops face the camera, cartoon lands bounce
   const fwd = new THREE.Vector3();
-  function frame(t, camera) {
+  function frame(t, camera, dur = 0) {
     if (!active) return; const U = active.userData; const camPos = camera.position;
     camera.getWorldDirection(fwd); fwd.y = 0; if (fwd.lengthSq() < 1e-6) fwd.set(0, 0, -1); fwd.normalize();
     const along = Math.max(2, (U.C.x - camPos.x) * fwd.x + (U.C.z - camPos.z) * fwd.z);   // the plane of the action, seen from the camera
     for (const f of U.facing) { const a = Math.atan2(-fwd.x, -fwd.z); f.g.rotation.y = a; f.g.position.set(camPos.x + fwd.x * (along + f.d) - active.position.x, 0, camPos.z + fwd.z * (along + f.d) - active.position.z); }
+    if (U.wy) wayangFrame(U.wy, t, camera, fwd, along, dur);
     if (familyOf(activeId) === 'karet') U.bob.forEach((o, i) => { const b = Math.abs(Math.sin(t * 4 + i * 0.7)); o.scale.y = 0.92 + b * 0.12; o.scale.x = o.scale.z = 1.04 - b * 0.06; });
   }
+  // wayang: the flame flickers and sways (so do the shadows), the gunungan opens and closes the scene
+  const right = new THREE.Vector3(), d3 = new THREE.Vector3();
+  function wayangFrame(W, t, camera, fwd, along, dur) {
+    const cp = camera.position, o = active.position;
+    const f = 1 + 0.1 * noise1(t * 5.5, 3) + 0.05 * noise1(t * 15, 4);
+    right.set(-fwd.z, 0, fwd.x);
+    const L = Math.max(1.2, along * 0.3);
+    W.spot.position.set(cp.x + fwd.x * L + right.x * 0.35 - o.x + noise1(t * 1.4, 5) * 0.03, 0.45 + noise1(t * 1.1, 6) * 0.025, cp.z + fwd.z * L + right.z * 0.35 - o.z + noise1(t * 1.7, 7) * 0.03);
+    W.spot.target.position.set(0, 0.8, 0);
+    W.spot.intensity = W.base * f; W.pl.intensity = 30 * f; W.cloth.material.color.setScalar(0.86 + 0.14 * f);
+    // gunungan
+    let off = null;
+    if (t < 1.25) { const u = ease((t - 0.3) / 0.9); off = { x: u * 1.3, r: -u * 0.8, q: 1 - u }; }
+    else if (dur >= 4 && t > dur - 0.95) { const v = ease((t - (dur - 0.95)) / 0.75); off = { x: -(1 - v) * 1.3, r: (1 - v) * 0.8, q: v }; }
+    const K = W.kayon; K.visible = !!off; if (!off) return;
+    camera.getWorldDirection(d3); const dist = Math.max(1.1, along * 0.55), h = 2 * dist * Math.tan(camera.fov * Math.PI / 360) * 0.94;
+    K.position.copy(cp).addScaledVector(d3, dist).sub(o); K.quaternion.copy(camera.quaternion); K.scale.setScalar(h);
+    K.translateY(-h * 0.5); K.translateX(off.x * h * 0.62);
+    K.rotateZ(off.r + off.q * Math.sin(t * 9) * 0.05);   // the dalang's hand quivers the kayon while it stands
+  }
+
   // a stool in the style's own shapes under anyone who sits (the 3D cartoon chairs are hidden with the set)
   const seats = new Map();
   function seat(id, ch, w) {
@@ -249,3 +283,26 @@ export function makeLatar({ scene, worldObjs, setId, time, centers, groundAt }) 
 
 // which styles draw their own place (all but Asli and the realistic family)
 export const ownLatar = (id) => { const f = familyOf(id); return !!f && f !== 'manusia'; };
+
+// a carved, painted gunungan (kayon): mountain-leaf outline, tree of life, gate, flames, punched holes
+function kayonTex(id) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 412; const x = c.getContext('2d');
+  const out = () => { x.beginPath(); x.moveTo(30, 404); x.bezierCurveTo(-8, 300, 20, 180, 72, 120); x.bezierCurveTo(100, 84, 118, 40, 128, 6); x.bezierCurveTo(138, 40, 156, 84, 184, 120); x.bezierCurveTo(236, 180, 264, 300, 226, 404); x.closePath(); };
+  const red = id === 'gunting-merah' ? '#c8281c' : '#8a1c10', gold = '#e2a83a', dark = '#3a1208';
+  out(); const g = x.createLinearGradient(0, 0, 0, 412); g.addColorStop(0, '#d8622a'); g.addColorStop(0.5, red); g.addColorStop(1, dark); x.fillStyle = g; x.fill();
+  x.lineWidth = 7; x.strokeStyle = gold; out(); x.stroke(); x.lineWidth = 2; x.strokeStyle = dark; out(); x.stroke();
+  // tree of life: trunk and curling branches
+  x.strokeStyle = gold; x.lineCap = 'round';
+  x.lineWidth = 7; x.beginPath(); x.moveTo(128, 300); x.lineTo(128, 40); x.stroke();
+  for (let i = 0; i < 7; i++) { const y = 270 - i * 33, w = 70 - i * 7; x.lineWidth = 4 - i * 0.3; for (const sd of [-1, 1]) { x.beginPath(); x.moveTo(128, y); x.quadraticCurveTo(128 + sd * w * 0.7, y - 30, 128 + sd * w, y - 8); x.stroke(); x.beginPath(); x.arc(128 + sd * w, y - 2, 6, 0, 7); x.stroke(); } }
+  // gate with a roof, two guardians' clubs, flames at its sides
+  x.fillStyle = '#5a2a10'; x.fillRect(92, 322, 72, 82); x.fillStyle = gold; x.fillRect(96, 326, 30, 76); x.fillRect(130, 326, 30, 76);
+  x.fillStyle = dark; x.beginPath(); x.moveTo(80, 326); x.lineTo(128, 290); x.lineTo(176, 326); x.fill(); x.strokeStyle = gold; x.lineWidth = 3; x.stroke();
+  x.fillStyle = '#2a0c04'; x.fillRect(111, 350, 4, 50); x.fillRect(141, 350, 4, 50);
+  x.fillStyle = '#f0b040'; for (const sd of [-1, 1]) { x.beginPath(); x.moveTo(128 + sd * 52, 404); x.quadraticCurveTo(128 + sd * 80, 360, 128 + sd * 60, 330); x.quadraticCurveTo(128 + sd * 70, 370, 128 + sd * 42, 404); x.fill(); }
+  // tatahan: rows of punched holes that the lamp shines through
+  x.save(); out(); x.clip(); x.globalCompositeOperation = 'destination-out';
+  for (let y = 30; y < 290; y += 11) for (let xx = 20 + (y % 22 ? 5 : 0); xx < 240; xx += 11) { if (Math.abs(xx - 128) < 9) continue; x.beginPath(); x.arc(xx, y, 2, 0, 7); x.fill(); }
+  x.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}

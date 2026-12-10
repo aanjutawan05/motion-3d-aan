@@ -77,7 +77,7 @@ export function createPlayer(host, S, opts = {}) {
     if (world.bounds) { cam.pos.x = clamp(cam.pos.x, -world.bounds, world.bounds); cam.pos.z = clamp(cam.pos.z, -world.bounds, world.bounds); }
     const shk = atm.shake(t); if (shk) cam.pos.add(shk);
     camera.position.copy(cam.pos); camera.lookAt(cam.tgt); camera.fov = cam.fov; camera.updateProjectionMatrix();
-    latar.frame(t0, camera);
+    latar.frame(t0, camera, S.duration || 30);
     for (const id of dir.ids) {
       const st = dir.charState(id, t, cast[id]);
       st.spec = withLook(st.spec, g);   // characters are drawn in the chosen style's own way
@@ -88,7 +88,7 @@ export function createPlayer(host, S, opts = {}) {
       const pa = st.pathAt; st.pathAt = (s) => { const r = pa(s); r.p.y = groundAt(r.p.x, r.p.z); return r; };
       const wy = cast[id].family === 'wayang' && cast[id].flatRig; if (wy) cast[id].unflat();
       cast[id].pose(t, st);
-      if (wy) cast[id].flatRig(camera.position);   // wayang: profile to the camera, pressed flat
+      if (wy) cast[id].flatRig(camera.position, st, t);   // wayang: profile to the camera, pressed flat
       latar.seat(id, cast[id], st.sit || 0);
     }
     world.update(t, ctx); setHairTime(t); ghosts.update(t); propsTick(t); atm.update(t); renderer.toneMappingExposure = baseExp * atm.exposure(t);
