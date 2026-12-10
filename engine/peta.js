@@ -161,7 +161,7 @@ export function buildPeta(scene, cfg = {}) {
   const colOf = (b, i) => (/^#[0-9a-f]{6}$/i.test(b.c) ? b.c : pal(A.warna.dinding, i * 7 + Math.round(Math.abs(b.p[0][0]))));
   const roofOf = (b, i) => (/^#[0-9a-f]{6}$/i.test(b.rc) ? b.rc : pal(A.warna.atap, i));
   const lampMs = new Map();
-  let nNear = 0; const ST = globalThis.__peta = { cam: 0, far: 0, near: 0, ext: 0, list: [] };
+  let nNear = 0; const ST = { cam: 0, far: 0, near: 0, ext: 0, list: [] };
   D.bld.forEach((b, i) => {
     if (b.p.length < 3) return; const c = cen(b.p), dist = Math.hypot(c[0], c[1]);
     if (dist > R) { ST.far++; return; } if (b.p.some(p => kamera(p[0], p[1]))) { ST.cam++; return; }
