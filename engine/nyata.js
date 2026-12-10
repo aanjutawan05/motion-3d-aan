@@ -58,6 +58,19 @@ function canvasTex(key, w, h, draw, o = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h);
   const t = new THREE.CanvasTexture(c); if (!o.data) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (/^(face|iris|skin):/.test(key)) t.userData.keep = true; TEX.set(key, t); return t;
 }
+// woven patterns for tops: flannel plaid, sweater stripes (UV u runs round the body, v along it)
+function patTex(kind, c1, c2) {
+  return canvasTex(`pat:${kind}:${c1}:${c2}`, 128, 128, (x, w, h) => {
+    const a = new THREE.Color(c1), b = new THREE.Color(c2 || '#1b1b1e');
+    x.fillStyle = '#' + a.getHexString(); x.fillRect(0, 0, w, h);
+    if (kind === 'stripe') { x.fillStyle = '#' + b.getHexString(); for (let y = 0; y < h; y += 32) x.fillRect(0, y, w, 12); }
+    else {   // plaid: two crossing bands of the second colour, thin light lines
+      x.globalAlpha = 0.55; x.fillStyle = '#' + b.getHexString(); x.fillRect(0, 40, w, 44); x.fillRect(40, 0, 44, h);
+      x.globalAlpha = 0.35; x.fillStyle = '#' + b.clone().multiplyScalar(0.6).getHexString(); x.fillRect(40, 40, 44, 44);
+      x.globalAlpha = 0.6; x.fillStyle = '#f2efe8'; x.fillRect(0, 100, w, 3); x.fillRect(100, 0, 3, h); x.globalAlpha = 1;
+    }
+  });
+}
 const fabricBump = (kind) => canvasTex('fab:' + kind, 128, 128, (x, w, h) => {
   x.fillStyle = '#808080'; x.fillRect(0, 0, w, h); const r = rng(kind.length * 7 + 3);
   if (kind === 'knit') { for (let i = 0; i < w; i += 4) { x.fillStyle = i % 8 ? '#5a5a5a' : '#a8a8a8'; x.fillRect(i, 0, 2, h); } for (let y = 0; y < h; y += 3) { x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(0, y, w, 1); } }
@@ -166,7 +179,47 @@ function strandTex() {
   for (let i = 0; i < 40; i++) { const x = r() * 128; g.strokeStyle = 'rgba(40,40,40,0.5)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (r() - 0.5) * 3, 64); g.stroke(); }
   STRAND = new THREE.CanvasTexture(c); STRAND.wrapS = STRAND.wrapT = THREE.RepeatWrapping; STRAND.anisotropy = 8; return STRAND;
 }
-function hairGeo(style, fem, seed, col) {
+// the newer cuts (realistic model, nyata.js) drawn with the nearest cartoon cut on the other models
+export const HAIR_ALIAS = { twoblock: 'messy', comma: 'messy', middle: 'sidepart', curtain: 'sidepart', frenchcrop: 'short', highfade: 'buzz', slick: 'short', longm: 'wavyshort', mash: 'messy', wolf: 'wavyshort', shag: 'wavyshort', quiff: 'sidepart', pompadour: 'sidepart', wetlook: 'sidepart', broflow: 'wavyshort', surfer: 'wavyshort', fringe: 'messy', wavylayer: 'wavyshort', perm: 'curly', layer: 'long', butterfly: 'long', feather: 'wavy', faceframe: 'long', curtainbangs: 'long', ucut: 'long', lob: 'bob', volwave: 'wavy', curlyf: 'wavy', shagf: 'wavy', bobbangs: 'bob', stackedbob: 'bob', sleek: 'long', straight: 'long', highpony: 'ponytail', lowpony: 'ponytail', sidepony: 'ponytail', messypony: 'ponytail', bubblepony: 'ponytail', braid: 'ponytail', lowbun: 'bun', topknot: 'bun', messybun: 'bun', halfpony: 'halfbun' };
+// men's cuts from the reference sheets: side length, top length, how the front falls, nape length, texture
+export const MEN = {
+  middle: { side: 0.03, top: 0.11, fr: 'curtain', frEnd: 0.0, jit: 0.1 },
+  curtain: { side: 0.04, top: 0.13, fr: 'curtain', frEnd: -0.01, jit: 0.1, wave: 0.003 },
+  frenchcrop: { side: 0.012, top: 0.06, fr: 'crop', frEnd: 0.065, jit: 0.35, fade: 0.3 },
+  highfade: { side: 0.004, top: 0.05, fr: 'spiky', jit: 0.35, fade: 0.5 },
+  longm: { side: 0.15, top: 0.17, fr: 'curtain', frEnd: -0.07, nape: 0.1, napeEnd: -0.21, jit: 0.12, wave: 0.004 },
+  mash: { side: 0.07, top: 0.13, fr: 'forward', frEnd: 0.016, nape: 0.02, napeEnd: -0.1, jit: 0.08 },
+  wolf: { side: 0.07, top: 0.12, fr: 'forward', frEnd: 0.02, nape: 0.12, napeEnd: -0.21, jit: 0.35, wave: 0.004 },
+  shag: { side: 0.09, top: 0.12, fr: 'forward', frEnd: 0.014, nape: 0.08, napeEnd: -0.17, jit: 0.45, wave: 0.006 },
+  quiff: { side: 0.02, top: 0.12, fr: 'up', jit: 0.2, lift: 0.032, fade: 0.2 },
+  pompadour: { side: 0.015, top: 0.14, fr: 'up', jit: 0.06, lift: 0.042, fade: 0.25 },
+  wetlook: { side: 0.03, top: 0.13, fr: 'back', jit: 0.12, wave: 0.006, lift: 0.006 },
+  broflow: { side: 0.12, top: 0.16, fr: 'back', nape: 0.06, napeEnd: -0.17, jit: 0.1, wave: 0.004, lift: 0.01 },
+  surfer: { side: 0.13, top: 0.16, fr: 'side', frEnd: -0.045, nape: 0.06, napeEnd: -0.18, jit: 0.25, wave: 0.009 },
+  fringe: { side: 0.04, top: 0.11, fr: 'forward', frEnd: 0.012, jit: 0.12 },
+  wavylayer: { side: 0.08, top: 0.13, fr: 'curtain', frEnd: -0.025, nape: 0.05, napeEnd: -0.14, jit: 0.3, wave: 0.01 },
+  perm: { side: 0.06, top: 0.08, fr: 'forward', frEnd: 0.02, jit: 0.6, wave: 0.018, curl: 0.3, lift: 0.01 },
+};
+// women's cuts from the reference sheets (open hair): where the ends fall, layering, face-framing pieces, bangs, waves
+export const WOM = {
+  layer: { end: -0.48, layers: 0.2, face: 0.25, wave: 0.003 },
+  butterfly: { end: -0.5, layers: 0.24, face: 0.32, bangs: 'curtain', wave: 0.004 },
+  feather: { end: -0.45, layers: 0.18, face: 0.26, wave: 0.007, bangs: 'curtain' },
+  faceframe: { end: -0.46, layers: 0.06, face: 0.36, wave: 0.004 },
+  curtainbangs: { end: -0.46, layers: 0.14, face: 0.2, bangs: 'curtain', wave: 0.002 },
+  ucut: { end: -0.4, back: 0.2, face: 0.1, wave: 0.002 },
+  lob: { end: -0.25, back: 0.02, face: 0.02, jit: 0.03 },
+  volwave: { end: -0.44, layers: 0.1, wave: 0.014, face: 0.12 },
+  curlyf: { end: -0.36, layers: 0.1, wave: 0.015, face: 0.1, jit: 0.2 },
+  shagf: { end: -0.3, layers: 0.16, face: 0.14, bangs: 'wispy', wave: 0.006, jit: 0.15 },
+  bobbangs: { end: -0.085, back: 0.0, bangs: 'blunt', short: true },
+  stackedbob: { end: -0.12, back: -0.07, face: -0.03, bangs: 'side', short: true },
+  sleek: { end: -0.56, back: 0.05, face: 0.05, jit: 0.02 },
+};
+// tied hair: where it is tied (head space) and how the tail falls; buns: where the knot sits and how big
+const TIES = { ponytail: [0, 0.035, -0.118], highpony: [0, 0.1, -0.088], lowpony: [0, -0.06, -0.1], sidepony: [0.07, -0.05, -0.075], messypony: [0, 0.04, -0.118], bubblepony: [0, 0.035, -0.118], braid: [0, -0.055, -0.105] };
+const BUNS = { bun: [[0, 0.05, -0.122], 0.03], lowbun: [[0, -0.045, -0.112], 0.034], topknot: [[0, 0.122, -0.03], 0.034], messybun: [[0, 0.07, -0.115], 0.036] };
+function hairGeo(style, fem, seed, col, skin) {
   const C = new THREE.Vector3(0, 0.006, -0.004), R = new THREE.Vector3(fem ? 0.079 : 0.082, fem ? 0.12 : 0.124, fem ? 0.102 : 0.106);
   const r = rng(seed);
   const onE = (d, k = 1) => new THREE.Vector3(C.x + d.x * R.x * k, C.y + d.y * R.y * k, C.z + d.z * R.z * k);
@@ -181,15 +234,17 @@ function hairGeo(style, fem, seed, col) {
   const grows = (d) => {
     const az = Math.atan2(d.x, d.z), el = Math.asin(d.y), a = Math.abs(az);
     const line = a < 0.5 ? 0.52 - a * 0.1 : a < 1.25 ? 0.47 - (a - 0.5) * 0.25 : a < 2.0 ? 0.28 - (a - 1.25) * 0.75 : -0.28 - (a - 2.0) * 0.35;
-    if (a > 1.15 && a < 1.85 && el < 0.32) return false;   // keep the ears clear
+    if (a > 1.22 && a < 1.72 && el < 0.24) return false;   // keep the ears clear (only the ear itself: behind it the hair covers the scalp)
     return el > line;
   };
   const S = style;
   const strands = [];
   const fib = (n) => { const out = []; for (let i = 0; i < n; i++) { const y = 1 - (i + 0.5) / n * 2, rr = Math.sqrt(1 - y * y), t = i * 2.39996; const d = new THREE.Vector3(Math.sin(t) * rr, y, Math.cos(t) * rr); if (grows(d)) out.push(d); } return out; };
-  const tie = S === 'ponytail' ? new THREE.Vector3(0, 0.035, -0.118) : null;
-  const buns = S === 'halfbun' ? [new THREE.Vector3(0, 0.095, -0.1)] : S === 'twinbun' ? [new THREE.Vector3(-0.075, 0.11, -0.035), new THREE.Vector3(0.075, 0.11, -0.035)] : [];
-  const longS = ['long', 'wavy', 'straight', 'halfbun', 'twinbun'].includes(S);
+  const tie = TIES[S] ? new THREE.Vector3(...TIES[S]) : null;
+  const bunPt = BUNS[S] ? new THREE.Vector3(...BUNS[S][0]) : null, bunR = BUNS[S]?.[1] || 0.03;   // cepol: everything pulled back into one knot
+  const buns = bunPt ? [bunPt.clone().add(bunPt.clone().sub(C).normalize().multiplyScalar(bunR))] : S === 'halfbun' ? [new THREE.Vector3(0, 0.095, -0.1)] : S === 'twinbun' ? [new THREE.Vector3(-0.075, 0.11, -0.035), new THREE.Vector3(0.075, 0.11, -0.035)] : [];
+  const W = WOM[S]; const longS = ['long', 'wavy', 'straight', 'halfbun', 'twinbun', 'halfpony'].includes(S) || !!W;
+  const tie2 = S === 'halfpony' ? new THREE.Vector3(0, 0.075, -0.108) : null;   // half-up: only the top is tied
   const roots = fib(longS || S === 'bob' ? 1700 : 2400);   // short cuts: more, finer clumps so a close-up reads as hair, not scales
   const partX = S === 'sidepart' ? -0.32 : (longS || S === 'bob' || S === 'middle') ? 0.02 : null;
   for (const d of roots) {
@@ -197,16 +252,49 @@ function hairGeo(style, fem, seed, col) {
     const P = { L: 0.08, w: 0.024, grav: 0.3, stiff: 0.45, init: new THREE.Vector3(0, 0, 1), wave: 0, curl: 0, endY: -9, att: null, jit: 0.12, lift: 0 };
     const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
     if (S === 'buzz') Object.assign(P, { L: 0.01, w: 0.016, grav: 0.2, init: V3(0, -1, -0.3), jit: 0.3 });
+    else if (MEN[S]) {
+      const m = MEN[S], isSide = (1 - top) > 0.55 && !(frontness > 0.5 && d.y > 0.36);
+      if (isSide) {
+        if (m.fade && d.y < m.fade - 0.12) continue;   // faded sides: bare scalp shading (the cap) instead of strands
+        const nb = back > 0.4 ? (m.nape || 0) : 0, L0 = m.side + nb;
+        Object.assign(P, { L: L0, w: 0.022, grav: L0 > 0.06 ? 0.9 : 0.4, init: V3(0, -1, back > 0.5 ? -0.25 : 0.15), jit: Math.min(m.jit, 0.3), wave: m.wave || 0 });
+        if (L0 > 0.06) P.endY = (nb ? m.napeEnd : -0.09) - r() * 0.02;
+      } else {
+        const toBack = d.z < -0.3;
+        Object.assign(P, { L: m.top + r() * 0.02, w: 0.027, grav: 0.3, jit: m.jit, wave: m.wave || 0, curl: m.curl || 0, lift: m.lift ? m.lift * (0.4 + frontness) : 0.004 });
+        if (toBack) { P.init = V3(d.x * 0.4, -0.6, -1); if (m.nape) { P.L += m.nape * 0.6; P.grav = 0.8; P.endY = m.napeEnd; } if (m.fr === 'up' || m.fr === 'back') P.init = V3(d.x * 0.3, -0.3, -1); }
+        else if (m.fr === 'forward' || m.fr === 'crop') { P.init = V3(d.x * 0.25, 0, 1); P.flow = (q) => q.z > 0.045 ? V3(q.x * 4, -1, 0.25) : V3(q.x * 3, -0.1, 1); P.endY = m.frEnd + r() * 0.012; if (m.fr === 'crop') P.L *= 0.8; }
+        else if (m.fr === 'curtain' || m.fr === 'side') {
+          const px = m.fr === 'side' ? -0.3 : 0.02, sd = d.x < px ? -1 : 1;
+          P.init = V3(sd * 0.6, 0.1, 1); P.flow = (q) => q.z > 0.035 ? V3(sd * 2.4, -1, -0.1) : V3(sd * 0.7, 0, 1); P.endY = m.frEnd + r() * 0.015; P.lift = Math.max(P.lift, 0.008 * frontness);
+        }
+        else if (m.fr === 'up') { P.init = V3(d.x * 0.15, 0.25, -1); P.grav = 0.05; P.stiff = 0.6; }
+        else if (m.fr === 'back') { P.init = V3(d.x * 0.25, 0, -1); P.grav = 0.2; }
+        else if (m.fr === 'spiky') { P.init = V3(d.x * 0.3, 0.5, 0.8); P.grav = 0.1; P.stiff = 0.55; P.lift = 0.008; P.L *= 0.85 + frontness * 0.3; }
+      }
+    }
     else if (longS || S === 'bob') {
       const face = sm(d.z * 2.5 - 0.7);
       P.init = V3(side * (0.9 - face * 0.3), -0.35, face * 0.3); P.grav = 1.1; P.stiff = 0.35; P.w = 0.03; P.jit = 0.06;
-      P.L = S === 'bob' ? 0.3 : 0.56 + r() * 0.06 + back * 0.05;
-      P.endY = S === 'bob' ? -0.105 - r() * 0.012 : -0.5 - back * 0.1 + face * (0.18 + r() * 0.1);
+      P.L = S === 'bob' ? 0.24 : 0.56 + r() * 0.06 + back * 0.05;
+      P.endY = S === 'bob' ? -0.075 - r() * 0.01 : -0.5 - back * 0.1 + face * (0.18 + r() * 0.1);
       if (S === 'wavy') P.wave = 0.01; else if (S !== 'bob') P.wave = 0.002;
       if (S === 'bob' && d.z > 0.5 && Math.abs(d.x) < 0.42 && d.y > 0.4) { P.init = V3(d.x * 0.3, -0.1, 1); P.endY = 0.032 + r() * 0.008; P.grav = 0.5; P.L = 0.16; }   // bangs
+      if (W) {
+        const lay = W.layers ? r() * W.layers : 0, fc = (W.face ?? 0.18) * face;
+        P.endY = W.end - back * (W.back ?? 0.1) + fc + lay + (W.short ? -r() * 0.01 : r() * 0.03);
+        P.L = Math.max(0.2, -P.endY + 0.22) + r() * 0.04; P.wave = W.wave || 0; P.jit = W.jit ?? 0.06;
+        const bz = d.z > 0.5 && d.y > 0.4, bx = Math.abs(d.x);
+        if (W.bangs === 'blunt' && bz && bx < 0.5) { P.init = V3(d.x * 0.3, -0.1, 1); P.endY = 0.03 + r() * 0.006; P.grav = 0.5; P.L = 0.17; }
+        else if (W.bangs === 'wispy' && bz && bx < 0.45) { P.init = V3(d.x * 0.5, -0.1, 1); P.endY = 0.02 + r() * 0.02; P.grav = 0.5; P.L = 0.17; P.w *= 0.7; }
+        else if (W.bangs === 'curtain' && bz && bx < 0.5) { const sd = d.x < 0.02 ? -1 : 1; P.init = V3(sd * 0.6, 0.1, 1); P.flow = (q) => q.z > 0.035 ? V3(sd * 2.2, -1, -0.1) : V3(sd * 0.7, 0, 1); P.endY = -0.04 - r() * 0.03; P.grav = 0.6; P.L = 0.24; }
+        else if (W.bangs === 'side' && bz && bx < 0.55) { P.init = V3(1, -0.2, 0.8); P.endY = 0.0 - r() * 0.02; P.grav = 0.5; P.L = 0.2; }
+        else if (W.short && d.z < 0.3) P.endY = Math.max(P.endY, W.end + (W.back || 0) * 1.0);
+      }
+      if (tie2 && d.y > 0.4) { P.att = tie2; P.L = 0.22; P.endY = -9; P.grav = 0; P.init = tie2.clone().sub(onE(d)).normalize(); }
       if ((S === 'halfbun' || S === 'twinbun') && d.y > 0.42) { const b = buns.length > 1 ? buns[d.x < 0 ? 0 : 1] : buns[0]; P.att = b; P.L = 0.22; P.endY = -9; P.grav = 0; }
-    } else if (S === 'ponytail') {
-      Object.assign(P, { att: tie, L: 0.26, w: 0.026, grav: 0, stiff: 0.3, jit: 0.03, init: tie.clone().sub(onE(d)).normalize() });
+    } else if (tie || bunPt) {
+      const t0 = tie || bunPt; Object.assign(P, { att: t0, L: 0.26, w: 0.026, grav: 0, stiff: 0.3, jit: 0.03, init: t0.clone().sub(onE(d)).normalize() });
     } else if (S === 'sidepart' || S === 'slick') {
       const isSide = (1 - top) > 0.6 && !(frontness > 0.6 && d.y > 0.38);
       if (isSide) Object.assign(P, { L: 0.025, w: 0.02, grav: 0.4, init: V3(0, -1, -0.4), jit: 0.08 });
@@ -233,8 +321,10 @@ function hairGeo(style, fem, seed, col) {
   }
   // a ponytail and buns: their own clumps
   const extra = [];
-  if (tie) for (let i = 0; i < 90; i++) { const a = r() * TAU, rr = r() * 0.018; extra.push({ root: tie.clone().add(new THREE.Vector3(Math.cos(a) * rr, Math.sin(a) * rr, -0.004)), P: { L: 0.3 + r() * 0.08, w: 0.022, grav: 1, stiff: 0.5, init: new THREE.Vector3(Math.cos(a) * 0.3, -0.3, -0.8).normalize(), wave: 0.006, jit: 0, endY: -9, curl: 0, lift: 0 }, ph: r() * TAU, tint: 0.88 + r() * 0.2, free: true }); }
-  for (const b of buns) for (let i = 0; i < 70; i++) { const a = r() * TAU, e = (r() - 0.5) * 2.4; const o = new THREE.Vector3(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)); extra.push({ root: b.clone().addScaledVector(o, 0.03), bun: b, P: { L: 0.09, w: 0.02, grav: 0, stiff: 0.2, init: new THREE.Vector3(-Math.sin(a), 0.2, Math.cos(a)).normalize(), wave: 0, jit: 0, endY: -9, curl: 0, lift: 0 }, ph: r() * TAU, tint: 0.9 + r() * 0.15, free: true }); }
+  const tails = []; if (tie && S !== 'braid') tails.push([tie, S === 'highpony' ? 0.4 : S === 'lowpony' ? 0.3 : 0.32, S === 'sidepony' ? new THREE.Vector3(0.6, -0.4, 0.7) : null, S === 'messypony' ? 0.012 : 0.006]);
+  if (tie2) tails.push([tie2, 0.24, null, 0.004]);
+  for (const [tp, tl, tdir, tw] of tails) for (let i = 0; i < 90; i++) { const a = r() * TAU, rr = r() * 0.018; extra.push({ root: tp.clone().add(new THREE.Vector3(Math.cos(a) * rr, Math.sin(a) * rr, -0.004)), P: { L: tl + r() * 0.08, w: 0.022, grav: 1, stiff: 0.5, init: (tdir ? tdir.clone().add(new THREE.Vector3(Math.cos(a) * 0.2, 0, Math.sin(a) * 0.2)) : new THREE.Vector3(Math.cos(a) * 0.3, -0.3, -0.8)).normalize(), wave: tw, jit: 0, endY: -9, curl: 0, lift: 0 }, ph: r() * TAU, tint: 0.88 + r() * 0.2, free: true }); }
+  for (const b of buns) for (let i = 0; i < 70; i++) { const a = r() * TAU, e = (r() - 0.5) * 2.4; const o = new THREE.Vector3(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)); extra.push({ root: b.clone().addScaledVector(o, bunR), bun: b, br: bunR, P: { L: S === 'messybun' ? 0.11 : 0.09, w: 0.02, grav: 0, stiff: 0.2, init: new THREE.Vector3(-Math.sin(a), 0.2, Math.cos(a)).normalize(), wave: 0, jit: 0, endY: -9, curl: 0, lift: 0 }, ph: r() * TAU, tint: 0.9 + r() * 0.15, free: true }); }
 
   // grow every clump along the scalp: it follows its flow over the head (projected on the surface), sits on a
   // layer a little above the clumps under it, and once past the head falls with gravity over the shoulders
@@ -258,7 +348,7 @@ function hairGeo(style, fem, seed, col) {
         want = below ? flow.clone().multiplyScalar(0.2).add(DOWN.clone().multiplyScalar(1 + P.grav)) : tang(flow.clone().addScaledVector(DOWN, P.grav * t), n).addScaledVector(n, 0.04);
       }
       if (P.att) { tmp.copy(P.att).sub(p); if (tmp.length() < 0.012) break; want.addScaledVector(tmp.normalize(), 2.5); }
-      if (s.bun) { tmp.copy(p).sub(s.bun); const out = tmp.length() - 0.03; want.addScaledVector(tmp.normalize(), -out * 30); }
+      if (s.bun) { tmp.copy(p).sub(s.bun); const out = tmp.length() - (s.br || 0.03); want.addScaledVector(tmp.normalize(), -out * 30); }
       if (P.wave) { const pr = new THREE.Vector3(-d.z, 0, d.x).normalize(); want.addScaledVector(pr, Math.sin(t * 9 + s.ph) * P.wave * 40); }
       if (P.curl && t > 0.55) { const n = nrm(p); want.addScaledVector(n, -P.curl * (t - 0.55) * 5); }
       d.lerp(want.normalize(), 1 - P.stiff).normalize();
@@ -283,6 +373,12 @@ function hairGeo(style, fem, seed, col) {
   // the scalp under the clumps, in hair colour
   const cap = new THREE.SphereGeometry(1, 48, 36); const cp = cap.attributes.position; const keep = [];
   for (let i = 0; i < cp.count; i++) { const d = new THREE.Vector3(cp.getX(i), cp.getY(i), cp.getZ(i)); keep.push(grows(d)); const q = onE(d, 0.975); cp.setXYZ(i, q.x, q.y, q.z); }
+  const fd = MEN[S]?.fade;
+  if (fd) {   // fade: skin shows through, darkening to the hair colour higher up
+    const cA = [], sk = new THREE.Color(skin || '#e0b090').lerp(new THREE.Color(col), 0.22), hc = new THREE.Color(col).multiplyScalar(0.85), tc = new THREE.Color();
+    for (let i = 0; i < cp.count; i++) { const y = (cp.getY(i) - C.y) / R.y; tc.copy(sk).lerp(hc, sm((y - (fd - 0.25)) / 0.3)); cA.push(tc.r, tc.g, tc.b); }
+    cap.setAttribute('color', new THREE.Float32BufferAttribute(cA, 3)); cap.userData.fade = true;
+  }
   const ci = cap.index.array, ni = []; for (let i = 0; i < ci.length; i += 3) if (keep[ci[i]] && keep[ci[i + 1]] && keep[ci[i + 2]]) ni.push(ci[i], ci[i + 1], ci[i + 2]); cap.setIndex(ni); cap.computeVertexNormals();
   return { strands: g, cap };
 }
@@ -309,14 +405,16 @@ export function buildNyata(ch, spec, MK = {}) {
   const lipCol = fem ? '#c25a5e' : new THREE.Color(skinCol).lerp(new THREE.Color('#a84a48'), 0.55).getStyle();
   const faceMat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: faceTexture(skinCol, fem, lipCol, seed & 255, !fem && !kid && spec.beard !== false), roughness: 0.48, sheen: 0.45, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ff9a86') });
   const tt = top.type || 'tshirt', bt = bot.type || 'jeans';
-  const knitTop = ['hoodie', 'cardigan', 'varsity', 'crop'].includes(tt), denimTop = tt === 'jacket' && new THREE.Color(top.color || '#000').b > new THREE.Color(top.color || '#000').r + 0.05;
-  const mTop = cloth(top.color || '#8a8a8a', tt === 'cardigan' ? 'knit' : denimTop ? 'denim' : tt === 'coat' ? 'wool' : tt === 'gown' ? 'silk' : 'cotton');
+  const knitTop = ['hoodie', 'cardigan', 'varsity', 'crop', 'sweater'].includes(tt), denimTop = tt === 'jacket' && new THREE.Color(top.color || '#000').b > new THREE.Color(top.color || '#000').r + 0.05;
+  const PAT = top.pattern || (tt === 'flannel' ? 'plaid' : null);
+  const pat = (m) => { if (PAT) { const t = patTex(PAT, top.color || '#8a8a8a', top.color2 || (PAT === 'plaid' ? '#1b1b1e' : '#e8e4dc')).clone(); t.needsUpdate = true; t.repeat.set(PAT === 'stripe' ? 1 : 9, PAT === 'stripe' ? 5 : 8); m.map = t; m.color.set('#ffffff'); } return m; };
+  const mTop = pat(cloth(top.color || '#8a8a8a', tt === 'cardigan' || tt === 'sweater' ? 'knit' : denimTop ? 'denim' : tt === 'coat' ? 'wool' : tt === 'gown' ? 'silk' : 'cotton'));
   const mTop2 = cloth(top.color2 || top.color || '#dddddd', tt === 'varsity' ? 'leather' : 'cotton');
   const mIn = cloth(top.inner || '#f2f0ea', 'cotton');
   const mBot = cloth(bot.color || '#333338', bt === 'jeans' ? 'denim' : bt === 'skirt' ? 'cotton' : 'cotton', bt === 'skirt' ? { side: THREE.DoubleSide } : {});
   const mRibTop = cloth(top.color || '#8a8a8a', 'rib');
-  const isDress = tt === 'dress' || tt === 'gown', open = ['jacket', 'cardigan', 'coat', 'varsity'].includes(tt) && !top.closed;
-  const over = ['hoodie', 'varsity', 'jacket', 'coat'].includes(tt) || (tt === 'tshirt' && !fem) || top.fit === 'over' ? 1 : 0;   // the oversized street look
+  const isDress = tt === 'dress' || tt === 'gown', open = ['jacket', 'cardigan', 'coat', 'varsity', 'flannel'].includes(tt) && !top.closed;
+  const over = ['hoodie', 'varsity', 'jacket', 'coat', 'sweater', 'flannel'].includes(tt) || (tt === 'tshirt' && !fem) || top.fit === 'over' ? 1 : 0;   // the oversized street look
   const bare = bt === 'skirt' || isDress || bt === 'shorts';
 
   // ---- the body under the clothes (only shows at the neck, a crop top, rolled sleeves and bare legs) ----
@@ -349,7 +447,7 @@ export function buildNyata(ch, spec, MK = {}) {
     // an open front: the inner tee shows between the panels
     torsoMesh = A(loft(ringsOf(torsoProf(0.006, hemY + 0.02, false), 0), { n: 28, fold: wrinkle(seed + 5, 0.004, 0.006) }), mIn, ch.chest);
     const gap = tt === 'coat' ? 0.34 : 0.26;
-    A(loft(ringsOf(torsoProf(0.018, hemY, over), 0), { n: 30, a0: gap, a1: TAU - gap, fold, ur: 1 }), cloth(top.color || '#888', tt === 'cardigan' ? 'knit' : denimTop ? 'denim' : tt === 'coat' ? 'wool' : tt === 'varsity' ? 'wool' : 'cotton', { side: THREE.DoubleSide }), ch.chest);
+    A(loft(ringsOf(torsoProf(0.018, hemY, over), 0), { n: 30, a0: gap, a1: TAU - gap, fold, ur: 1 }), pat(cloth(top.color || '#888', tt === 'cardigan' ? 'knit' : denimTop ? 'denim' : tt === 'coat' ? 'wool' : tt === 'varsity' ? 'wool' : 'cotton', { side: THREE.DoubleSide })), ch.chest);
     // lapels / placket edges
     for (const sx of [-1, 1]) {
       const edge = new THREE.Group(); ch.chest.add(edge); ch.parts.push(edge);
@@ -365,9 +463,9 @@ export function buildNyata(ch, spec, MK = {}) {
   }
   // hems, collars, details
   const hemR = ringsOf(torsoProf(0.01, hemY, over), 0).pop();
-  if (['hoodie', 'varsity', 'crop'].includes(tt) || (over && tt !== 'tshirt' && tt !== 'coat' && tt !== 'jacket')) A(loft([{ y: hemY + 0.045, rx: hemR.rx * 0.97, rz: hemR.rz * 0.97 }, { y: hemY, rx: hemR.rx * 0.93, rz: hemR.rz * 0.93 }], { n: 30, capBot: false }), tt === 'varsity' ? cloth(top.color2 || '#eee', 'rib') : mRibTop, ch.chest, [0, 0.0, 0]);
-  if (tt === 'tshirt' || isDress || tt === 'crop') A(new THREE.TorusGeometry(fem ? 0.066 : 0.072, 0.008, 8, 28), tt === 'tshirt' ? mRibTop : mTop, ch.chest, [0, 0.415, 0.012], [Math.PI / 2 - 0.25, 0, 0], [1.05, 1, 1]);
-  if (tt === 'shirt' || tt === 'coat') {   // a shirt collar standing round the neck and folding over, a button placket
+  if (['hoodie', 'varsity', 'crop'].includes(tt) || (over && tt !== 'tshirt' && tt !== 'coat' && tt !== 'jacket' && tt !== 'flannel')) A(loft([{ y: hemY + 0.045, rx: hemR.rx * 0.97, rz: hemR.rz * 0.97 }, { y: hemY, rx: hemR.rx * 0.93, rz: hemR.rz * 0.93 }], { n: 30, capBot: false }), tt === 'varsity' ? cloth(top.color2 || '#eee', 'rib') : mRibTop, ch.chest, [0, 0.0, 0]);
+  if (tt === 'tshirt' || tt === 'sweater' || isDress || tt === 'crop') A(new THREE.TorusGeometry(fem ? 0.066 : 0.072, 0.008, 8, 28), tt === 'tshirt' ? mRibTop : mTop, ch.chest, [0, 0.415, 0.012], [Math.PI / 2 - 0.25, 0, 0], [1.05, 1, 1]);
+  if (tt === 'shirt' || tt === 'coat' || tt === 'flannel') {   // a shirt collar standing round the neck and folding over, a button placket
     const col = tt === 'coat' ? mIn : mTop;
     A(loft([{ y: 0.47, rx: 0.068, rz: 0.066 }, { y: 0.43, rx: 0.07, rz: 0.068 }], { n: 24, a0: 0.25, a1: TAU - 0.25 }), cloth(tt === 'coat' ? top.inner || '#eee' : top.color || '#eee', 'cotton', { side: THREE.DoubleSide }), ch.chest);
     for (const sx of [-1, 1]) { const c = new THREE.Shape(); c.moveTo(0, 0); c.lineTo(0.05, -0.012); c.lineTo(0.035, -0.06); c.lineTo(0, -0.02); A(new THREE.ShapeGeometry(c), cloth(tt === 'coat' ? top.inner || '#eee' : top.color || '#eee', 'cotton', { side: THREE.DoubleSide }), ch.chest, [sx * 0.012, 0.455, 0.07], [-0.35, sx > 0 ? -0.35 : Math.PI + 0.35, 0]); }
@@ -385,11 +483,18 @@ export function buildNyata(ch, spec, MK = {}) {
   }
   if (tt === 'varsity' && top.letter) { const tx = canvasTex('letter:' + top.letter + top.color2, 64, 64, (x) => { x.fillStyle = top.color2 || '#eee'; x.font = 'bold 54px Georgia'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(top.letter, 32, 34); }); A(new THREE.PlaneGeometry(0.06, 0.06), new THREE.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.8 }), ch.chest, [-0.09, 0.27, (fem ? 0.135 : 0.145) + 0.032], [0, -0.3, 0]); }
   if (top.logo && tt === 'hoodie') { const tx = canvasTex('logo:' + (top.color2 || ''), 128, 64, (x) => { x.fillStyle = top.color2 || '#f0f0f0'; x.font = 'bold 30px Arial'; x.textAlign = 'center'; x.fillText('AAN', 64, 42); }); A(new THREE.PlaneGeometry(0.1, 0.05), new THREE.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.9 }), ch.chest, [0, 0.26, (fem ? 0.135 : 0.135) + 0.032 + 0.003], [-0.1, 0, 0]); }
+  if (top.print && ['tshirt', 'sweater', 'hoodie'].includes(tt)) {   // a printed word or a picture on the chest (CHICAGO, BROOKLYN, a band tee)
+    const pr = String(top.print).slice(0, 14), pc = top.printColor || (new THREE.Color(top.color || '#888').getHSL({}).l > 0.5 ? '#1b1b1e' : '#f2efe8');
+    const tx = canvasTex('print:' + pr + pc, 256, 128, (x, w, h) => { x.fillStyle = pc; x.textAlign = 'center';
+      if (pr === '*') { x.fillStyle = '#3a6a8a'; x.fillRect(64, 8, 128, 112); x.fillStyle = '#e8b04a'; x.beginPath(); x.arc(128, 52, 30, 0, TAU); x.fill(); x.fillStyle = '#c44a4a'; x.fillRect(84, 84, 88, 26); }
+      else { x.font = `bold ${pr.length > 8 ? 34 : 48}px Georgia`; x.fillText(pr.toUpperCase(), w / 2, 60); x.font = '18px Arial'; x.fillText('EST. 1998', w / 2, 96); } });
+    A(new THREE.PlaneGeometry(0.23, 0.115), new THREE.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.9 }), ch.chest, [0, 0.21, (fem ? 0.135 : 0.135) + 0.032 + (over ? 0.03 : 0) + 0.004], [-0.08, 0, 0]);
+  }
   ch.torso = torsoMesh; ch.torsoBase = [1, 1, 1];
 
   // ---- the pelvis: trousers top, or a skirt / dress / gown / long coat ----
   const pelR = [[0.1, fem ? 0.128 : 0.15, fem ? 0.095 : 0.104], [0.02, fem ? 0.16 : 0.158, fem ? 0.11 : 0.108], [-0.06, fem ? 0.172 : 0.162, fem ? 0.118 : 0.112], [-0.12, fem ? 0.15 : 0.14, 0.1], [-0.16, 0.09, 0.075]].map(([y, rx, rz]) => ({ y, rx: rx * W, rz: rz * (W > 1 ? 1 + (W - 1) * 0.8 : 1) }));
-  const baggy = bt === 'cargo' ? 1 : bt === 'jeans' ? 0.7 : bt === 'pants' ? 0.35 : bt === 'shorts' ? 0.6 : 0;
+  const baggy = bt === 'wide' ? 1.35 : bt === 'cargo' ? 1 : bt === 'jeans' ? 0.7 : bt === 'pants' ? 0.35 : bt === 'shorts' ? 0.6 : 0;
   if (!isDress && bt !== 'skirt') {
     A(loft(pelR.map(r => ({ y: r.y, rx: r.rx + 0.012 + baggy * 0.012, rz: r.rz + 0.012 + baggy * 0.01 })), { n: 28, capBot: true, fold: wrinkle(seed + 3, 0.01, 0.006) }), mBot, ch.pelvis);
     if (bt !== 'cargo') A(new THREE.TorusGeometry(1, 0.012, 6, 32), bt === 'jeans' ? mBot : cloth('#2a2220', 'leather'), ch.pelvis, [0, 0.085, 0], [Math.PI / 2, 0, 0], [pelR[0].rx + 0.016 + baggy * 0.012, pelR[0].rz + 0.016 + baggy * 0.01, 1]);
@@ -399,7 +504,7 @@ export function buildNyata(ch, spec, MK = {}) {
     // skirt: A-line (pleated when knit-free), or the skirt of a dress; a gown or long dress reaches the ankles
     const len = tt === 'gown' ? 0.86 : bot.long || (spec.hair?.style === 'hijab') ? 0.78 : isDress ? 0.5 : 0.5, flare = tt === 'gown' ? 0.32 : len > 0.6 ? 0.2 : 0.17;
     const rings = []; for (let i = 0; i <= 10; i++) { const t = i / 10; rings.push({ y: 0.1 - t * (len + 0.1), rx: (fem ? 0.135 : 0.15) * W + 0.01 + t * flare, rz: (fem ? 0.1 : 0.11) + 0.02 + t * flare * 1.05 }); }
-    const pleat = !isDress && !bot.plain && len < 0.6; const r0 = rng(seed + 7);
+    const pleat = !isDress && !bot.plain && (len < 0.6 || bot.pleat); const r0 = rng(seed + 7);
     const fl = (u, v, a) => (pleat ? Math.abs(Math.sin(a * 13)) * 0.06 * sm(v * 3) : 0) + (Math.sin(a * 6 + r0() * 0) * 0.04 + Math.sin(a * 11 + 1.3) * 0.02) * sm(v * 2 - 0.2);
     A(loft(rings, { n: 64, fold: fl }), isDress ? cloth(top.color || '#888', tt === 'gown' ? 'silk' : 'cotton', { side: THREE.DoubleSide }) : mBot, ch.pelvis);
     if (tt === 'gown' && top.color2) A(loft(rings.map(r => ({ y: r.y + 0.02, rx: r.rx * 1.05, rz: r.rz * 1.05 })), { n: 48, a0: 0.5, a1: TAU - 0.5, fold: fl }), new THREE.MeshPhysicalMaterial({ color: top.color2, roughness: 0.4, transparent: true, opacity: 0.5, side: THREE.DoubleSide, sheen: 1, sheenColor: new THREE.Color('#ffffff') }), ch.pelvis);
@@ -433,6 +538,8 @@ export function buildNyata(ch, spec, MK = {}) {
           A(new THREE.BoxGeometry(0.1, 0.12, 0.02), mBot, pk, [0, 0, 0.004]); A(new THREE.BoxGeometry(0.106, 0.035, 0.024), mBot, pk, [0, 0.055, 0.006]);
           A(new THREE.TorusGeometry(hw * 0.92, 0.008, 6, 20), mBot, L.sn, [0, -hemY + 0.02, 0], [Math.PI / 2, 0, 0]);
         }
+        if (bot.cuff) A(loft(limb(0.04, [[0, hw * 1.08], [1, hw * 1.08]], { y0: -hemY + 0.075 }), { n: 22 }), mBot, L.sn);   // rolled-up hem
+        if (bot.stripe) { const st = []; for (let i = 0; i <= 6; i++) st.push(new THREE.Vector3(sx * ((kw + (hw - kw) * i / 6) + 0.002), -i / 6 * hemY, 0)); A(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(st), 8, 0.006, 4), cloth(bot.stripe, 'cotton'), L.sn); }
         if (bt === 'jeans') { const seam = []; for (let i = 0; i <= 6; i++) seam.push(new THREE.Vector3(sx * ((kw + (hw - kw) * i / 6) + 0.001), -i / 6 * hemY, 0)); A(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(seam), 8, 0.0022, 4), cloth('#c8a050', 'cotton'), L.sn); }
       }
     }
@@ -442,7 +549,7 @@ export function buildNyata(ch, spec, MK = {}) {
   });
 
   // ---- arms and hands ----
-  const sleeve = ['hoodie', 'jacket', 'cardigan', 'shirt', 'coat', 'varsity', 'crop'].includes(tt) || (tt === 'gown' && top.sleeves) || top.sleeves === 'long';
+  const sleeve = ['hoodie', 'jacket', 'cardigan', 'shirt', 'coat', 'varsity', 'crop', 'sweater', 'flannel'].includes(tt) || (tt === 'gown' && top.sleeves) || top.sleeves === 'long';
   const ak = fem ? 0.88 : 1;
   ch.arms.forEach(Ar => {
     const sx = Ar.sx;
@@ -579,15 +686,23 @@ function buildHead(ch, spec, fem, faceMat, skin, A, G, seed, MK) {
   ch.eyeK = 1;
   // hair
   if (hijab) return buildHijab(ch, hs, fem, A, seed);
-  const map = { messy: 'messy', short: 'short', sidepart: 'sidepart', wavyshort: 'wavyshort', curly: 'curly', buzz: 'buzz', long: 'long', ponytail: 'ponytail', bob: 'bob', wavy: 'wavy', halfbun: 'halfbun', twinbun: 'twinbun', slick: 'slick', middle: 'middle', comma: 'comma', twoblock: 'twoblock', straight: 'straight' };
+  const map = { ...Object.fromEntries([...Object.keys(MEN), ...Object.keys(WOM), ...Object.keys(TIES), ...Object.keys(BUNS), 'halfpony'].map(k => [k, k])), bun: 'bun', messy: 'messy', short: 'short', sidepart: 'sidepart', wavyshort: 'wavyshort', curly: 'curly', buzz: 'buzz', long: 'long', ponytail: 'ponytail', bob: 'bob', wavy: 'wavy', halfbun: 'halfbun', twinbun: 'twinbun', slick: 'slick', middle: 'middle', comma: 'comma', twoblock: 'twoblock', straight: 'straight' };
   const st = map[style] || (fem ? 'long' : 'twoblock');
   const lansia = MK.grey;
   const col = lansia ? '#9a9a96' : hs.color || '#17110f';
   const covered = (spec.acc || []).some(a => ['cap', 'beanie', 'helm', 'caping', 'chefhat', 'topi_koboi'].includes(a));
-  const { strands, cap } = hairGeo(st, fem, seed & 1023, col);
-  const hm = new THREE.MeshPhysicalMaterial({ vertexColors: true, map: strandTex(), bumpMap: strandTex(), bumpScale: 0.6, roughness: 0.42, sheen: 0.8, sheenRoughness: 0.35, sheenColor: new THREE.Color(col).lerp(new THREE.Color('#ffffff'), 0.35), side: THREE.DoubleSide });
+  const { strands, cap } = hairGeo(st, fem, seed & 1023, col, spec.skin);
+  const hm = new THREE.MeshPhysicalMaterial({ vertexColors: true, map: strandTex(), bumpMap: strandTex(), bumpScale: 0.6, roughness: 0.42, sheen: 0.35, sheenRoughness: 0.45, sheenColor: new THREE.Color(col).lerp(new THREE.Color('#ffffff'), 0.12), side: THREE.DoubleSide });
   if (!covered || fem) A(strands, hm, h).userData.hair = true;
-  A(cap, new THREE.MeshStandardMaterial({ color: new THREE.Color(col).multiplyScalar(0.85), roughness: 0.6 }), h).userData.hair = true;
+  A(cap, cap.userData.fade ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }) : new THREE.MeshStandardMaterial({ color: new THREE.Color(col).multiplyScalar(0.85), roughness: 0.6 }), h).userData.hair = true;
+  if (st === 'braid' || st === 'bubblepony') {   // a plaited braid down the back / bands on a bubble ponytail
+    const bm = new THREE.MeshStandardMaterial({ color: new THREE.Color(col).multiplyScalar(0.92), roughness: 0.5, map: strandTex() });
+    if (st === 'braid') for (let k = 0; k < 11; k++) { const y = -0.08 - k * 0.032, z = y > -0.2 ? -0.11 - (-0.08 - y) * 0.3 : -0.148, rr = 0.021 - k * 0.0009;
+      for (const sx of [-1, 1]) A(new THREE.SphereGeometry(rr, 12, 8), bm, h, [sx * 0.009, y - (sx > 0 ? 0.016 : 0), z], [0.25, 0, sx * 0.65], [1, 1.6, 0.8]); }
+    const band = new THREE.MeshStandardMaterial({ color: '#2a1d18', roughness: 0.6 });
+    if (st === 'braid') A(new THREE.TorusGeometry(0.012, 0.004, 6, 14), band, h, [0, -0.43, -0.148], [Math.PI / 2, 0, 0]);
+    else for (let k = 0; k < 3; k++) A(new THREE.TorusGeometry(0.026 - k * 0.003, 0.006, 6, 14), band, h, [0, -0.02 - k * 0.08, -0.175 - k * 0.012], [Math.PI / 2 - 0.3, 0, 0]);
+  }
   if (hs.color2) { const hl = A(strands.clone(), new THREE.MeshStandardMaterial({ color: hs.color2, roughness: 0.4, transparent: true, opacity: 0.35, depthWrite: false }), h); hl.scale.setScalar(1.002); }
 }
 
