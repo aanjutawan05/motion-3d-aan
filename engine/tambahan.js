@@ -7,6 +7,7 @@ import { THREE, RoundedBoxGeometry, M, mesh, group, rng, canvasTex } from './cor
 import { PROPS, TALL, FAR, SKY, chair, windowOn, frame, table } from './sets.js';
 import { buildPed, animPed } from './world.js';
 import { buildLaut } from './laut.js';
+import { pohon, semak, petakBunga } from './alam.js';
 
 export const EXTRA_INFO = {
   bawahlaut: {}, kuburan: {}, hutangelap: {}, rumahangker: {}, rumahangkerdalam: { inside: true, sit: true }, rstua: { inside: true }, sekolahmalam: { inside: true, sit: true }, gudangtua: { inside: true },
@@ -41,7 +42,7 @@ function deadTree(p, x, z, s = 1, seed = 1) {
   const branch = (par, len, rad, depth) => { if (depth > 3) return; for (let i = 0; i < 2 + (depth < 2 ? 1 : 0); i++) { const b = group(par, [0, len * (0.55 + r() * 0.4), 0]); b.rotation.set((r() - 0.5) * 1.6, r() * 6.28, (r() - 0.5) * 1.8); cyl(b, rad * 0.55, rad, len, bark, [0, len / 2, 0], 6); branch(b, len * 0.65, rad * 0.6, depth + 1); } };
   const top = group(g, [0, 2.4, 0]); branch(top, 1.3, 0.1, 1); return g;
 }
-function darkTree(p, x, z, s = 1, c = '#1f3324') { const g = g0(p, x, z); g.scale.setScalar(s); cyl(g, 0.16, 0.26, 3.6, '#2b2119', [0, 1.8, 0], 8); for (let i = 0; i < 4; i++) cone(g, 1.4 - i * 0.25, 1.8, c, [0, 3.0 + i * 1.0, 0], 8); }
+let darkN = 0; function darkTree(p, x, z, s = 1, c = '#1f3324') { return pohon(p, x, z, s * 0.85, 'pinus', ++darkN); }
 function tomb(p, x, z, yaw, kind = 0, seed = 1) {
   const g = g0(p, x, z, yaw); const st = M(['#8a8a86', '#7a7670', '#9a968d'][seed % 3], { roughness: 1 });
   if (kind === 0) { box(g, 0.5, 0.75, 0.12, st, [0, 0.37, 0], [0, 0, (seed % 5 - 2) * 0.04]); cyl(g, 0.25, 0.25, 0.12, st, [0, 0.75, 0], 16, [Math.PI / 2, 0, 0]); }
@@ -298,6 +299,9 @@ export function buildExtra(scene, cfg = {}) {
     const well = g0(root, -3.2, 2.4); cyl(well, 0.6, 0.65, 0.7, M('#8a8478', { roughness: 1 }), [0, 0.35, 0], 16); for (const sx of [-1, 1]) box(well, 0.08, 1.4, 0.08, '#5a4030', [sx * 0.55, 1.05, 0]); box(well, 1.3, 0.08, 0.08, '#5a4030', [0, 1.75, 0]);
     for (let i = 0; i < 3; i++) PROPS.ayam?.(root, 2 + i * 0.8, 2.8 + (i % 2), i, dyn);
     fence(root, -10, 12, 6.5, '#8a6a44');
+    for (const [x, z, s] of [[-11, -9, 1.4], [12, -12, 1.5], [-14, 3, 1.3], [10, 6, 1.2], [-4, -14, 1.6], [16, -2, 1.3]]) pohon(root, x, z, s, 'rindang', Math.round(x * 7 + z));
+    for (const [x, z] of [[4.5, -2.5], [9.5, -3], [-5.5, -3.5], [-8, 4], [6, 5]]) semak(root, x, z, 1.1, { seed: Math.round(x * 5 + z), bunga: 'kecil', warna: ['#e94d8a', '#ffd23f', '#ffffff'] });
+    petakBunga(root, 3.5, 4.2, 3, 1.2, ['kecil', 'mawar'], { seed: 31, dens: 40, soil: true });
     people(root, [[3, -1.8, 0.6]], dyn, [0, 4, 6]);
   }
   const ins = EXTRA_INFO[kind]?.inside;

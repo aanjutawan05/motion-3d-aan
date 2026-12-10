@@ -171,7 +171,7 @@ export class Director {
       if (st.w > 0.3) look = pos.clone().add(V(Math.sin(st.yaw) * 6, 1.5, Math.cos(st.yaw) * 6));
       else if (mine && mine.to) look = this.target(id, t, mine.to);
       else if (speaker && this.pos(speaker.who, t).distanceTo(pos) < 8) look = this.headPos(speaker.who, t);
-      else if (mine) { const other = this.ids.filter(o => o !== id).sort((a, b2) => this.pos(a, t).distanceTo(pos) - this.pos(b2, t).distanceTo(pos))[0]; if (other && this.pos(other, t).distanceTo(pos) < 6) look = this.headPos(other, t); }
+      else if (mine) { const other = this.ids.filter(o => o !== id && !this.S.cast[o].figuran).sort((a, b2) => this.pos(a, t).distanceTo(pos) - this.pos(b2, t).distanceTo(pos))[0]; if (other && this.pos(other, t).distanceTo(pos) < 6) look = this.headPos(other, t); }
       if (!look) { let lf = null; for (const e of evs) { if (e.t > t) break; if (e.do === 'face') lf = e; } if (lf && st.w < 0.3) look = this.target(id, t, lf.target); }
       if (!look) look = pos.clone().add(V(Math.sin(st.yaw) * 6, 1.5, Math.cos(st.yaw) * 6));
     }
