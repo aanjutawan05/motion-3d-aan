@@ -567,6 +567,23 @@ export class Character {
       this.add(new RoundedBoxGeometry(0.16, 0.12, 0.06, 2, 0.015), hm, A.lo, [0.03, -0.2, 0.06]);
       this.add(new THREE.TorusGeometry(0.04, 0.006, 6, 16, Math.PI), hm, A.lo, [0.03, -0.14, 0.06]);
     }
+    if (acc.includes('ikatpinggang')) {   // a flannel shirt tied round the waist: sleeves knotted in front, the body hanging behind
+      const pc = spec.tiedColor || '#b8272e';
+      const pt = canvasTex(64, 64, (g, w, h) => { g.fillStyle = pc; g.fillRect(0, 0, w, h); g.globalAlpha = 0.5; g.fillStyle = '#1b1b1e'; g.fillRect(0, 20, w, 22); g.fillRect(20, 0, 22, h); g.globalAlpha = 0.6; g.fillStyle = '#f2efe8'; g.fillRect(0, 50, w, 2); g.fillRect(50, 0, 2, h); });
+      pt.wrapS = pt.wrapT = THREE.RepeatWrapping; pt.repeat.set(4, 4);
+      const fm = M('#ffffff', { map: pt, roughness: 0.9, side: THREE.DoubleSide });
+      this.add(new THREE.TorusGeometry(0.17, 0.028, 8, 28), fm, this.pelvis, [0, 0.04, 0], [Math.PI / 2, 0, 0], [1, 0.82, 1]);
+      this.add(new THREE.SphereGeometry(0.04, 10, 8), fm, this.pelvis, [0, 0.03, 0.15], [0, 0, 0], [1.3, 1, 0.8]);
+      for (const sx of [-1, 1]) this.add(new THREE.CylinderGeometry(0.026, 0.02, 0.2, 8), fm, this.pelvis, [sx * 0.03, -0.07, 0.155], [0.1, 0, sx * 0.25]);
+      this.add(new THREE.CylinderGeometry(0.19, 0.24, 0.34, 20, 1, true, Math.PI * 0.6, Math.PI * 0.8), fm, this.pelvis, [0, -0.12, 0.0], [0, 0, 0], [1, 1, 0.8]);
+    }
+    if (acc.includes('skateboard')) {   // a skateboard held by its edge in the right hand, hanging beside the leg, deck facing out
+      const R = this.arms.find(a => a.sx < 0) || this.arms[0]; const sg = group(R.hand, [R.sx * 0.11, -0.05, 0.0]); this.parts.push(sg);
+      const deckT = canvasTex(32, 128, (g, w, h) => { g.fillStyle = spec.boardColor || '#1b1b1e'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8b23a'; g.fillRect(0, 50, w, 6); g.fillRect(0, 72, w, 6); });
+      this.add(new RoundedBoxGeometry(0.21, 0.8, 0.018, 2, 0.008), M('#ffffff', { map: deckT, roughness: 0.6 }), sg, [0, -0.36, 0], [0, 0, 0]);
+      const wm = M('#f2efe8', { roughness: 0.5 }), tm = M('#b9bcc2', { metalness: 0.8, roughness: 0.3 });
+      for (const y of [-0.1, -0.62]) { this.add(new THREE.BoxGeometry(0.16, 0.03, 0.03), tm, sg, [0, y, -0.025]); for (const x of [-0.075, 0.075]) this.add(new THREE.CylinderGeometry(0.027, 0.027, 0.03, 12), wm, sg, [x, y, -0.05], [0, 0, Math.PI / 2]); }
+    }
     if (acc.includes('tote')) {   // canvas tote bag on the shoulder, hanging at the hip
       const tm = M(spec.toteColor || '#ece4d2', { roughness: 0.95 });
       this.add(new RoundedBoxGeometry(0.26, 0.3, 0.025, 2, 0.008), tm, this.pelvis, [0.215, -0.03, 0.0], [0, Math.PI / 2, 0.06]);

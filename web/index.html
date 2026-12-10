@@ -311,17 +311,17 @@ addEventListener('error', (e) => { const tg = e.target && e.target.tagName; if (
 setTimeout(() => { if (!window.__booted) window.__bootErr('Mesin 3D belum termuat setelah 20 detik. Periksa koneksi internet lalu muat ulang halaman.'); }, 20000);
 </script>
 <script type="module">
-import { createPlayer } from './e38/player.js';
-import * as N from './e38/naskah.js';
-import { buildMix, GENRE } from './e38/bunyi.js';
-import { GAYA, GERAK, REAL_IDS, CEL_IDS } from './e38/gaya.js';
-import { lookText } from './e38/karakter-gaya.js';
-import { familyOf } from './e38/tokoh-gaya.js';
-import { PRESETS, MODEL, JOBS, applyJob, WAJAH } from './e38/character.js';
-import { makeRenderer } from './e38/core.js';
-import * as A from './e38/arahan.js';
-import * as PD from './e38/peta-data.js';
-import { paintGrafis } from './e38/grafis.js';
+import { createPlayer } from './e39/player.js';
+import * as N from './e39/naskah.js';
+import { buildMix, GENRE } from './e39/bunyi.js';
+import { GAYA, GERAK, REAL_IDS, CEL_IDS } from './e39/gaya.js';
+import { lookText } from './e39/karakter-gaya.js';
+import { familyOf } from './e39/tokoh-gaya.js';
+import { PRESETS, MODEL, JOBS, applyJob, WAJAH } from './e39/character.js';
+import { makeRenderer } from './e39/core.js';
+import * as A from './e39/arahan.js';
+import * as PD from './e39/peta-data.js';
+import { paintGrafis } from './e39/grafis.js';
 {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -386,7 +386,7 @@ const PRESET_META = {
   elder: ['Pak Darto', 'Bapak-bapak', 'Bapak berambut abu-abu, berkacamata dan bertopi, kemeja hijau.'],
 };
 const PRESETS_INFO = Object.fromEntries(Object.entries(PRESET_META).filter(([k]) => PRESETS[k]).map(([k, [label, tag, desc]]) => [k, { label, tag, desc, spec: PRESETS[k] }]));
-const SPEC_HINT = 'body: male|female; height 0.85-1.05; skin hex; eyes hex; hair {style: cowok messy|twoblock|comma|sidepart|middle|curtain|short|frenchcrop|highfade|slick|quiff|pompadour|wetlook|mash|fringe|wolf|shag|wavyshort|wavylayer|broflow|surfer|longm|curly|perm|buzz; cewek long|sleek|layer|butterfly|feather|faceframe|curtainbangs|ucut|wavy|volwave|curlyf|shagf|lob|bob|bobbangs|stackedbob|ponytail|highpony|lowpony|sidepony|messypony|bubblepony|braid|bun|lowbun|topknot|messybun|twinbun|halfbun|halfpony|hijab, color hex, color2 hex opsional untuk helai warna; untuk hijab color = warna hijab}; top {type: hoodie|tshirt|sweater|flannel|jacket|varsity|coat|crop|cardigan|shirt|dress|gown, color, color2, inner, collar: turtle opsional, pattern: stripe|plaid opsional, print: tulisan pendek di dada opsional (mis. CHICAGO, * = gambar)}; bottom {type: cargo|jeans|pants|shorts|skirt, color, cuff: true bila celana digulung, stripe: hex garis samping celana training}; shoes {type: sneakers|boots, color, accent}; acc subset of [headphones, backpack, watch, glasses, sunglasses, cap, beanie, headband, bow, hairflower, hairpin, crown, scarf, earrings, necklace, choker, chain, gloves, shoulderbag, tote, rompi, masker, tas_pinggang], accColor hex';
+const SPEC_HINT = 'body: male|female; height 0.85-1.05; skin hex; eyes hex; hair {style: cowok messy|twoblock|comma|sidepart|middle|curtain|short|frenchcrop|highfade|slick|quiff|pompadour|wetlook|mash|fringe|wolf|shag|wavyshort|wavylayer|broflow|surfer|longm|curly|perm|buzz; cewek long|sleek|layer|butterfly|feather|faceframe|curtainbangs|ucut|wavy|volwave|curlyf|shagf|lob|bob|bobbangs|stackedbob|ponytail|highpony|lowpony|sidepony|messypony|bubblepony|braid|bun|lowbun|topknot|messybun|twinbun|halfbun|halfpony|hijab, color hex, color2 hex opsional untuk helai warna; untuk hijab color = warna hijab}; top {type: hoodie|tshirt|sweater|flannel|jacket|varsity|coat|crop|cardigan|shirt|dress|gown, color, color2, inner, collar: turtle opsional, pattern: stripe|plaid|tiedye opsional, sleeveStripe: hex garis lengan jaket training opsional, print: tulisan pendek di dada opsional (mis. CHICAGO, * = gambar)}; bottom {type: cargo|jeans|pants|shorts|skirt, color, cuff: true bila celana digulung, stripe: hex garis samping celana training}; shoes {type: sneakers|boots|loafers, color, accent}; acc subset of [headphones, backpack, watch, glasses, sunglasses, cap, beanie, headband, bow, hairflower, hairpin, crown, scarf, earrings, necklace, choker, chain, gloves, shoulderbag, tote, rompi, masker, tas_pinggang, ikatpinggang, skateboard], accColor hex';
 
 const S = {
   tab: 'jenis', mode: 'auto', writer: 'ai', split: 'per', gptStage: '', gptAns: '', manual: '', pick: null, tvoice: {}, trate: 1, wm: { on: false, text: '', img: '', op: 0.7, size: 1, pos: 'tr' },
@@ -1203,8 +1203,8 @@ const KMAX = 6, LMAX = 8;
 const KULIT = { '': '— Bawaan —', '#f6d5bd': 'Putih', '#f2c6a6': 'Kuning langsat', '#e0ac85': 'Sawo matang terang', '#c98e68': 'Sawo matang', '#a8714f': 'Cokelat', '#7a4e34': 'Gelap' };
 const BAJU = { tshirt: 'Kaos', sweater: 'Sweater / crewneck', flannel: 'Kemeja flanel', shirt: 'Kemeja', hoodie: 'Hoodie', jacket: 'Jaket', varsity: 'Jaket varsity', cardigan: 'Kardigan', coat: 'Mantel', crop: 'Crop top', dress: 'Dress', gown: 'Gaun panjang' };
 const BAWAH = { jeans: 'Jeans', pants: 'Celana kain', wide: 'Celana kulot / wide', cargo: 'Celana kargo', shorts: 'Celana pendek', skirt: 'Rok' };
-const SEPATU = { sneakers: 'Sneakers', boots: 'Sepatu bot' };
-const MOTIF = { '': 'Polos', stripe: 'Garis-garis', plaid: 'Kotak-kotak' };
+const SEPATU = { sneakers: 'Sneakers', boots: 'Sepatu bot', loafers: 'Loafers (kulit)' };
+const MOTIF = { '': 'Polos', stripe: 'Garis-garis', plaid: 'Kotak-kotak', tiedye: 'Tie-dye' };
 // outfit cowok dari referensi (street style Korea/Jepang): satu klik mengganti baju, celana, sepatu dan aksesoris
 const W0 = { type: 'sneakers', color: '#f2f2f0', accent: '#1b1b1e' };
 const OUTFIT = {
@@ -1234,31 +1234,49 @@ const OUTFIT = {
   flanel: ['Kemeja flanel kotak + jeans', { top: { type: 'flannel', color: '#8a8a86', color2: '#2a2a2e', inner: '#f2efe8' }, bottom: { type: 'jeans', color: '#9ab0c8', cuff: true }, acc: ['shoulderbag'] }],
   flanelmerah: ['Flanel merah + kargo hitam', { top: { type: 'flannel', color: '#b8272e', inner: '#f2efe8' }, bottom: { type: 'cargo', color: '#2a2a2e' }, acc: ['chain', 'backpack'] }],
   mantelnavy: ['Mantel navy + syal + kacamata', { top: { type: 'coat', color: '#23366b', inner: '#f2efe8' }, bottom: { type: 'pants', color: '#1b1b1e' }, acc: ['scarf', 'glasses', 'tote'], accColor: '#c9b08a' }],
+  tracktop: ['Jaket training bergaris + celana training', { top: { type: 'jacket', color: '#1f2a44', inner: '#f2efe8', sleeveStripe: '#f2efe8' }, bottom: { type: 'pants', color: '#1f2a44', stripe: '#f2efe8' }, acc: ['shoulderbag'], bagColor: '#1b1b1e' }],
+  tiedye: ['Kaos tie-dye + jeans longgar', { top: { type: 'tshirt', color: '#8fb0d6', color2: '#e8a6b8', pattern: 'tiedye' }, bottom: { type: 'jeans', color: '#9ab0c8', cuff: true }, acc: ['cap', 'backpack'], accColor: '#f2efe8' }],
+  skaterboard: ['Skater: kaos + flanel di pinggang + skateboard', { top: { type: 'tshirt', color: '#1b1b1e', print: '*' }, bottom: { type: 'cargo', color: '#5a5c60' }, acc: ['beanie', 'ikatpinggang', 'skateboard'], accColor: '#c89a3a' }],
+  loafers: ['Kemeja putih + celana bahan + loafers', { top: { type: 'shirt', color: '#f2efe8' }, bottom: { type: 'pants', color: '#1b1b1e', cuff: true }, acc: ['watch', 'tote'], shoes: { type: 'loafers', color: '#3b2416' } }],
+};
+// outfit cewek tanpa hijab (pilihan sendiri, gaya kasual sehari-hari)
+const OUTFIT_C = {
+  kaosjeans: ['Kaos putih oversize + jeans', { top: { type: 'tshirt', color: '#f6f3ee', fit: 'over' }, bottom: { type: 'jeans', color: '#9ab0c8', cuff: true }, acc: ['tote', 'necklace'] }],
+  croprok: ['Crop top hitam + rok plisket', { top: { type: 'crop', color: '#1b1b1e' }, bottom: { type: 'skirt', color: '#c9b9a0', pleat: true }, acc: ['handbag', 'earrings'], bagColor: '#1b1b1e' }],
+  sweaterrok: ['Sweater krem + rok cokelat', { top: { type: 'sweater', color: '#e8dcc6' }, bottom: { type: 'skirt', color: '#6b4a33', pleat: true }, acc: ['shoulderbag', 'headband'], accColor: '#6b4a33' }],
+  hoodiepink: ['Hoodie pink + celana training', { top: { type: 'hoodie', color: '#e8a6b8' }, bottom: { type: 'pants', color: '#1b1b1e', stripe: '#f2efe8' }, acc: ['backpack'] }],
+  dressbiru: ['Dress biru muda + tas', { top: { type: 'dress', color: '#9ab4dc' }, bottom: { type: 'skirt', color: '#9ab4dc' }, acc: ['handbag', 'necklace'], shoes: { type: 'sneakers', color: '#f4f2ee', accent: '#e8e4dc' } }],
+  kardigan: ['Kardigan + rok panjang', { top: { type: 'cardigan', color: '#e3d2b8', inner: '#f6f1e7' }, bottom: { type: 'skirt', color: '#6b5444', long: true }, acc: ['shoulderbag', 'hairpin'], bagColor: '#7a4a2e' }],
+  varsitypink: ['Varsity pink + jeans', { top: { type: 'varsity', color: '#c97a8a', color2: '#f2efe8', inner: '#f2efe8' }, bottom: { type: 'jeans', color: '#9ab0c8' }, acc: ['backpack', 'earrings'] }],
+  tiedyecewek: ['Kaos tie-dye + celana pendek', { top: { type: 'tshirt', color: '#e8a6b8', color2: '#9ab4dc', pattern: 'tiedye', fit: 'over' }, bottom: { type: 'shorts', color: '#9ab0c8' }, acc: ['cap', 'tote'], accColor: '#f2efe8' }],
+  flanelcewek: ['Kaos hitam + flanel di pinggang', { top: { type: 'tshirt', color: '#1b1b1e' }, bottom: { type: 'jeans', color: '#4a6a8a' }, acc: ['ikatpinggang', 'choker'] }],
+  mantelloafers: ['Mantel krem + celana hitam + loafers', { top: { type: 'coat', color: '#c9b08a', inner: '#1b1b1e' }, bottom: { type: 'pants', color: '#1b1b1e' }, acc: ['handbag', 'earrings'], bagColor: '#1b1b1e', shoes: { type: 'loafers', color: '#1b1b1e' } }],
+  trackcewek: ['Jaket training + celana training', { top: { type: 'jacket', color: '#a8262e', inner: '#f2efe8', sleeveStripe: '#f2efe8' }, bottom: { type: 'pants', color: '#1b1b1e', stripe: '#f2efe8' }, acc: ['tote'] }],
 };
 // outfit hijab dari referensi (simple · casual · effortless): pashmina + atasan longgar + celana kulot / rok panjang
 const HJ = (c) => ({ style: 'hijab', color: c });
 const S0 = { type: 'sneakers', color: '#f4f2ee', accent: '#e8e4dc' }, SB = { type: 'sneakers', color: '#1b1b1e', accent: '#f2efe8' };
 const OUTFIT_F = {
-  casualchic: ['Casual chic: sweater + celana wide', { hair: HJ('#8a7462'), top: { type: 'sweater', color: '#e8dcc6' }, bottom: { type: 'wide', color: '#6b5444' }, acc: ['tote'], shoes: S0 }],
-  softgirl: ['Soft girl: blouse + rok plisket', { hair: HJ('#b89092'), top: { type: 'shirt', color: '#f6f1e7', fit: 'over' }, bottom: { type: 'skirt', color: '#c79a9a', long: true, pleat: true }, acc: ['handbag'], shoes: S0 }],
-  monokrom: ['Monochrome: atasan hitam + jeans abu', { hair: HJ('#1b1b1e'), top: { type: 'shirt', color: '#1b1b1e', fit: 'over' }, bottom: { type: 'jeans', color: '#9aa0a6' }, acc: ['shoulderbag'], bagColor: '#1b1b1e', shoes: SB }],
-  earthtone: ['Earth tone: kemeja cokelat + celana krem', { hair: HJ('#bdb2a2'), top: { type: 'shirt', color: '#6b4a33', fit: 'over' }, bottom: { type: 'wide', color: '#ece4d2' }, acc: ['tote'], shoes: S0 }],
-  denimlook: ['Denim look: jaket denim + rok panjang', { hair: HJ('#6a7486'), top: { type: 'jacket', color: '#4a7aaa', inner: '#f2efe8' }, bottom: { type: 'skirt', color: '#ece4d2', long: true }, acc: ['tote'], shoes: SB }],
-  minimalis: ['Minimalist: kemeja putih + celana beige', { hair: HJ('#a8927c'), top: { type: 'shirt', color: '#f6f3ee', fit: 'over' }, bottom: { type: 'wide', color: '#c9b9a0' }, acc: ['shoulderbag'], bagColor: '#7a4a2e', shoes: S0 }],
-  smartcasual: ['Smart casual: atasan hitam + celana bahan', { hair: HJ('#6b5a4a'), top: { type: 'shirt', color: '#1b1b1e' }, bottom: { type: 'pants', color: '#c9b9a0' }, acc: ['shoulderbag'], bagColor: '#1b1b1e', shoes: SB }],
-  sweetneutral: ['Sweet neutral: kardigan + rok panjang', { hair: HJ('#e3d2b8'), top: { type: 'cardigan', color: '#efe2c8', inner: '#f6f1e7' }, bottom: { type: 'skirt', color: '#f6f3ee', long: true }, acc: [], shoes: S0 }],
-  cooltone: ['Cool tone: kemeja biru + celana abu', { hair: HJ('#7a8290'), top: { type: 'shirt', color: '#9ab4dc', fit: 'over' }, bottom: { type: 'wide', color: '#5a5c60' }, acc: ['shoulderbag'], bagColor: '#1b1b1e', shoes: S0 }],
-  allblack: ['All black', { hair: HJ('#1b1b1e'), top: { type: 'shirt', color: '#1b1b1e', fit: 'over' }, bottom: { type: 'wide', color: '#1b1b1e' }, acc: ['shoulderbag'], bagColor: '#1b1b1e', shoes: S0 }],
+  casualchic: ['Hijab · Casual chic: sweater + celana wide', { hair: HJ('#8a7462'), top: { type: 'sweater', color: '#e8dcc6' }, bottom: { type: 'wide', color: '#6b5444' }, acc: ['Hijab · tote'], shoes: S0 }],
+  softgirl: ['Hijab · Soft girl: blouse + rok plisket', { hair: HJ('#b89092'), top: { type: 'shirt', color: '#f6f1e7', fit: 'over' }, bottom: { type: 'skirt', color: '#c79a9a', long: true, pleat: true }, acc: ['Hijab · handbag'], shoes: S0 }],
+  monokrom: ['Hijab · Monochrome: atasan hitam + jeans abu', { hair: HJ('#1b1b1e'), top: { type: 'shirt', color: '#1b1b1e', fit: 'over' }, bottom: { type: 'jeans', color: '#9aa0a6' }, acc: ['Hijab · shoulderbag'], bagColor: '#1b1b1e', shoes: SB }],
+  earthtone: ['Hijab · Earth tone: kemeja cokelat + celana krem', { hair: HJ('#bdb2a2'), top: { type: 'shirt', color: '#6b4a33', fit: 'over' }, bottom: { type: 'wide', color: '#ece4d2' }, acc: ['Hijab · tote'], shoes: S0 }],
+  denimlook: ['Hijab · Denim look: jaket denim + rok panjang', { hair: HJ('#6a7486'), top: { type: 'jacket', color: '#4a7aaa', inner: '#f2efe8' }, bottom: { type: 'skirt', color: '#ece4d2', long: true }, acc: ['Hijab · tote'], shoes: SB }],
+  minimalis: ['Hijab · Minimalist: kemeja putih + celana beige', { hair: HJ('#a8927c'), top: { type: 'shirt', color: '#f6f3ee', fit: 'over' }, bottom: { type: 'wide', color: '#c9b9a0' }, acc: ['Hijab · shoulderbag'], bagColor: '#7a4a2e', shoes: S0 }],
+  smartcasual: ['Hijab · Smart casual: atasan hitam + celana bahan', { hair: HJ('#6b5a4a'), top: { type: 'shirt', color: '#1b1b1e' }, bottom: { type: 'pants', color: '#c9b9a0' }, acc: ['Hijab · shoulderbag'], bagColor: '#1b1b1e', shoes: SB }],
+  sweetneutral: ['Hijab · Sweet neutral: kardigan + rok panjang', { hair: HJ('#e3d2b8'), top: { type: 'cardigan', color: '#efe2c8', inner: '#f6f1e7' }, bottom: { type: 'skirt', color: '#f6f3ee', long: true }, acc: [], shoes: S0 }],
+  cooltone: ['Hijab · Cool tone: kemeja biru + celana abu', { hair: HJ('#7a8290'), top: { type: 'shirt', color: '#9ab4dc', fit: 'over' }, bottom: { type: 'wide', color: '#5a5c60' }, acc: ['Hijab · shoulderbag'], bagColor: '#1b1b1e', shoes: S0 }],
+  allblack: ['Hijab · All black', { hair: HJ('#1b1b1e'), top: { type: 'shirt', color: '#1b1b1e', fit: 'over' }, bottom: { type: 'wide', color: '#1b1b1e' }, acc: ['Hijab · shoulderbag'], bagColor: '#1b1b1e', shoes: S0 }],
 };
-const outfitsFor = (c) => specOf(c).body === 'female' ? OUTFIT_F : OUTFIT;
+const outfitsFor = (c) => specOf(c).body === 'female' ? Object.assign({}, OUTFIT_C, OUTFIT_F) : OUTFIT;
 function applyOutfit(c, key) {
-  const o = (OUTFIT[key] || OUTFIT_F[key])?.[1]; if (!o) return; const sp = specOf(c);
-  c.outfit = Object.assign({}, c.outfit, { top: Object.assign({ pattern: '', print: '', fit: '' }, o.top), bottom: Object.assign({ strap: '', cuff: false, stripe: '', long: false, pleat: false }, o.bottom), shoes: o.shoes || W0, acc: [...o.acc], accColor: o.accColor || sp.accColor || '#1b1b1e', bagColor: o.bagColor || sp.bagColor }, o.hair ? { hair: Object.assign({}, sp.hair, o.hair) } : {});
+  const o = (OUTFIT[key] || OUTFIT_F[key] || OUTFIT_C[key])?.[1]; if (!o) return; const sp = specOf(c);
+  c.outfit = Object.assign({}, c.outfit, { top: Object.assign({ pattern: '', print: '', fit: '', sleeveStripe: '' }, o.top), bottom: Object.assign({ strap: '', cuff: false, stripe: '', long: false, pleat: false }, o.bottom), shoes: o.shoes || W0, acc: [...o.acc], accColor: o.accColor || sp.accColor || '#1b1b1e', bagColor: o.bagColor || sp.bagColor }, o.hair ? { hair: Object.assign({}, sp.hair, o.hair) } : OUTFIT_C[key] && sp.hair?.style === 'hijab' ? { hair: Object.assign({}, sp.hair, { style: 'long' }) } : {});
   c.gayaOutfit = key;
 }
 const HAIR_M = { messy: 'Berantakan (messy)', twoblock: 'Two block', comma: 'Comma hair', sidepart: 'Belah samping', middle: 'Belah tengah', curtain: 'Curtain', short: 'Pendek rapi', frenchcrop: 'French crop', highfade: 'High fade', slick: 'Slick back', quiff: 'Quiff', pompadour: 'Pompadour', wetlook: 'Wet look', mash: 'Mash cut', fringe: 'Poni medium', wolf: 'Wolf cut', shag: 'Shag cut', wavyshort: 'Bergelombang pendek', wavylayer: 'Layer bergelombang', broflow: 'Bro flow', surfer: 'Surfer', longm: 'Gondrong berlayer', curly: 'Keriting', perm: 'Perm keriting', buzz: 'Cepak' };
 const HAIR_F = { long: 'Panjang lurus', sleek: 'Lurus sleek', layer: 'Layer cut', butterfly: 'Butterfly cut', feather: 'Feather cut', faceframe: 'Face framing layers', curtainbangs: 'Poni curtain + layer', ucut: 'U-cut', wavy: 'Panjang bergelombang', volwave: 'Gelombang bervolume', curlyf: 'Keriting', shagf: 'Shag cut', lob: 'Lob (sebahu)', bob: 'Bob pendek', bobbangs: 'Bob berponi', stackedbob: 'Stacked bob', ponytail: 'Kuncir kuda', highpony: 'Kuncir tinggi', lowpony: 'Kuncir rendah', sidepony: 'Kuncir samping', messypony: 'Kuncir berantakan', bubblepony: 'Bubble ponytail', braid: 'Kepang', bun: 'Cepol', lowbun: 'Cepol rendah', topknot: 'Top knot', messybun: 'Cepol berantakan', twinbun: 'Cepol dua', halfbun: 'Setengah cepol', halfpony: 'Half-up ponytail', hijab: 'Berhijab' };
-const ACC = { cap: 'Topi', beanie: 'Kupluk', peci: 'Peci', blangkon: 'Blangkon', helm: 'Helm motor', caping: 'Caping', topi_koboi: 'Topi koboi', crown: 'Mahkota', chefhat: 'Topi koki', headband: 'Bando', bow: 'Pita rambut', hairflower: 'Bunga rambut', hairpin: 'Jepit rambut', glasses: 'Kacamata', sunglasses: 'Kacamata hitam', masker: 'Masker', headphones: 'Headphone', earrings: 'Anting', necklace: 'Kalung', choker: 'Choker', kalung_bunga: 'Kalung bunga', chain: 'Rantai', scarf: 'Syal', selempang: 'Selempang', rompi: 'Rompi', sarung: 'Sarung', jubah: 'Jubah', sayap: 'Sayap', apron: 'Celemek', backpack: 'Ransel', shoulderbag: 'Tas selempang', tote: 'Tote bag', handbag: 'Tas tangan', tas_pinggang: 'Tas pinggang', watch: 'Jam tangan', gloves: 'Sarung tangan', bandaid: 'Plester' };
+const ACC = { ikatpinggang: 'Flanel diikat di pinggang', skateboard: 'Skateboard', cap: 'Topi', beanie: 'Kupluk', peci: 'Peci', blangkon: 'Blangkon', helm: 'Helm motor', caping: 'Caping', topi_koboi: 'Topi koboi', crown: 'Mahkota', chefhat: 'Topi koki', headband: 'Bando', bow: 'Pita rambut', hairflower: 'Bunga rambut', hairpin: 'Jepit rambut', glasses: 'Kacamata', sunglasses: 'Kacamata hitam', masker: 'Masker', headphones: 'Headphone', earrings: 'Anting', necklace: 'Kalung', choker: 'Choker', kalung_bunga: 'Kalung bunga', chain: 'Rantai', scarf: 'Syal', selempang: 'Selempang', rompi: 'Rompi', sarung: 'Sarung', jubah: 'Jubah', sayap: 'Sayap', apron: 'Celemek', backpack: 'Ransel', shoulderbag: 'Tas selempang', tote: 'Tote bag', handbag: 'Tas tangan', tas_pinggang: 'Tas pinggang', watch: 'Jam tangan', gloves: 'Sarung tangan', bandaid: 'Plester' };
 const VOICES = { buttery: 'Hangat', airy: 'Ringan', glassy: 'Jernih', rounded: 'Lembut' };
 const tabOk = (k) => k === 'suara' || k === 'video' ? !!S.naskah : true;
 function tabValue(k) {
@@ -1349,9 +1367,9 @@ function panel(k) {
       <div class="row tight"><label class="mini">Jenis kelamin${sel('body', { male: 'Cowok', female: 'Cewek' }, fem ? 'female' : 'male')}</label><label class="mini">Rambut<select data-hair="${i}">${Object.entries(hairs).map(([v, l]) => `<option value="${v}" ${sp.hair?.style === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="mini">${sp.hair?.style === 'hijab' ? 'Warna hijab' : 'Warna rambut'}<input type="color" value="${sp.hair?.color || '#1a1410'}" data-haircolor="${i}"></label></div>
       <div class="row tight"><label class="mini">Bentuk wajah${sel('wajah', Object.fromEntries(Object.entries(WAJAH).map(([v, w]) => [v, w.label])), sp.wajah || 'oval')}</label><label class="mini">Warna kulit${sel('skin', KULIT, Object.keys(KULIT).includes(sp.skin) ? sp.skin : '')}</label><label class="mini">Warna mata<input type="color" value="${sp.eyes || '#3b2416'}" data-ks="${i}:eyes"></label></div>
       <div class="row tight"><label class="mini">Bentuk tubuh<select data-model="${i}">${Object.entries(MODEL).map(([v, m]) => `<option value="${v}" ${(sp.model || 'nyata') === v ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}</select></label><label class="mini">Tinggi<input type="range" min="0.85" max="1.12" step="0.01" value="${sp.height || 1}" data-ks="${i}:height"></label></div>
-      <div class="row tight"><label class="mini" style="flex:2">${fem ? 'Gaya outfit hijab (referensi)' : 'Gaya outfit (referensi)'}<select data-outfit="${i}"><option value="">— Atur sendiri —</option>${Object.entries(outfitsFor(c)).map(([v, [l]]) => `<option value="${v}" ${c.gayaOutfit === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label class="mini">Motif baju${sel('top.pattern', MOTIF, sp.top?.pattern || '')}</label></div>
+      <div class="row tight"><label class="mini" style="flex:2">${fem ? 'Gaya outfit cewek (kasual / hijab)' : 'Gaya outfit (referensi)'}<select data-outfit="${i}"><option value="">— Atur sendiri —</option>${Object.entries(outfitsFor(c)).map(([v, [l]]) => `<option value="${v}" ${c.gayaOutfit === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label class="mini">Motif baju${sel('top.pattern', MOTIF, sp.top?.pattern || '')}</label></div>
       <div class="row tight"><label class="mini">Baju atas${sel('top.type', BAJU, sp.top?.type)}</label><label class="mini">Warna<input type="color" value="${sp.top?.color || '#888888'}" data-topcolor="${i}"></label><label class="mini">Bawahan${sel('bottom.type', BAWAH, sp.bottom?.type)}</label><label class="mini">Warna<input type="color" value="${sp.bottom?.color || '#33363d'}" data-ks="${i}:bottom.color"></label></div>
-      <div class="row tight"><label class="mini" style="flex:2">Tulisan di baju<input type="text" maxlength="14" placeholder="mis. CHICAGO (kosong = polos, * = gambar)" value="${esc(sp.top?.print || '')}" data-ks="${i}:top.print"></label><label class="mini" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" ${sp.bottom?.cuff ? 'checked' : ''} data-ks="${i}:bottom.cuff"> Celana digulung</label></div>
+      <div class="row tight"><label class="mini" style="flex:2">Tulisan di baju<input type="text" maxlength="14" placeholder="mis. CHICAGO (kosong = polos, * = gambar)" value="${esc(sp.top?.print || '')}" data-ks="${i}:top.print"></label><label class="mini" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" ${sp.bottom?.cuff ? 'checked' : ''} data-ks="${i}:bottom.cuff"> Celana digulung</label><label class="mini" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" ${sp.top?.sleeveStripe ? 'checked' : ''} data-ks="${i}:top.sleeveStripe"> Garis di lengan</label></div>
       <div class="row tight"><label class="mini">Sepatu${sel('shoes.type', SEPATU, sp.shoes?.type || 'sneakers')}</label><label class="mini">Warna<input type="color" value="${sp.shoes?.color || '#f2f2f2'}" data-ks="${i}:shoes.color"></label><label class="mini">Profesi<select data-job="${i}"><option value="">— Pakaian biasa —</option>${Object.entries(JOBS).map(([v, j]) => `<option value="${v}" ${c.job === v ? 'selected' : ''}>${esc(j.label)}</option>`).join('')}</select></label></div>
       <div class="accs"><span class="mini">Aksesoris:</span> ${(sp.acc || []).map(a => `<button type="button" class="chip s" data-kacc="${i}:${a}" aria-pressed="true" title="Lepas">${esc(ACC[a] || a)} ✕</button>`).join('')}<select data-addacc="${i}" aria-label="Tambah aksesoris"><option value="">+ Tambah aksesoris</option>${Object.entries(ACC).filter(([a]) => !(sp.acc || []).includes(a)).map(([a, l]) => `<option value="${a}">${l}</option>`).join('')}</select></div>
       <div class="row tight"><label class="btn g s file">Foto jadi tokoh<input type="file" accept="image/*" data-photo="${i}"></label>${S.cast.length > 1 ? `<button class="link" type="button" data-del="${i}">Hapus tokoh</button>` : ''}</div></div></div>`; }).join('')}</div>
