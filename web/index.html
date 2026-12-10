@@ -1704,11 +1704,20 @@ async function petaBuka() {
   let gkey = ''; try { gkey = (await (await fetch('/peta.php?a=cfg')).json()).gkey || ''; } catch (e) { }
   if (gkey) {
     try {
-      if (!window.google?.maps) await new Promise((ok, no) => { window.__gmOk = ok; loadJS(`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(gkey)}&libraries=places&language=id&callback=__gmOk`).catch(no); setTimeout(() => no(new Error('timeout')), 15000); });
+      if (!window.google?.maps) await new Promise((ok, no) => { window.__gmOk = ok; loadJS(`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(gkey)}&libraries=places&language=id&loading=async&callback=__gmOk`).catch(no); setTimeout(() => no(new Error('timeout')), 15000); });
       PM.g = true; PM.map = new google.maps.Map(document.getElementById('petaMap'), { center: { lat: c0[0], lng: c0[1] }, zoom: z0, mapTypeControl: false, streetViewControl: false, fullscreenControl: false, clickableIcons: false });
       PM.map.addListener('click', (e) => petaTitik(e.latLng.lat(), e.latLng.lng(), ''));
-      const ac = new google.maps.places.Autocomplete(document.getElementById('petaQ'), { fields: ['geometry', 'name', 'formatted_address'] });
-      ac.addListener('place_changed', () => { const p = ac.getPlace(); if (!p?.geometry) return; PM.map.setCenter(p.geometry.location); PM.map.setZoom(18); petaTitik(p.geometry.location.lat(), p.geometry.location.lng(), [p.name, p.formatted_address].filter(Boolean).join(', ')); });
+      const pilih = (lat, lon, nama) => { PM.map.setCenter({ lat, lng: lon }); PM.map.setZoom(18); petaTitik(lat, lon, nama); };
+      if (google.maps.places.PlaceAutocompleteElement) {
+        // new Places widget (the old Autocomplete is closed to new Google Cloud accounts); the OSM "Cari" button stays as a backup
+        const el = new google.maps.places.PlaceAutocompleteElement({ includedRegionCodes: ['id'] }); el.id = 'petaGAC'; el.style.cssText = 'width:100%;margin:8px 0;color-scheme:light';
+        try { el.placeholder = 'Cari tempat di Google Maps, misal: Jam Gadang'; } catch (e) { } document.getElementById('petaQ').closest('.row').before(el);
+        el.addEventListener('gmp-select', async ({ placePrediction }) => { try { const p = placePrediction.toPlace(); await p.fetchFields({ fields: ['displayName', 'formattedAddress', 'location'] }); if (p.location) pilih(p.location.lat(), p.location.lng(), [p.displayName, p.formattedAddress].filter(Boolean).join(', ')); } catch (e) { petaStatus('Pencarian Google gagal, pakai tombol Cari di atas.'); } });
+        document.getElementById('petaQ').placeholder = 'Atau cari lewat OpenStreetMap: nama tempat lalu Cari';
+      } else {
+        const ac = new google.maps.places.Autocomplete(document.getElementById('petaQ'), { fields: ['geometry', 'name', 'formatted_address'] });
+        ac.addListener('place_changed', () => { const p = ac.getPlace(); if (!p?.geometry) return; pilih(p.geometry.location.lat(), p.geometry.location.lng(), [p.name, p.formatted_address].filter(Boolean).join(', ')); });
+      }
       if (PM.lat != null) petaTitik(PM.lat, PM.lon, PM.nama);
       return;
     } catch (e) { PM.g = false; }
