@@ -2,6 +2,7 @@
 // The pair stands near the origin; the landmark sits on the +x side (behind the second
 // character in two-shots), local scenery and people fill the other directions. Floors at y=0.
 import { pohon } from './alam.js';
+import * as KD from './kendaraan.js';
 import { THREE, RoundedBoxGeometry, M, mesh, group, rng, canvasTex } from './core.js';
 import { PROPS } from './sets.js';
 import { buildPed, animPed } from './world.js';
@@ -46,16 +47,8 @@ function gonjong(p, w, d, h, c, pos) { // curved horn roof (Minang): two stretch
 function boatShape(p, len, c, pos, rotY = 0) { const g = group(p, pos); g.rotation.y = rotY; box(g, len, 0.4, 0.9, c, [0, 0.2, 0], [0, 0, 0], { round: true }); for (const s of [-1, 1]) cone(g, 0.45, 0.7, c, [s * len / 2, 0.3, 0], 4, [0, 0, -s * Math.PI / 2], [1, 1, 0.9]); return g; }
 
 // ---- Padang helpers
-export function angkot(p, pos, rotY = 0, dyn) { // angkot Padang: loud colours, stickers, big rims, roof spoiler and lights
-  const g = group(p, pos); g.rotation.y = rotY; const body = ['#e8577a', '#3a8fd1', '#f2c94c', '#7fd04a'][Math.abs(Math.round(pos[0] * 3 + pos[2])) % 4];
-  box(g, 1.7, 1.5, 3.8, body, [0, 1.15, 0], [0, 0, 0], { round: true, roughness: 0.3, metalness: 0.3 }); box(g, 1.72, 0.55, 2.6, '#1b2430', [0, 1.55, -0.3]); box(g, 1.6, 0.5, 0.05, '#1b2430', [0, 1.55, 1.9]);
-  box(g, 1.74, 0.12, 3.82, '#ffffff', [0, 0.75, 0]); box(g, 1.74, 0.08, 3.82, '#1b1b1e', [0, 0.95, 0]);
-  const stk = canvasTex(256, 64, (c, w, h) => { c.fillStyle = body; c.fillRect(0, 0, w, h); c.font = 'bold 26px sans-serif'; c.fillStyle = '#ffffff'; c.strokeStyle = '#1b1b1e'; c.lineWidth = 4; c.strokeText('PADANG ★ BOSS', 14, 42); c.fillText('PADANG ★ BOSS', 14, 42); });
-  for (const s of [-1, 1]) mesh(new THREE.PlaneGeometry(2.6, 0.5), new THREE.MeshStandardMaterial({ map: stk }), g, [s * 0.87, 0.55, 0], [0, s * Math.PI / 2, 0], [1, 1, 1], false);
-  box(g, 1.5, 0.12, 0.6, '#1b1b1e', [0, 2.0, -1.7]); const lights = []; for (let i = 0; i < 6; i++) lights.push(ball(g, 0.06, new THREE.MeshBasicMaterial({ color: ['#ff3a3a', '#3affff', '#ffd23a'][i % 3] }), [-0.7 + i * 0.28, 1.95, 1.9]));
-  for (const [a, b] of [[-0.85, 1.2], [0.85, 1.2], [-0.85, -1.2], [0.85, -1.2]]) { cyl(g, 0.4, 0.4, 0.28, '#1b1b1e', [a, 0.4, b], 16, [0, 0, Math.PI / 2]); cyl(g, 0.26, 0.26, 0.3, M('#d9d9de', { metalness: 0.8, roughness: 0.2 }), [a, 0.4, b], 12, [0, 0, Math.PI / 2]); }
-  dyn && dyn.push((t) => lights.forEach((l, i) => l.visible = Math.sin(t * 8 + i) > 0));
-  return g;
+export function angkot(p, pos, rotY = 0, dyn) { // angkot Padang: loud colours, stickers, rims, roof spoiler and chase lights
+  const g = group(p, pos); g.rotation.y = rotY; KD.angkot(g, { warna: ['#e8577a', '#3a8fd1', '#f2c94c', '#7fd04a'][Math.abs(Math.round(pos[0] * 3 + pos[2])) % 4] }, dyn); return g;
 }
 import { tusukSate, piringSate, laukPiring, mangkukMie } from './makanan.js';
 export function sateCart(p, pos, rotY = 0, dyn) {

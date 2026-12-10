@@ -3,6 +3,7 @@ import { applyLook } from './karakter-gaya.js';
 import { buildNyata } from './nyata.js';
 import { hairStrands } from './hantu.js';
 import { THREE, RoundedBoxGeometry, M, mesh, group, triOutline, rng, V, clamp, lerp, smooth, ease, qE, solveTwoBone, setWorldQuat, canvasTex, noise1 } from './core.js';
+import * as KD from './kendaraan.js';
 
 export const L1 = 0.44, L2 = 0.44, ANK = 0.075, UA = 0.28, FA = 0.26, STEP = 0.36;
 
@@ -85,6 +86,9 @@ const glow = (c) => new THREE.MeshBasicMaterial({ color: c });
 // body models: head and eye size, overall height and build. 'film' is the default animated-film look;
 // 'klasik' keeps the earlier toy-like proportions; '2d' draws flat cartoon colours with black outlines.
 const TWO_HAND = new Set(['baca_buku', 'bawa_kotak', 'main_gitar', 'tepuk_tangan', 'joget', 'kamera', 'surat', 'peluk', 'berdoa', 'menangis', 'gemetar', 'dorong', 'menulis', 'mengetik', 'makan', 'masak', 'angkat_barbel', 'menguap', 'olahraga']);
+// face shapes: the head is scaled a little (width, height, depth); hair and face parts follow it
+export const WAJAH = { oval: { label: 'Oval', k: [1, 1, 1] }, bulat: { label: 'Bulat', k: [1.12, 0.94, 1.06] }, kotak: { label: 'Kotak / tegas', k: [1.1, 0.98, 1.08] }, lonjong: { label: 'Lonjong', k: [0.9, 1.1, 0.97] }, hati: { label: 'Hati (dagu lancip)', k: [0.95, 1.05, 0.94] } };
+const wajahK = (h, spec) => { const W = WAJAH[spec.wajah]; if (W) h.scale.set(h.scale.x * W.k[0], h.scale.y * W.k[1], h.scale.z * W.k[2]); };
 export const MODEL = {
   nyata: { label: 'Manusia nyata (realistis)', head: 1, eye: 1, h: 1, nyata: true },
   film: { label: 'Film animasi', head: 1.2, eye: 1.22, h: 1 },
@@ -273,14 +277,14 @@ export class Character {
     const proxy = group(realHead, [0, 0.008, 0.004]); proxy.scale.set(0.5, 0.66, 0.66); this.parts.push(proxy);
     this.head = proxy;
     try { this.buildAcc(spec, fem); this.buildJob(spec, fem); } finally { this.head = realHead; }
-    this.head.scale.setScalar(MK.nh || 1); this.eyeK = 1; this.bend = MK.bend || 0;
+    this.head.scale.setScalar(MK.nh || 1); this.eyeK = 1; this.bend = MK.bend || 0; wajahK(this.head, spec);
     this.root.scale.setScalar((spec.height || 1) * (MK.nyata && MK.h < 1 && !MK.kid ? Math.max(MK.h, 0.95) : MK.h));
     this.root.traverse(o => { if (o.isMesh) o.castShadow = !o.userData.noShadow && o.castShadow !== false ? true : o.castShadow; });
     if (spec.look) applyLook(this, spec.look);
   }
 
   applyModel(spec, MK) {
-    this.head.scale.setScalar(MK.head);
+    this.head.scale.setScalar(MK.head); wajahK(this.head, spec);
     this.eyeK = MK.eye;
     this.root.scale.setScalar((spec.height || 1) * MK.h);
     const wide = MK.wide || 1, sh = MK.shoulder || 1;
@@ -580,18 +584,12 @@ export class Character {
     this.veh = this.veh || {}; if (this.veh[type]) return this.veh[type];
     const g = group(this.root); this.veh[type] = g; g.wheels = [];
     const wheel = (z, r, c = '#1b1b1e') => { const w = group(g, [0, r, z]); mesh(new THREE.TorusGeometry(r, r * 0.16, 8, 22), M(c, { roughness: 0.7 }), w, [0, 0, 0], [0, Math.PI / 2, 0]); for (let i = 0; i < 6; i++) mesh(new THREE.BoxGeometry(0.008, r * 1.9, 0.008), M('#b9bcc2', { metalness: 0.8 }), w, [0, 0, 0], [i * Math.PI / 6, 0, 0]); g.wheels.push({ w, r }); };
-    if (type === 'sepeda') {
-      const fm = M('#2f86c4', { roughness: 0.4, metalness: 0.3 }); wheel(0.52, 0.32); wheel(-0.5, 0.32);
-      mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.95), fm, g, [0, 0.62, 0.02], [Math.PI / 2 - 0.25, 0, 0]); mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.62), fm, g, [0, 0.55, -0.22], [0.35, 0, 0]); mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.7), fm, g, [0, 0.62, 0.46], [-0.3, 0, 0]);
-      mesh(new RoundedBoxGeometry(0.11, 0.04, 0.24, 2, 0.015), M('#1b1b1e'), g, [0, 0.9, -0.22]); mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.5), M('#2a2a2e'), g, [0, 1.0, 0.4], [0, 0, Math.PI / 2]);
-      g.crank = group(g, [0, 0.32, 0.0]); mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 16), M('#b9bcc2', { metalness: 0.8 }), g.crank, [0, 0, 0], [0, 0, Math.PI / 2]);
-      g.seatY = 0.93; g.seatZ = -0.22; g.grip = [0.24, 1.0, 0.4]; g.pedal = true; g.lean = 0.32;
-    } else if (type === 'motor') {
-      const bm = M('#c0392b', { roughness: 0.35, metalness: 0.3 }); wheel(0.62, 0.29); wheel(-0.62, 0.29);
-      mesh(new RoundedBoxGeometry(0.34, 0.32, 1.0, 3, 0.08), bm, g, [0, 0.52, 0.02]); mesh(new RoundedBoxGeometry(0.3, 0.1, 0.62, 2, 0.04), M('#1b1b1e'), g, [0, 0.74, -0.16]); mesh(new RoundedBoxGeometry(0.3, 0.4, 0.16, 2, 0.05), bm, g, [0, 0.72, 0.5], [-0.35, 0, 0]);
-      mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.66), M('#2a2a2e'), g, [0, 0.98, 0.52], [0, 0, Math.PI / 2]); mesh(new THREE.SphereGeometry(0.06, 12, 8), M('#fff3d0', { emissive: '#ffd890', emissiveIntensity: 0.6 }), g, [0, 0.8, 0.64]);
-      mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.4), M('#b9bcc2', { metalness: 0.8 }), g, [0.14, 0.32, -0.45], [Math.PI / 2, 0, 0]);
-      g.seatY = 0.8; g.seatZ = -0.16; g.grip = [0.3, 0.98, 0.5]; g.peg = [0.19, 0.32, 0.04]; g.lean = 0.2;
+    if (type === 'sepeda' || type === 'motor') {   // detailed models from kendaraan.js, scaled to the body
+      const k = type === 'sepeda' ? 0.88 : 0.9, inner = group(g); inner.scale.setScalar(k);
+      const v = type === 'sepeda' ? KD.sepeda(inner, { isi: false, warna: '#2f86c4' }) : KD.motor(inner, { warna: '#c0392b' });
+      for (const w of v.userData.roda || []) g.wheels.push({ w, r: (type === 'sepeda' ? 0.34 : 0.27) * k });
+      if (type === 'sepeda') { g.crank = group(g, [0, 0.3 * k, -0.02 * k]); g.seatY = 1.06 * k; g.seatZ = -0.22 * k; g.grip = [0.25 * k, 1.02 * k, 0.24 * k]; g.pedal = true; g.lean = 0.3; }
+      else { g.seatY = 0.92 * k; g.seatZ = -0.26 * k; g.grip = [0.4 * k, 1.1 * k, 0.47 * k]; g.peg = [0.14, 0.34 * k, 0.1 * k]; g.lean = 0.16; }
     } else if (type === 'skuter') {
       wheel(0.42, 0.1, '#2a2a2e'); wheel(-0.36, 0.1, '#2a2a2e'); mesh(new RoundedBoxGeometry(0.14, 0.04, 0.72, 2, 0.015), M('#2a2a2e'), g, [0, 0.14, 0.03]);
       mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.95), M('#c9ccd2', { metalness: 0.7 }), g, [0, 0.6, 0.42], [-0.1, 0, 0]); mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.46), M('#1b1b1e'), g, [0, 1.06, 0.47], [0, 0, Math.PI / 2]);
@@ -649,7 +647,7 @@ export class Character {
     const hb = -Math.cos(ph * 2);
     const RW = S.ride || 0; const VH = RW > 0 ? this.vehicleMesh(S.vehicle) : null;
     if (this.veh) for (const k in this.veh) this.veh[k].visible = RW > 0.02 && k === S.vehicle;
-    if (VH) { const rs = S.rideS || 0; VH.wheels.forEach(o => o.w.rotation.x = rs / o.r); if (VH.crank) VH.crank.rotation.x = rs * 1.6; }
+    if (VH) { const rs = S.rideS || 0; VH.wheels.forEach(o => (o.w || o).rotation.x = rs / (o.r || 0.3)); if (VH.crank) VH.crank.rotation.x = rs * 1.6; }
     const hipY = 0.915 - 0.008 * W - 0.02 * (0.5 - 0.5 * hb) * W - S.crouch * 0.44 - sit * 0.43 + (1 - W) * 0.01 + Math.abs(Math.sin(t * 12)) * 0.01 * laugh - fight * 0.07 - fD * 0.06 - fH * 0.03;
     this.pelvis.position.set(Math.sin(ph) * 0.03 * W + fD * 0.16 * dodgeS + Math.sin(t * 4) * 0.015 * fK, hipY, -S.crouch * 0.08 - sit * 0.05 + 0.01 * W - hitW * 0.09);
     this.pelvis.rotation.set(-sit * 0.05 + 0.04 * W, Math.sin(ph) * 0.16 * W, -Math.sin(ph) * 0.065 * W);

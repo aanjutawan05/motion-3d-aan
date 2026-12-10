@@ -6,6 +6,7 @@ import { Director } from './director.js';
 import { buildSet, SET_INFO, addSceneProps } from './sets.js';
 import { addAtmosphere } from './suasana.js';
 import { buildNusantara, NUSANTARA_INFO } from './nusantara.js';
+import { buildDalam, DALAM_INFO } from './dalam.js';
 import { buildExtra, EXTRA_INFO } from './tambahan.js';
 import { buildAlam, ALAM_INFO, windTick } from './alam.js';
 import { buildFantasi, FANTASI_INFO } from './fantasi.js';
@@ -19,6 +20,7 @@ import { makeReal3D, skyFor } from './pov3d.js';
 import { withLook, LOOK_T } from './karakter-gaya.js';
 import { makeLatar, ownLatar } from './latar.js';
 import { familyOf } from './tokoh-gaya.js';
+import { hiasMalam } from './malam.js';
 
 export function createPlayer(host, S, opts = {}) {
   const RW = opts.w || 540, RH = opts.h || 960;
@@ -36,7 +38,7 @@ export function createPlayer(host, S, opts = {}) {
   const light = buildLighting(scene, time);
   const awan = FANTASI_INFO[S.world?.set] ? null : makeAwan(scene, time, light.SUN);   // textured clouds for the hour (fantasy places paint their own sky)
   if (awan) scene.children.filter(o => o.isSprite && o.position.length() > 200).forEach(o => { o.visible = false; o.userData.oldCloud = true; });
-  const world = PETA_INFO[S.world?.set] ? buildPeta(scene, S.world) : FANTASI_INFO[S.world?.set] ? buildFantasi(scene, S.world) : RUMAH_INFO[S.world?.set] ? buildRumah(scene, S.world) : ALAM_INFO[S.world?.set] ? buildAlam(scene, S.world) : EXTRA_INFO[S.world?.set] ? buildExtra(scene, S.world) : NUSANTARA_INFO[S.world?.set] ? buildNusantara(scene, S.world) : SET_INFO[S.world?.set] ? buildSet(scene, S.world) : buildCity(scene, S.world || {});
+  const world = DALAM_INFO[S.world?.set] ? buildDalam(scene, S.world) : PETA_INFO[S.world?.set] ? buildPeta(scene, S.world) : FANTASI_INFO[S.world?.set] ? buildFantasi(scene, S.world) : RUMAH_INFO[S.world?.set] ? buildRumah(scene, S.world) : ALAM_INFO[S.world?.set] ? buildAlam(scene, S.world) : EXTRA_INFO[S.world?.set] ? buildExtra(scene, S.world) : NUSANTARA_INFO[S.world?.set] ? buildNusantara(scene, S.world) : SET_INFO[S.world?.set] ? buildSet(scene, S.world) : buildCity(scene, S.world || {});
   const dir = new Director(S, opts.lip || S._lip || { lines: [] });
   const propsTick = addSceneProps(scene, S.world?.sceneProps, S.world?.pair || [[0, 0, 0]], S.world?.set === 'city' || S.world?.set === 'halte' ? 0.12 : 0, time);
   const worldObjs = scene.children.filter(o => !o.isLight && o.type !== 'Object3D');   // the 3D cartoon place (hidden in styles that draw their own)
@@ -58,6 +60,7 @@ export function createPlayer(host, S, opts = {}) {
   const gayaNow = () => (typeof opts.gaya === 'function' ? opts.gaya() : opts.gaya) || 'asli';
   const groundAt = world.groundAt || ((x, z) => { if (z > world.CURB && z < world.CURB + world.ROADW) return 0.055; if (x > 2.88 && x < 11.1) return 0.04; return 0.12; });
   const centersFn = () => (dir.ids || []).flatMap(id => { try { const D = S.duration || 30; return [dir.pos(id, 0), dir.pos(id, D / 2), dir.pos(id, D)]; } catch (e) { return []; } });
+  const malam = hiasMalam({ scene, world, cfg: S.world, light, centers: centersFn, groundAt: (x, z) => groundAt(x, z) }); worldObjs.push(malam.root);   // night look: moon, string lights, lanterns
   const latar = makeLatar({ scene, worldObjs, setId: S.world?.set || 'city', time, centers: centersFn, groundAt: (x, z) => groundAt(x, z) }); let latarKey = '';
   const ghosts = addGhosts(scene, S.world?.hantu, dir, world.bounds, groundAt);
   const cast = {};
@@ -84,7 +87,7 @@ export function createPlayer(host, S, opts = {}) {
     if (opts.camOverride) cam = opts.camOverride(t, cam) || cam;   // test hook: a fixed camera
     if (povOn) { const povId = S.pov && S.cast[S.pov] ? S.pov : dir.ids[0]; if (povId) cam = Object.assign({}, cam, real.pov(dir, cast, povId, t, dir.shotAt(t).sh, groundAt)); }
     if (!povOn && cam.pos.z < world.CURB - 0.3 && !dir.shotAt(t).sh.free) cam.pos.x = clamp(cam.pos.x, -2.75, 12.5);
-    if (world.bounds) { cam.pos.x = clamp(cam.pos.x, -world.bounds, world.bounds); cam.pos.z = clamp(cam.pos.z, -world.bounds, world.bounds); }
+    if (world.boundsXZ) { cam.pos.x = clamp(cam.pos.x, -world.boundsXZ[0], world.boundsXZ[0]); cam.pos.z = clamp(cam.pos.z, -world.boundsXZ[1], world.boundsXZ[1]); } else if (world.bounds) { cam.pos.x = clamp(cam.pos.x, -world.bounds, world.bounds); cam.pos.z = clamp(cam.pos.z, -world.bounds, world.bounds); }
     const shk = atm.shake(t); if (shk) cam.pos.add(shk);
     camera.position.copy(cam.pos); camera.lookAt(cam.tgt); camera.fov = cam.fov; camera.updateProjectionMatrix();
     latar.frame(t0, camera, S.duration || 30);
@@ -101,14 +104,14 @@ export function createPlayer(host, S, opts = {}) {
       if (wy) cast[id].flatRig(camera.position, st, t);   // wayang: profile to the camera, pressed flat
       latar.seat(id, cast[id], st.sit || 0);
     }
-    world.update(t, ctx); windTick(t); awan?.update(t, camera.position); setHairTime(t); ghosts.update(t); propsTick(t); atm.update(t); renderer.toneMappingExposure = baseExp * atm.exposure(t);
+    world.update(t, ctx); windTick(t); awan?.update(t, camera.position); setHairTime(t); ghosts.update(t); propsTick(t); malam.update(t); atm.update(t); renderer.toneMappingExposure = baseExp * atm.exposure(t) * malam.exp;
     const sh = dir.shotAt(t).sh;
     const focusId = (sh.subject || sh.a || sh.to || dir.ids[0]);
     light.update(dir.pos(focusId, t).setY(1), camera.position);
     real.frame(dir.pos(focusId, t).setY(1));
     celFx.frame(t, dir.pos(focusId, t).setY(1), camera.position);
     if (cp) renderer.toneMappingExposure = (LIGHTING.night?.exposure || baseExp) * atm.exposure(t) * 1.1;
-    if (rpx) renderer.toneMappingExposure = baseExp * atm.exposure(t) * skyFor(rpx.real, time).exp;
+    if (rpx) renderer.toneMappingExposure = baseExp * atm.exposure(t) * malam.exp * skyFor(rpx.real, time).exp;
     if (bokeh) {
       const d = camera.position.distanceTo(cam.tgt);
       bokeh.uniforms.focus.value = d;

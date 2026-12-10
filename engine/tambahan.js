@@ -9,6 +9,7 @@ import { PROPS, TALL, FAR, SKY, chair, windowOn, frame, table } from './sets.js'
 import { buildPed, animPed } from './world.js';
 import { buildLaut } from './laut.js';
 import { pohon, semak, petakBunga } from './alam.js';
+import * as KD from './kendaraan.js';
 
 export const EXTRA_INFO = {
   bawahlaut: {}, kuburan: {}, hutangelap: {}, rumahangker: {}, rumahangkerdalam: { inside: true, sit: true }, rstua: { inside: true }, sekolahmalam: { inside: true, sit: true }, gudangtua: { inside: true },
@@ -67,8 +68,8 @@ function building(p, pos, rotY, w, h, d, wall, roof, txt, txtBg = '#1e3a5a', win
   if (txt) sign(g, txt, [0, h - 0.6, d / 2 + 0.05], 0, txtBg, '#ffffff', Math.min(w * 0.8, 6));
   return g;
 }
-function car(p, x, z, yaw, c, stripe) { const g = g0(p, x, z, yaw); box(g, 1.8, 0.75, 4.2, M(c, { roughness: 0.3, metalness: 0.4 }), [0, 0.72, 0], [0, 0, 0], { round: true }); box(g, 1.62, 0.62, 2.1, '#2b3440', [0, 1.38, -0.15], [0, 0, 0], { round: true }); if (stripe) box(g, 1.82, 0.14, 4.0, stripe, [0, 0.8, 0]); for (const zz of [1.35, -1.35]) for (const xx of [-0.85, 0.85]) cyl(g, 0.34, 0.34, 0.26, '#1b1b1e', [xx, 0.34, zz], 14, [0, 0, Math.PI / 2]); return g; }
-function truck(p, x, z, yaw, c) { const g = g0(p, x, z, yaw); box(g, 2.3, 1.9, 2.2, c, [0, 1.35, 3.0], [0, 0, 0], { round: true }); box(g, 2.0, 0.9, 2.0, '#2b3440', [0, 1.9, 3.3]); box(g, 2.3, 1.7, 5.4, c, [0, 1.25, -0.9]); box(g, 0.3, 0.3, 5.0, '#c9ccd2', [0, 2.3, -0.9], [0, 0, 0], { metalness: 0.7 }); box(g, 2.32, 0.18, 7.6, '#f2f2f0', [0, 0.95, 0.1]); for (const zz of [3.0, -1.0, -2.7]) for (const xx of [-1.05, 1.05]) cyl(g, 0.48, 0.48, 0.3, '#1b1b1e', [xx, 0.48, zz], 14, [0, 0, Math.PI / 2]); ball(g, 0.14, glow('#ff3b3b'), [0.6, 2.4, 3.6]); ball(g, 0.14, glow('#3b7bff'), [-0.6, 2.4, 3.6]); return g; }
+function car(p, x, z, yaw, c, stripe) { const g = g0(p, x, z, yaw); return stripe ? KD.polisi(g, { warna: c }) : KD.mobil(g, { warna: c, jenis: ['sedan', 'hatch', 'suv'][Math.abs(Math.round(x * 5 + z * 3)) % 3] }); }
+function truck(p, x, z, yaw, c) { const g = g0(p, x, z, yaw); return c === '#d7263d' ? KD.damkar(g) : KD.truk(g, { warna: c }); }
 function busV(p, x, z, yaw, c = '#e9b44c', txt = '') { const g = g0(p, x, z, yaw); box(g, 2.5, 2.8, 10, c, [0, 1.75, 0], [0, 0, 0], { round: true }); for (let i = 0; i < 5; i++) for (const sx of [-1, 1]) box(g, 0.04, 0.9, 1.5, '#2b3440', [sx * 1.26, 2.3, -3.8 + i * 1.9]); for (const zz of [3.2, -3.2]) for (const xx of [-1.15, 1.15]) cyl(g, 0.5, 0.5, 0.3, '#1b1b1e', [xx, 0.5, zz], 14, [0, 0, Math.PI / 2]); if (txt) sign(g, txt, [0, 3.0, 5.02], 0, '#1b1b1e', '#ffcf3a', 2.2, true); return g; }
 
 export function buildExtra(scene, cfg = {}) {
@@ -261,7 +262,7 @@ export function buildExtra(scene, cfg = {}) {
     ground(root, noise('#9a9a96', ['#8e8e8a', '#a6a6a2'], 1800, 42), '#ffffff', 40);
     building(root, [7, 0, -6], -0.3, 12, 6.5, M('#efe9dc', { roughness: 0.9 }), M('#5a4a3a'), 'POLISI', '#3e3427', '#7fa8c9', 2);
     const ps = g0(root, 7, -1.4, -0.3); for (const sx of [-1, 1]) box(ps, 0.3, 2.8, 0.3, '#efe9dc', [sx * 1.6, 1.4, 0]); box(ps, 3.8, 0.25, 2.2, '#5a4a3a', [0, 2.9, -0.6]);
-    car(root, 2.5, -3.6, 0.3, '#f2f2f0', '#1b1b1e'); const lb = g0(root, 2.5, -3.6, 0.3); const blue = box(lb, 0.25, 0.14, 0.25, glow('#3b7bff'), [0.3, 2.05, -0.1]), red = box(lb, 0.25, 0.14, 0.25, glow('#ff3b3b'), [-0.3, 2.05, -0.1]); dyn.push((t) => { const on = Math.floor(t * 4) % 2; blue.visible = !!on; red.visible = !on; });
+    KD.polisi(g0(root, 2.5, -3.6, 0.3), {}, dyn);
     const fl = g0(root, -2.4, -4.5); cyl(fl, 0.05, 0.06, 7, '#c9ccd2', [0, 3.5, 0], 8); const flag = group(fl, [0, 6.6, 0]); box(flag, 1.4, 0.45, 0.02, '#d7263d', [0.7, 0.22, 0]); box(flag, 1.4, 0.45, 0.02, '#ffffff', [0.7, -0.22, 0]); dyn.push((t) => flag.rotation.y = Math.sin(t * 2) * 0.25);
     lamp(-3, 3); people(root, [[4.5, 0.4, -0.5]], dyn, [0, 6, 8]);
   } else if (kind === 'posdamkar') {
@@ -344,8 +345,8 @@ const P2 = {
   bianglala(root, x, z, yaw, dyn) { const g = g0(root, x, z, yaw); const w = group(g, [0, 5, 0]); mesh(new THREE.TorusGeometry(4, 0.1, 8, 48), M('#e9e6dc', { emissive: '#ffcf6a', emissiveIntensity: 0.5 }), w, [0, 0, 0]); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; ball(w, 0.1, glow(['#ff5a5a', '#ffd35a', '#5ad1ff'][i % 3]), [Math.cos(a) * 4, Math.sin(a) * 4, 0]); box(w, 0.5, 0.5, 0.5, ['#d7263d', '#2a5ab0', '#e9b44c'][i % 3], [Math.cos(a) * 4, Math.sin(a) * 4 - 0.4, 0]); } for (const sx of [-1, 1]) box(g, 0.15, 5.5, 0.15, '#c9ccd2', [sx * 0.8, 2.7, 0], [0, 0, sx * -0.15]); dyn.push((t) => w.rotation.z = t * 0.15); },
   ring_light(root, x, z, yaw) { const g = g0(root, x, z, yaw); cyl(g, 0.015, 0.02, 1.5, '#1b1b1e', [0, 0.75, 0], 6); mesh(new THREE.TorusGeometry(0.25, 0.03, 10, 28), M('#ffffff', { emissive: '#ffffff', emissiveIntensity: 1.2 }), g, [0, 1.6, 0]); },
   kamera_tripod(root, x, z, yaw) { const g = g0(root, x, z, yaw); for (let i = 0; i < 3; i++) cyl(g, 0.012, 0.012, 1.4, '#1b1b1e', [Math.sin(i * 2.1) * 0.2, 0.7, Math.cos(i * 2.1) * 0.2], 4, [Math.cos(i * 2.1) * 0.15, 0, -Math.sin(i * 2.1) * 0.15]); box(g, 0.22, 0.15, 0.3, '#1b1b1e', [0, 1.45, 0]); cyl(g, 0.06, 0.06, 0.12, '#2a2a30', [0, 1.45, 0.2], 12, [Math.PI / 2, 0, 0]); },
-  mobil_polisi(root, x, z, yaw, dyn) { const g = car(root, x, z, yaw, '#f2f2f0', '#1b1b1e'); const b = box(g, 0.25, 0.14, 0.25, glow('#3b7bff'), [0.3, 2.05, -0.1]), r = box(g, 0.25, 0.14, 0.25, glow('#ff3b3b'), [-0.3, 2.05, -0.1]); dyn.push((t) => { const on = Math.floor(t * 4) % 2; b.visible = !!on; r.visible = !on; }); },
-  mobil_damkar(root, x, z, yaw) { truck(root, x, z, yaw, '#d7263d'); },
+  mobil_polisi(root, x, z, yaw, dyn) { KD.polisi(g0(root, x, z, yaw), {}, dyn); },
+  mobil_damkar(root, x, z, yaw, dyn) { KD.damkar(g0(root, x, z, yaw), {}, dyn); },
   meja_operasi(root, x, z, yaw) { const g = g0(root, x, z, yaw); box(g, 0.7, 0.1, 1.9, '#9fd3c7', [0, 0.85, 0]); cyl(g, 0.08, 0.2, 0.8, '#c9ccd2', [0, 0.4, 0], 10); const lp = group(g, [0, 2.4, 0]); cyl(lp, 0.4, 0.3, 0.15, '#e9e6dc', [0, 0, 0], 16); cyl(lp, 0.3, 0.3, 0.02, glow('#ffffff'), [0, -0.08, 0], 16); },
   dumbel(root, x, z, yaw) { const g = g0(root, x, z, yaw); for (const dz of [0, 0.3]) { cyl(g, 0.02, 0.02, 0.3, '#c9ccd2', [0, 0.08, dz], 6, [0, 0, Math.PI / 2]); for (const sx of [-1, 1]) cyl(g, 0.08, 0.08, 0.06, '#1b1b1e', [sx * 0.13, 0.08, dz], 12, [0, 0, Math.PI / 2]); } },
   papan_skor(root, x, z, yaw) { const g = g0(root, x, z, yaw); for (const sx of [-1, 1]) box(g, 0.1, 2.4, 0.1, '#2a2a2e', [sx * 0.9, 1.2, 0]); box(g, 2.0, 1.0, 0.12, '#1b1b1e', [0, 2.6, 0]); sign(g, '12 : 10', [0, 2.6, 0.07], 0, '#1b1b1e', '#ffcf3a', 1.8, true); },
