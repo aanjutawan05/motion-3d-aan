@@ -239,21 +239,29 @@ export function lampOf(v) {
 const pick = (o, keys) => { for (const k of keys) if (o[k] != null && o[k] !== '') return o[k]; };
 function lineOf(l) {
   if (l == null) return null;
-  if (typeof l === 'string') { const m = l.match(/^\s*([^:]{1,30}):\s*(.+)$/); return m ? { who: m[1], text: m[2] } : null; }
+  if (typeof l === 'string') { const m = l.match(/^\s*([^:]{1,30}):\s*(.+)$/); return m ? { who: m[1], text: m[2], act: (m[1].match(/\(([^)]+)\)/) || [])[1] || '' } : null; }
   if (Array.isArray(l)) {
     const v = l.map(x => x == null ? '' : String(x));
     const isEmo = (x) => MOODS.includes(x) || ID_EMO[x], isG = (x) => GEST.includes(x), isK = (x) => KEJADIAN[x];
     const obj = l.slice(1).find(x => x && typeof x === 'object'); const isL = (x) => LAMP_RE.test(x) || (x.split('|').length === 3 && x.length < 80);
     const rest = v.slice(1).filter(x => x !== '[object Object]'); const text = rest.filter(x => !isEmo(x) && !isG(x) && !isK(x) && !isL(x)).sort((a, b) => b.length - a.length)[0] || '';
-    return { who: v[0], text, emo: rest.find(isEmo) || '', gesture: rest.find(isG) || '', kejadian: rest.find(isK) || '', lamp: obj || rest.find(isL) || '' };
+    // a short extra field after the sentence names who acts a narrated line (["Narator","happy","","kalimat","","","Raka"])
+    const act = (v[0].match(/\(([^)]+)\)/) || [])[1] || rest.find(x => x && x !== text && x.length <= 24 && !isEmo(x) && !isG(x) && !isK(x) && !isL(x) && !/\s.*\s/.test(x)) || '';
+    return { who: v[0], text, emo: rest.find(isEmo) || '', gesture: rest.find(isG) || '', kejadian: rest.find(isK) || '', lamp: obj || rest.find(isL) || '', act };
   }
-  return { who: pick(l, ['who', 'id', 'id_tokoh', 'tokoh', 'nama', 'name', 'speaker', 'karakter', 'character', 'pembicara']), text: pick(l, ['text', 'kalimat', 'dialog', 'dialogue', 'line', 'teks', 'ucapan', 'isi']), emo: pick(l, ['emo', 'emosi', 'emotion', 'mood', 'ekspresi']), gesture: pick(l, ['gesture', 'aksi', 'gerak', 'action', 'gerakan']), kejadian: pick(l, ['kejadian', 'event', 'peristiwa']), lamp: pick(l, ['lamp', 'lampiran', 'ilustrasi', 'inset']) };
+  return { who: pick(l, ['who', 'id', 'id_tokoh', 'tokoh', 'nama', 'name', 'speaker', 'karakter', 'character', 'pembicara']), text: pick(l, ['text', 'kalimat', 'dialog', 'dialogue', 'line', 'teks', 'ucapan', 'isi']), emo: pick(l, ['emo', 'emosi', 'emotion', 'mood', 'ekspresi']), gesture: pick(l, ['gesture', 'aksi', 'gerak', 'action', 'gerakan']), kejadian: pick(l, ['kejadian', 'event', 'peristiwa']), lamp: pick(l, ['lamp', 'lampiran', 'ilustrasi', 'inset']), act: pick(l, ['act', 'pelaku', 'peraga', 'diperankan', 'actor']) };
 }
+// The narrator is not a character on screen: a voice that tells or explains while the characters act it out.
+// Lines spoken by "Narator" (or pencerita, dalang, suara latar ...) keep who = NARATOR and carry vo: true.
+export const NARATOR = 'narator';
+const NAR_RE = /^(narator|narrator|narasi|pencerita|pendongeng|penutur|pembawa cerita|suara latar|suara narator|voice ?-?over|vo|dalang)$/i;
+export const isNarator = (raw) => NAR_RE.test(String(raw ?? '').replace(/\(.*?\)|\[.*?\]/g, '').trim());
 // match a speaker written as an id, a name, "Naldo (Pendamping)", "RAKA", "Tokoh 2", "B" ...
 function whoOf(raw, cast) {
   if (raw == null) return null;
   const r = String(raw).replace(/\(.*?\)|\[.*?\]/g, '').trim(); const sr = slug(r); if (!sr) return null;
   for (const c of cast) if (c.id === r || slug(c.id) === sr || slug(c.name) === sr) return c.id;
+  if (NAR_RE.test(r) || sr === NARATOR) return NARATOR;
   for (const c of cast) { const sn = slug(c.name), si = slug(c.id); if (sr.length >= 3 && (sn.startsWith(sr) || sr.startsWith(sn) || si.startsWith(sr) || sr.startsWith(si))) return c.id; }
   for (const c of cast) { const first = slug(String(c.name).split(/\s+/)[0]); if (first.length >= 3 && sr.includes(first)) return c.id; }
   const num = r.match(/^(?:tokoh|karakter|speaker|pemeran)?\s*(\d+)$/i); if (num && cast[+num[1] - 1]) return cast[+num[1] - 1].id;
@@ -262,14 +270,15 @@ function whoOf(raw, cast) {
 }
 export function normalize(n) {
   n.scenes = (n.scenes || []).map((s, i) => {
-    const tokoh = (Array.isArray(s.tokoh) ? s.tokoh : String(s.tokoh || '').split(',')).map(x => whoOf(x, n.cast)).filter(Boolean).filter((x, k, a) => a.indexOf(x) === k);
+    const tokoh = (Array.isArray(s.tokoh) ? s.tokoh : String(s.tokoh || '').split(',')).map(x => whoOf(x, n.cast)).filter(x => x && x !== NARATOR).filter((x, k, a) => a.indexOf(x) === k);
     const raw = (Array.isArray(s.lines) ? s.lines : Array.isArray(s.dialog) ? s.dialog : Array.isArray(s.dialogue) ? s.dialogue : []).map(lineOf).filter(l => l && String(l.text || '').trim());
     let prev = null; const pool = tokoh.length ? tokoh : n.cast.slice(0, 2).map(c => c.id);
     const lines = raw.map(l => {
       // unknown speaker: alternate with the previous one instead of piling every line on the first character
-      let who = whoOf(l.who, n.cast); if (!who) who = pool.find(x => x !== prev) || pool[0]; prev = who;
+      let who = whoOf(l.who, n.cast); if (!who) who = pool.find(x => x !== prev) || pool[0]; if (who !== NARATOR) prev = who;
       const emo = String(l.emo || '').toLowerCase(), g = String(l.gesture || ''), kj = String(l.kejadian || '');
       const out = { who, text: String(l.text).trim(), emo: MOODS.includes(emo) ? emo : (ID_EMO[emo] || 'neutral'), gesture: GEST.includes(g) ? g : '', kejadian: KEJADIAN[kj] ? kj : '' }; const lp = lampOf(l.lamp); if (lp) out.lamp = lp;
+      if (who === NARATOR) { out.vo = true; const ac = whoOf(l.act, n.cast); if (ac && ac !== NARATOR) out.act = ac; }
       // what the line says happens must be acted out: a physical action in the words wins over a decorative gesture
       const f = inferLine(out.text);
       if (f.gesture && (MOVE.has(f.gesture) || AKSI[f.gesture] || !out.gesture || !(MOVE.has(out.gesture) || AKSI[out.gesture]))) { out.gesture = f.gesture; if (f.at != null) out.gAt = Math.round(f.at * 100) / 100; }
@@ -297,8 +306,9 @@ export function normalize(n) {
     };
   }).filter(s => s.lines.length);
   // a scene shows at most two characters; speakers come first, and a third speaker's lines move into the nearest scene with room
+  const onStage = (l) => l.who === NARATOR ? l.act : l.who;
   for (const s of n.scenes) {
-    const speakers = [...new Set(s.lines.map(l => l.who))];
+    const speakers = [...new Set(s.lines.map(onStage).filter(Boolean))];
     s.tokoh = [...speakers, ...s.tokoh.filter(x => !speakers.includes(x))].slice(0, 2);
     if (speakers.length > 2) { const keep = s.tokoh; s.lines = s.lines.map(l => keep.includes(l.who) ? l : l); s.tokoh = keep; s.extra = speakers.slice(2); }
     if (!s.tokoh.length) s.tokoh = [n.cast[0].id];
@@ -309,8 +319,10 @@ export function normalize(n) {
     if (!s.extra) { out.push(s); continue; }
     let cur = null;
     for (const l of s.lines) {
-      if (!cur || (!cur.tokoh.includes(l.who) && cur.tokoh.length >= 2)) { cur = { ...s, extra: undefined, judul: cur ? s.judul + ' (lanjutan)' : s.judul, pose: cur ? 'berdiri' : s.pose, naik: cur ? '' : s.naik, tokoh: [l.who], lines: [] }; out.push(cur); }
-      if (!cur.tokoh.includes(l.who)) cur.tokoh.push(l.who);
+      const w = onStage(l);
+      if (!w) { if (!cur) { cur = { ...s, extra: undefined, tokoh: s.tokoh.slice(0, 1), lines: [] }; out.push(cur); } cur.lines.push(l); continue; }
+      if (!cur || (!cur.tokoh.includes(w) && cur.tokoh.length >= 2)) { cur = { ...s, extra: undefined, judul: cur ? s.judul + ' (lanjutan)' : s.judul, pose: cur ? 'berdiri' : s.pose, naik: cur ? '' : s.naik, tokoh: [w], lines: [] }; out.push(cur); }
+      if (!cur.tokoh.includes(w)) cur.tokoh.push(w);
       cur.lines.push(l);
     }
   }
@@ -318,7 +330,7 @@ export function normalize(n) {
   for (const s of n.scenes) {
     const rl = s.lines.find(l => l._naik);
     if (s.naik) {
-      if (rl && RIDE_G.has(rl.gesture)) s.tokoh = [rl.who, ...s.tokoh.filter(x => x !== rl.who)];
+      if (rl && RIDE_G.has(rl.gesture) && onStage(rl)) s.tokoh = [onStage(rl), ...s.tokoh.filter(x => x !== onStage(rl))];
       if (s.pose === 'duduk') s.pose = 'berdiri';
       if (INSIDE.includes(LOKASI[s.spot].set)) s.spot = 'jalan-kios';
     }
@@ -326,13 +338,20 @@ export function normalize(n) {
     if (s.pose === 'duduk' && s.lines.some(l => ['lari', 'kejar', 'jalan_bareng', 'pergi', 'mendekat', 'jatuh', 'tabrakan', 'rem_blong', 'ngebut', 'jongkok', 'jalan', ...FIGHT].includes(l.gesture))) s.pose = 'berdiri';
     // nobody rides in this scene: vehicle moves fall back to running / falling
     for (const l of s.lines) { delete l._naik; if (!s.naik && RIDE_G.has(l.gesture)) l.gesture = l.gesture === 'ngebut' ? 'lari' : 'jatuh'; }
+    // a narrated line is acted by the character it names, else by whoever acted last, else the scene's first character
+    let last = s.tokoh[0];
+    for (const l of s.lines) {
+      if (l.who !== NARATOR) { last = l.who; continue; }
+      if (!l.act || !s.tokoh.includes(l.act)) { const named = n.cast.find(c => s.tokoh.includes(c.id) && new RegExp('\\b' + String(c.name).split(/\s+/)[0].replace(/[.*+?^${}()|[\]\\]/g, '') + '\\b', 'i').test(l.text)); l.act = named ? named.id : last; }
+    }
   }
   return n;
 }
 
 // ---------- editable text form ----------
+const nameOf = (n, id) => id === NARATOR ? (n.naratorName || 'Narator') : n.cast.find(c => c.id === id)?.name || id;
 export function toText(n) {
-  const nm = (id) => n.cast.find(c => c.id === id)?.name || id;
+  const nm = (id) => nameOf(n, id);
   return n.scenes.map((s, i) => `## ${s.judul} | ${s.spot} | ${s.waktu} | ${s.pose} | ${s.tokoh.map(nm).join(', ')}${' | ' + s.props.join(', ')} | ${s.suasana}${s.naik ? ' | ' + s.naik : ''}${s.hantu && s.hantu !== '-' ? ' | hantu:' + s.hantu : ''}\n` + s.lines.map(l => `${nm(l.who)}: [${EMO_ID[l.emo] || 'santai'}${l.gesture ? ', ' + l.gesture : ''}${l.kejadian ? ', !' + l.kejadian : ''}] ${l.text}${l.lamp ? ` {${l.lamp.jenis}|${l.lamp.ikon}|${l.lamp.judul}}` : ''}`).join('\n')).join('\n\n');
 }
 export function fromText(txt, n) {
@@ -351,7 +370,7 @@ export function fromText(txt, n) {
 
 // ---------- voice scripts ----------
 export function voiceText(n, kind) {
-  const nm = (id) => n.cast.find(c => c.id === id)?.name || id;
+  const nm = (id) => nameOf(n, id);
   const lines = n.scenes.flatMap(s => s.lines);
   if (kind === 'eleven') return lines.map(l => `${nm(l.who)}: ${EMO_EL[l.emo] ? EMO_EL[l.emo] + ' ' : ''}${l.text}`).join('\n');
   return lines.map(l => `${nm(l.who)}: (${EMO_ID[l.emo]}) ${l.text}`).join('\n');
@@ -361,6 +380,8 @@ export function voiceTextFor(n, id, kind) {
   const lines = n.scenes.flatMap(s => s.lines).filter(l => l.who === id);
   return lines.map(l => kind === 'eleven' ? `${EMO_EL[l.emo] ? EMO_EL[l.emo] + ' ' : ''}${l.text}` : `(${EMO_ID[l.emo]}) ${l.text}`).join('\n\n');
 }
+// everyone who needs a voice, in order of first line (the narrator included when the script has one)
+export const speakersOf = (n) => [...new Set(n.scenes.flatMap(s => s.lines.map(l => l.who)))];
 export const lineCount = (n) => n.scenes.reduce((a, s) => a + s.lines.length, 0);
 
 // ---------- timing ----------
@@ -514,9 +535,12 @@ function react(l, who, other, k, T) {
   if (k % 2 === 1) g('nod', mid, 0.9);   // otherwise an occasional nod that they are listening
 }
 export function compileScene(n, s, si, lines, D, castSpecs) {
-  // narration: a voice-over (n.vo) never moves the character's lips, so the character acts out the story instead
-  if (n.vo) lines = lines.map((l, k) => l.gesture ? l : { ...l, gesture: k % 3 === 1 && s.pose !== 'duduk' ? 'jalan' : ['lookUp', 'think', 'tilt', 'breath', 'nod'][k % 5] });
   const L = LOKASI[s.spot], ids = s.tokoh, two = ids.length === 2;
+  // narration: a narrator's line (or every line of a voice-over script, n.vo) never moves anyone's lips; the character
+  // it is about acts out what is being told instead
+  lines = lines.map(l => l.who === NARATOR ? { ...l, who: ids.includes(l.act) ? l.act : ids[0], vo: true, by: NARATOR } : n.vo ? { ...l, vo: true } : l);
+  let nv = 0;
+  lines = lines.map(l => !l.vo || l.gesture ? l : { ...l, gesture: (nv++) % 3 === 1 && s.pose !== 'duduk' ? 'jalan' : ['lookUp', 'think', 'tilt', 'breath', 'nod'][nv % 5] });
   // where people may move in this place: rooms keep them off the walls and furniture, alleys and bridges run along z,
   // and around a landmark (always on the +x side) they move away from it instead of into it
   const FLIP = L.look ? -1 : 1, ALONG_Z = ['gang', 'jembatan'].includes(L.set);
@@ -636,17 +660,18 @@ export function compileScene(n, s, si, lines, D, castSpecs) {
       else if (g === 'tunjuk') { T.push({ t: r2(t1 + 0.1), who, do: 'point', hand: 'R', dur: Math.min(2.2, l.dur + 0.4) }); acted = true; }
       else if (g === 'kaget') { T.push({ t: r2(t1), who, do: 'hold', item: 'lompat', dur: 0.8 }); T.push({ t: r2(t1), who, do: 'mood', mood: 'surprised', dur: r2(l.dur + 0.6) }); acted = true; }
     }
-    T.push({ t: l.t, who, do: 'say', text: l.text, dur: l.dur, words: l.words || null });
+    T.push(Object.assign({ t: l.t, who, do: 'say', text: l.text, dur: l.dur, words: l.words || null }, l.vo ? { vo: true } : {}, l.by ? { by: l.by } : {}));
     T.push({ t: l.t, who, do: 'mood', mood: l.emo, dur: r2(l.dur + 0.5) });
     if (acted) { /* done above */ }
     else if (AKSI[l.gesture]) { const ta = r2(t1 - 0.2); T.push({ t: ta, who, do: 'hold', item: l.gesture, dur: r2(Math.max(2, l.t + l.dur + 1.0 - ta)) }); const am = { menangis: 'cry', gemetar: 'scared', facepalm: 'worried', menguap: 'sleepy', garuk_kepala: 'confused', berdoa: 'determined', peluk: 'love' }[l.gesture]; if (am && !l.mood) T.push({ t: r2(l.t), who, do: 'mood', mood: am, dur: r2(l.dur + 0.6) }); }
     else if (l.gesture === 'wave') T.push({ t: r2(t1 + 0.15), who, do: 'wave', hand: 'R', dur: 1.4 });
     else if (l.gesture && !ADEGAN[l.gesture] && !(sit && ['hips', 'bow', 'straps'].includes(l.gesture))) T.push({ t: r2(t1 + 0.15), who, do: 'gesture', name: l.gesture, dur: Math.min(2.2, Math.max(1, l.t + l.dur - t1)) });
-    if (other) react(l, who, other, k, T);
+    if (other && !l.vo) react(l, who, other, k, T);
     const firstLine = k === 0;
     if (acted && lastCut >= l.t - 0.01) { k++; continue; }
     if ((firstLine && first > 1.6) || l.t - lastCut >= 2.8 || (two && curSubj && curSubj !== who && l.t - lastCut >= 1.3)) {
-      if (!two && n.vo) shot([{ t: l.t, cam: 'wide', subject: a, angle: 30, dist: 5.6, height: 1.9, push: 0.1 }, { t: l.t, cam: 'full', subject: a, angle: -25, dist: 3.4, push: 0.07 }, { t: l.t, cam: 'full', subject: a, angle: 60, dist: 4.2, height: 1.3, push: 0.06 }][k % 3]);
+      if (l.vo && two) shot([{ t: l.t, cam: 'twoShot', a, b, angle: -40, side: 1, push: 0.08 }, { t: l.t, cam: 'full', subject: who, angle: side(who) * 1.6, dist: 3.4, push: 0.07 }, { t: l.t, cam: 'wide', subject: who, angle: -30, dist: 5.4, height: 1.9, push: 0.1 }][k % 3]);
+      else if (!two && l.vo) shot([{ t: l.t, cam: 'wide', subject: a, angle: 30, dist: 5.6, height: 1.9, push: 0.1 }, { t: l.t, cam: 'full', subject: a, angle: -25, dist: 3.4, push: 0.07 }, { t: l.t, cam: 'full', subject: a, angle: 60, dist: 4.2, height: 1.3, push: 0.06 }][k % 3]);
       else if (!two) shot(EMOTIONAL.has(l.emo) ? { t: l.t, cam: 'closeup', subject: a, angle: 12, dist: 1.25, height: 0.93, push: 0.04 } : k % 3 === 2 ? { t: l.t, cam: 'full', subject: a, angle: 18, dist: 3.0, push: 0.07 } : { t: l.t, cam: 'medium', subject: a, angle: -10, dist: 1.95 });
       else if (firstLine) shot({ t: l.t, cam: 'twoShot', a, b, angle: -45, side: 1, push: 0.07 });
       else if (EMOTIONAL.has(l.emo)) shot({ t: l.t, cam: 'closeup', subject: who, angle: side(who), dist: 1.25, height: 0.93, push: 0.04 });
@@ -687,7 +712,7 @@ export function compileScene(n, s, si, lines, D, castSpecs) {
     hantu = [{ jenis: s.hantu, ev }];
   }
   if (D - endT > 1.4) shot(two ? { t: r2(endT + 0.2), cam: 'twoShot', a, b, angle: -45, side: 1, push: 0.12 } : { t: r2(endT + 0.2), cam: 'full', subject: a, angle: 15, dist: 3.2, push: 0.1 });
-  const lip = { lines: n.vo ? [] : lines.map(l => ({ who: l.who, t: l.t, dur: l.dur, env: l.env || synthEnv(l.text, l.dur), gesture: sit ? 0.45 : 0.7 })) };
+  const lip = { lines: lines.filter(l => !l.vo).map(l => ({ who: l.who, t: l.t, dur: l.dur, env: l.env || synthEnv(l.text, l.dur), gesture: sit ? 0.45 : 0.7 })) };
   const world = city
     ? { set: 'city', time: s.waktu, curbZ: 30, extras: 3, props: [{ type: 'kiosk', pos: [1.75, 0, 9], label: 'KOPI' }, { type: 'cat', pos: [0.75, 0, 11.6], yaw: -150 }, { type: 'bench', pos: [-2, 0, 13], yaw: 90 }] }
     : { set: L.set, time: s.waktu, seats: sit ? P : [] };

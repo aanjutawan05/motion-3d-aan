@@ -14,21 +14,25 @@
 //                 "lines": [ ["Raka", "happy", "", "Remnya blong!", ""], ["Sari", "surprised", "telepon", "Halo, bengkel?", "petir"] ] } ] }
 // Each line: [name, emotion, gesture/action, sentence, event]; gesture and event may be "" (they are inferred from the words).
 // "narasi": true makes a one-narrator script; with "vo": true the narrator is a voice-over (no lip-sync, the character acts).
+// A line spoken by "Narator" is a voice-over inside any script (mixed with dialogue): ["Narator","happy","masak","Sari mulai memasak.","","","Sari"]
+// (the 7th field names who acts it out). Dialogue is for films; explainers, news, tutorials and stories are narrated.
 import fs from 'fs';
 import path from 'path';
 import * as N from '../engine/naskah.js';
+import { isiArah } from '../engine/arahan.js';
 
 const file = process.argv[2];
 if (!file) { console.error('pakai: node tools/naskah.mjs naskah/<id>.json'); process.exit(1); }
 const src = JSON.parse(fs.readFileSync(file, 'utf8'));
 const id = src.id || path.basename(file, '.json');
-const n = N.normalize({ judul: src.judul || id, cast: src.cast, scenes: src.scenes, narasi: !!src.narasi, vo: !!src.vo });
+// "gaya" (a video style id from engine/gaya.js) fills empty music, time and weather with that style's choices
+const n = N.normalize({ judul: src.judul || id, cast: src.cast, scenes: src.gaya ? isiArah(src.scenes, src.gaya) : src.scenes, narasi: !!src.narasi, vo: !!src.vo });
 const specs = Object.fromEntries(src.cast.map(c => [c.id, { preset: c.preset || 'hero', outfit: c.outfit || {} }]));
 const segs = N.buildSegments(n, N.estimateTiming(n), specs);
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'scripts');
 const out = [];
 segs.forEach((g, i) => {
-  const S = { ...g.script, id: `${id}-${String(i + 1).padStart(2, '0')}` };
+  const S = { ...g.script, id: `${id}-${String(i + 1).padStart(2, '0')}` }; if (src.gaya) S.gaya = src.gaya;
   delete S._lip;
   const p = path.join(root, S.id + '.json'); fs.writeFileSync(p, JSON.stringify(S, null, 1));
   out.push({ script: 'scripts/' + S.id + '.json', durasi: S.duration, lokasi: S.world.set, kalimat: S.timeline.filter(e => e.do === 'say').length });

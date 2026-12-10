@@ -22,7 +22,8 @@ export class Director {
     this.plan = {};
     for (const id of this.ids) this.plan[id] = this.planChar(id);
     for (const id of this.ids) this.planYaw(id);
-    this.lines = (script.timeline || []).filter(e => e.do === 'say').map((e, i) => ({ ...e, idx: i }));
+    // a narrated line (vo) is not spoken by anyone on screen, so nobody turns to look at its "speaker"
+    this.lines = (script.timeline || []).filter(e => e.do === 'say' && !e.vo).map((e, i) => ({ ...e, idx: i }));
   }
   ev(id) { return (this.S.timeline || []).filter(e => e.who === id || (Array.isArray(e.who) && e.who.includes(id))).sort((a, b) => a.t - b.t); }
 
