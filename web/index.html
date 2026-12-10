@@ -8,6 +8,57 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<!-- semua modul diunduh sekaligus (paralel), bukan berantai satu per satu -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/BokehPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/GTAOPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/objects/Sky.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="./e41/alam.js">
+<link rel="modulepreload" href="./e41/arahan.js">
+<link rel="modulepreload" href="./e41/awan.js">
+<link rel="modulepreload" href="./e41/bunyi.js">
+<link rel="modulepreload" href="./e41/cel.js">
+<link rel="modulepreload" href="./e41/character.js">
+<link rel="modulepreload" href="./e41/core.js">
+<link rel="modulepreload" href="./e41/dalam.js">
+<link rel="modulepreload" href="./e41/director.js">
+<link rel="modulepreload" href="./e41/fantasi-data.js">
+<link rel="modulepreload" href="./e41/fantasi.js">
+<link rel="modulepreload" href="./e41/gaya.js">
+<link rel="modulepreload" href="./e41/grafis.js">
+<link rel="modulepreload" href="./e41/hantu-data.js">
+<link rel="modulepreload" href="./e41/hantu.js">
+<link rel="modulepreload" href="./e41/karakter-gaya.js">
+<link rel="modulepreload" href="./e41/kendaraan.js">
+<link rel="modulepreload" href="./e41/latar.js">
+<link rel="modulepreload" href="./e41/laut.js">
+<link rel="modulepreload" href="./e41/makanan.js">
+<link rel="modulepreload" href="./e41/malam.js">
+<link rel="modulepreload" href="./e41/naskah.js">
+<link rel="modulepreload" href="./e41/nusantara.js">
+<link rel="modulepreload" href="./e41/nyata.js">
+<link rel="modulepreload" href="./e41/peta-data.js">
+<link rel="modulepreload" href="./e41/peta.js">
+<link rel="modulepreload" href="./e41/player.js">
+<link rel="modulepreload" href="./e41/pov3d.js">
+<link rel="modulepreload" href="./e41/rakit-data.js">
+<link rel="modulepreload" href="./e41/rumah-data.js">
+<link rel="modulepreload" href="./e41/rumah.js">
+<link rel="modulepreload" href="./e41/sets.js">
+<link rel="modulepreload" href="./e41/suasana.js">
+<link rel="modulepreload" href="./e41/tambahan.js">
+<link rel="modulepreload" href="./e41/tokoh-gaya.js">
+<link rel="modulepreload" href="./e41/wayang-kulit.js">
+<link rel="modulepreload" href="./e41/world.js">
 <script src="shim.js?v=1796880000"></script>
 <style>
 /* VOICE everyday creative tool, a clean production studio
@@ -311,17 +362,17 @@ addEventListener('error', (e) => { const tg = e.target && e.target.tagName; if (
 setTimeout(() => { if (!window.__booted) window.__bootErr('Mesin 3D belum termuat setelah 20 detik. Periksa koneksi internet lalu muat ulang halaman.'); }, 20000);
 </script>
 <script type="module">
-import { createPlayer } from './e40/player.js';
-import * as N from './e40/naskah.js';
-import { buildMix, GENRE } from './e40/bunyi.js';
-import { GAYA, GERAK, REAL_IDS, CEL_IDS } from './e40/gaya.js';
-import { lookText } from './e40/karakter-gaya.js';
-import { familyOf } from './e40/tokoh-gaya.js';
-import { PRESETS, MODEL, JOBS, applyJob, WAJAH } from './e40/character.js';
-import { makeRenderer } from './e40/core.js';
-import * as A from './e40/arahan.js';
-import * as PD from './e40/peta-data.js';
-import { paintGrafis } from './e40/grafis.js';
+import { createPlayer } from './e41/player.js';
+import * as N from './e41/naskah.js';
+import { buildMix, GENRE } from './e41/bunyi.js';
+import { GAYA, GERAK, REAL_IDS, CEL_IDS } from './e41/gaya.js';
+import { lookText } from './e41/karakter-gaya.js';
+import { familyOf } from './e41/tokoh-gaya.js';
+import { PRESETS, MODEL, JOBS, applyJob, WAJAH } from './e41/character.js';
+import { makeRenderer } from './e41/core.js';
+import * as A from './e41/arahan.js';
+import * as PD from './e41/peta-data.js';
+import { paintGrafis } from './e41/grafis.js';
 {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -420,15 +471,17 @@ const kataFlag = () => ({ ...(bentukNow() === 'kata' ? { kata: true, vo: true } 
 const arahHint = () => '\n' + A.arahText(S.gaya, bentukNow()) + '\n';
 
 // ---------- character snapshots (rendered by the same engine) ----------
-const snaps = {}; let snapR = null;
+const snaps = {}; let snapR = null; const SNAPV = 'snap-e41:';   // cache key changes with the engine folder
 function snapshot(c) {
   const key = JSON.stringify([c.preset, c.outfit]);
   if (snaps[key]) return snaps[key];
+  try { const v = localStorage.getItem(SNAPV + key); if (v) return (snaps[key] = v); } catch (e) { }   // pictures made on an earlier visit: no 3D work at all
   try {
     const sc = { duration: 3, world: { set: 'city', time: 'noon', curbZ: 30, extras: 0, props: [] }, fx: { bloom: false, dof: false }, cast: { c: { preset: c.preset, outfit: c.outfit, start: [0, 0, 6], yaw: 0 } }, timeline: [{ t: 0, who: 'c', do: 'mood', mood: 'happy', dur: 9 }], shots: [{ t: 0, cam: 'full', subject: 'c', angle: 12, dist: 2.7, push: 0, handheld: 0, height: 1.0 }] };
     if (!snapR) { snapR = makeRenderer(300, 400, {}); $('#stage').appendChild(snapR.domElement); }
     const p = createPlayer($('#stage'), sc, { w: 300, h: 400, fast: true, renderer: snapR });
-    p.renderAt(1.2); snaps[key] = p.canvas.toDataURL('image/jpeg', 0.85); p.dispose();
+    p.renderAt(1.2); snaps[key] = p.canvas.toDataURL('image/jpeg', 0.8); p.dispose();
+    try { localStorage.setItem(SNAPV + key, snaps[key]); } catch (e) { try { for (const k of Object.keys(localStorage)) if (k.startsWith('snap')) localStorage.removeItem(k); } catch (e2) { } }
   } catch (e) { snaps[key] = ''; }
   return snaps[key];
 }
@@ -1303,7 +1356,7 @@ function uiDash() {
   const nm = window.__nama || 'Kreator'; const gr = $('#greet'); if (gr) gr.textContent = g + ', ' + nm + '!'; const hi = $('.me b'); if (hi) hi.textContent = 'Hai, ' + nm + '!';
   if (uiPics) return; uiPics = true;
   if (!window.__nama && location.protocol.startsWith('http')) fetch('/akun.php?a=saya', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(j => { const n = String(j?.user?.nama || '').trim().split(/\s+/)[0]; if (n) { window.__nama = n.slice(0, 18); uiDash(); } }).catch(() => { });
-  setTimeout(() => { try { const c = S.cast?.[0] || { preset: 'hero', outfit: {} }; const u = snapshot({ preset: c.preset || 'hero', outfit: c.outfit || {} }); if (u) { $('#ava').src = u; $('#heroImg').src = u; } } catch (e) { uiPics = false; } }, 400);
+  (window.requestIdleCallback || ((f) => setTimeout(f, 400)))(() => { try { const c = S.cast?.[0] || { preset: 'hero', outfit: {} }; const u = snapshot({ preset: c.preset || 'hero', outfit: c.outfit || {} }); if (u) { $('#ava').src = u; $('#heroImg').src = u; } } catch (e) { uiPics = false; } }, { timeout: 1500 });
 }
 $('#heroGo')?.addEventListener('click', () => { go(tabOk('naskah') && S.naskah ? 'video' : 'jenis'); $('.panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 $('#discGo')?.addEventListener('click', () => { if (tabOk('mode')) go('mode'); else go('jenis'); $('.panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
@@ -1351,7 +1404,7 @@ function panel(k) {
     <div class="row">${S.cast.length < 4 ? '<button class="btn g" type="button" data-act="addTok">Tambah pemeran</button>' : ''}<span class="note">${S.pick != null ? `Klik tokoh di galeri untuk mengganti tampilan <b>${esc(S.cast[S.pick]?.name)}</b>.` : 'Klik foto pemeran, lalu pilih tampilan di galeri.'}</span></div>
     <h3 class="sub3">Galeri tokoh <small style="font-weight:400">· khusus gaya Asli (3D kartun)</small></h3>
     ${S.gaya && S.gaya !== 'asli' ? `<p class="note">Gaya yang dipilih sekarang tidak memakai tokoh galeri. ${esc(lookText(S.gaya))} Nama, peran, jenis kelamin, warna baju dan rambut dari daftar pemeran tetap dipakai.</p>` : ''}
-    <div class="gallery">${Object.entries(PRESETS_INFO).map(([p, info]) => `<button type="button" class="gal" data-gal="${p}"><img alt="" src="${snapshot({ preset: p, outfit: {} })}"><b>${esc(info.label)}</b><small>${esc(info.tag)}</small></button>`).join('')}</div>
+    <div class="gallery">${Object.entries(PRESETS_INFO).map(([p, info]) => `<button type="button" class="gal" data-gal="${p}"><img alt="" ${snapLazy({ preset: p, outfit: {} })}><b>${esc(info.label)}</b><small>${esc(info.tag)}</small></button>`).join('')}</div>
     <div class="row" style="margin-top:6px"><button class="btn" type="button" data-act="toNaskah">Lanjut ke ide & naskah</button></div>`;
   if (k === 'karakter') {
     const fil = S.kfil || 'semua', pres = Object.entries(PRESETS_INFO).filter(([p, info]) => fil === 'semua' || (fil === 'cewek') === (info.spec.body === 'female'));
@@ -1927,12 +1980,15 @@ document.addEventListener('click', async (e) => {
 // ---------- boot ----------
 window.__booted = true;
 applyWM();
-if (S.naskah) { S.naskah = N.normalize(S.naskah); if (S.audio?.mode !== 'tts') S.audio = null; rebuildVideo(); }
-else {
+if (S.naskah) { S.naskah = N.normalize(S.naskah); if (S.audio?.mode !== 'tts') S.audio = null; }
+render();   // menu dan tombol tampil dulu; video 3D dibangun sesaat sesudahnya, supaya halaman tidak terasa macet
+(window.requestIdleCallback || ((f) => setTimeout(f, 60)))(() => {
+  if (S.naskah) rebuildVideo();
+  else {
   const demo = N.normalize({ judul: 'Contoh', cast: [{ id: 'raka', name: 'Raka' }, { id: 'linda', name: 'Linda' }], scenes: [{ judul: 'Di taman', spot: 'taman', pose: 'datang', waktu: 'noon', tokoh: ['raka', 'linda'], lines: [{ who: 'raka', text: 'Tuh kan, air mancurnya udah nyala lagi.', emo: 'awe', gesture: 'lookUp' }, { who: 'linda', text: 'Kamu masih ingat tempat ini ternyata.', emo: 'shy', gesture: 'nod' }] }] });
   setSegments(N.buildSegments(demo, N.estimateTiming(demo), { raka: { preset: 'hero', outfit: { name: 'Raka' } }, linda: { preset: 'linda', outfit: {} } }));
 }
-render();
+}, { timeout: 700 });
 }
 </script>
 
