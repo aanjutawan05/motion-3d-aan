@@ -6,7 +6,11 @@
 // Results are cached on disk for 30 days, so a popular spot is fetched from OpenStreetMap only once.
 // Data © OpenStreetMap contributors (ODbL). The studio shows this credit in the video.
 header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: public, max-age=86400');
+header('Cache-Control: private, no-store');
+// only approved accounts (and the admin) may use the map: keeps the Google key and the map quota for this site's own members
+require __DIR__ . '/akun-lib.php';
+$pu = current_user();
+if (!is_admin() && (!$pu || ($pu['status'] ?? '') !== 'aktif')) { http_response_code(401); echo json_encode(['error' => 'Silakan masuk dulu untuk memakai peta.']); exit; }
 $a = $_GET['a'] ?? 'data';
 $dir = __DIR__ . '/peta-cache';
 if (!is_dir($dir)) @mkdir($dir, 0755, true);
