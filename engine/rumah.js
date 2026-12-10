@@ -6,7 +6,8 @@
 // a courtyard of coloured houses, a bookshop under a tree, a flower-covered seaside café, a stone alley down to the
 // sea and a house on stilts over the water. The actors stand around the origin, facing the buildings behind them.
 import { THREE, M, mesh, group, rng, noise1 } from './core.js';
-import { pohon, semak, rumput, petakBunga, bunga, lawn, hills, air, jalanBatu, bangku, kupu, stoneTex } from './alam.js';
+import { pohon, semak, rumput, petakBunga, bunga, lawn, hills, gunung, air, jalanBatu, bangku, kupu, stoneTex, lawnTex } from './alam.js';
+import { roti, croissant } from './makanan.js';
 
 const TAU = Math.PI * 2;
 const flat = (w) => (w && Array.isArray(w[0]) ? w.flat() : w);
@@ -69,6 +70,7 @@ function papanKapur(root, x, z, yaw, lines) {
   const wood = M('#7a5434'); for (const s of [-1, 1]) { const p = group(g, [0, 0, 0]); p.rotation.x = s * 0.18; mesh(new THREE.BoxGeometry(0.6, 0.9, 0.03), wood, p, [0, 0.45, s * 0.03]); mesh(new THREE.PlaneGeometry(0.52, 0.8), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), p, [0, 0.47, s * 0.05], [0, s > 0 ? 0 : Math.PI, 0], [1, 1, 1], false); }
   return g;
 }
+function cangkirTeh(root, p) { const g = group(root, p); mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.07, 14), M('#5a6a5a', { roughness: 0.5 }), g, [0, 0.035, 0]); mesh(new THREE.CircleGeometry(0.036, 14), M('#7a9a3a', { roughness: 0.2 }), g, [0, 0.066, 0], [-Math.PI / 2, 0, 0], [1, 1, 1], false); return g; }
 function kucing(root, x, y, z, yaw, col = '#e8a060') {
   const g = group(root, [x, y, z]); g.rotation.y = yaw; const f = M(col, { roughness: 0.9 }), w = M('#f8f4ec', { roughness: 0.9 });
   mesh(new THREE.SphereGeometry(0.12, 12, 10), w, g, [0, 0.13, 0], [0, 0, 0], [0.9, 1.1, 1.2]); mesh(new THREE.SphereGeometry(0.085, 12, 10), w, g, [0, 0.3, 0.06]); mesh(new THREE.SphereGeometry(0.06, 10, 8), f, g, [0, 0.33, 0.04]);
@@ -182,7 +184,8 @@ export function bangunan(root, x, z, yaw, o = {}) {
 // ---------- the places ----------
 export const RUMAH_INFO = {
   pondokputih: { sit: false }, rumahkayu: { sit: false }, rumahperi: { sit: false }, rumahmodern: { sit: false }, kafesudut: { sit: false },
-  lorongwarna: { sit: false }, tokobuku: { sit: false }, kafelaut: { sit: false }, lorongpantai: { sit: false }, rumahdermaga: { sit: false },
+  lorongwarna: { sit: false }, tokobuku: { sit: false }, kafelaut: { sit: false }, lorongpantai: { sit: false }, rumahdermaga: { sit: false }, kedaijepang: { sit: false },
+  kabinsegitiga: { sit: false }, rumahkaca: { sit: false }, mercusuar: { sit: false }, villabali: { sit: false }, hanok: { sit: false }, tokoroti: { sit: false }, rakit: { sit: false },
 };
 
 export function buildRumah(scene, cfg = {}) {
@@ -314,6 +317,201 @@ export function buildRumah(scene, cfg = {}) {
     for (let i = 0; i < 12; i++) pot(root, (i % 2 ? 1 : -1) * (2.2 + r() * 0.3), Math.min(0, -Math.max(0, -(-4 + i * -1.1) - 5) * 0.66), 3 - i * 1.1, 0.9 + r() * 0.5, '#c8703a', i % 3 ? null : [['#ff6a8a', '#ffffff']][0], i);
     semak(root, -2.4, -1, 1.6, { seed: 4 }); semak(root, 2.6, 1.5, 1.4, { seed: 6 });
     warm([0, 3, -2], 4, 10);
+  } else if (kind === 'kedaijepang') {   // a small Japanese-style coffee shop under a big tree
+    ground(pavingT('#a8a298'), [40, 16], [12, 5], [0, 0, 0]); lawn(root, 160, '#c8e0b0');
+    const K = group(root, [0, 0, -8]); const wood = new THREE.MeshStandardMaterial({ map: rep(kayuT('#6a4a30'), 3, 1), roughness: 0.8 }), dark = M('#2a1e16', { roughness: 0.7 });
+    mesh(new THREE.BoxGeometry(7, 0.35, 4.6), new THREE.MeshStandardMaterial({ map: stoneTex(), color: '#9a948a' }), K, [0, 0.17, 0]);
+    mesh(new THREE.BoxGeometry(6.6, 3.2, 4), new THREE.MeshStandardMaterial({ map: rep(plester('#efe6d6'), 2, 1), roughness: 0.9 }), K, [0, 1.95, -0.2]);
+    for (const x of [-3.3, -1.1, 1.1, 3.3]) mesh(new THREE.BoxGeometry(0.18, 3.3, 0.18), dark, K, [x, 1.95, 1.82]); mesh(new THREE.BoxGeometry(6.8, 0.2, 0.2), dark, K, [0, 3.5, 1.82]); mesh(new THREE.BoxGeometry(6.8, 0.14, 0.16), dark, K, [0, 0.45, 1.84]);
+    // wooden lattice windows with the warm room behind
+    for (const x of [-2.2, 2.2]) { mesh(new THREE.PlaneGeometry(1.9, 1.6), new THREE.MeshStandardMaterial({ map: kamarT('kamar'), emissive: '#ffffff', emissiveMap: kamarT('kamar'), emissiveIntensity: lit ? 0.9 : 0.25, roughness: 0.1 }), K, [x, 1.9, 1.81], [0, 0, 0], [1, 1, 1], false); for (let k = 0; k <= 8; k++) mesh(new THREE.BoxGeometry(0.03, 1.6, 0.04), dark, K, [x - 0.95 + k * 0.2375, 1.9, 1.85]); for (let k = 0; k <= 5; k++) mesh(new THREE.BoxGeometry(1.9, 0.03, 0.04), dark, K, [x, 1.1 + k * 0.32, 1.85]); }
+    // the door with a noren curtain split into three
+    mesh(new THREE.PlaneGeometry(1.6, 2.4), new THREE.MeshStandardMaterial({ map: kamarT('toko'), emissive: '#ffffff', emissiveMap: kamarT('toko'), emissiveIntensity: lit ? 0.8 : 0.2 }), K, [0, 1.55, 1.8], [0, 0, 0], [1, 1, 1], false);
+    const nt = tx('noren', 256, 128, (c, w, h) => { c.fillStyle = '#1e2a44'; c.fillRect(0, 0, w, h); c.fillStyle = '#f4efe4'; c.beginPath(); c.arc(w / 2, h * 0.42, 26, 0, TAU); c.fill(); c.fillStyle = '#1e2a44'; c.font = 'bold 30px serif'; c.textAlign = 'center'; c.fillText('珈', w / 2, h * 0.42 + 11); c.fillStyle = '#f4efe4'; c.font = '18px serif'; c.fillText('KOPI', w / 2, h * 0.88); }, { clamp: true });
+    for (let k = 0; k < 3; k++) { const pl = new THREE.PlaneGeometry(0.52, 1.0, 1, 6); const pp = pl.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.sin(pp.getY(i) * 3 + k) * 0.02); pl.computeVertexNormals(); const u = pl.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, (k + u.getX(i)) / 3); mesh(pl, new THREE.MeshStandardMaterial({ map: nt, side: THREE.DoubleSide, roughness: 0.9 }), K, [-0.54 + k * 0.54, 2.3, 1.95], [0, 0, 0], [1, 1, 1], false); }
+    mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.7, 6), M('#8a6a4a'), K, [0, 2.82, 1.95], [0, 0, Math.PI / 2]);
+    // deep eaves of dark tiles, curved slightly at the ends
+    const roofM = new THREE.MeshStandardMaterial({ map: rep(gentengT('#3a3c42'), 4, 2), roughness: 0.6, side: THREE.DoubleSide });
+    for (const sz of [-1, 1]) mesh(new THREE.BoxGeometry(8.2, 0.14, 3.6), roofM, K, [0, 4.15, sz * 1.5 - 0.2], [sz * 0.42, 0, 0]);
+    mesh(new THREE.BoxGeometry(8.3, 0.22, 0.25), dark, K, [0, 4.85, -0.2]); for (const sx of [-1, 1]) mesh(new THREE.ConeGeometry(0.12, 0.5, 6), dark, K, [sx * 4.1, 4.95, -0.2], [0, 0, sx * -0.6]);
+    mesh(new THREE.BoxGeometry(7.4, 0.1, 1.2), roofM, K, [0, 3.62, 2.35], [0.28, 0, 0]);
+    // paper lanterns, a chalkboard, a bench, potted bamboo and maple
+    for (const x of [-1.2, 1.2]) { const l = mesh(new THREE.SphereGeometry(0.22, 14, 10), new THREE.MeshStandardMaterial({ color: '#f4e8d0', emissive: '#ffb860', emissiveIntensity: lit ? 1.4 : 0.3, roughness: 0.9 }), K, [x, 2.95, 2.2], [0, 0, 0], [1, 1.35, 1]); for (const y of [-0.3, 0.3]) mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 12), dark, l, [0, y, 0]); if (lit) glow(K, [x, 2.95, 2.3], '#ffb860', 1.6, 0.6); }
+    papanKapur(root, -2.4, -5.0, 0.25, ['KOPI', 'Latte', 'Matcha', 'Dorayaki']);
+    const bn = group(root, [2.6, 0, -5.4]); mesh(new THREE.BoxGeometry(1.8, 0.08, 0.45), wood, bn, [0, 0.45, 0]); for (const x of [-0.75, 0.75]) mesh(new THREE.BoxGeometry(0.08, 0.45, 0.4), dark, bn, [x, 0.22, 0]); cangkirTeh(bn, [-0.4, 0.49, 0]);
+    for (const [x, z] of [[-3.6, -5.6], [3.9, -5.6]]) { const pt = group(root, [x, 0, z]); mesh(new THREE.CylinderGeometry(0.3, 0.25, 0.5, 14), M('#3a3a3a', { roughness: 0.8 }), pt, [0, 0.25, 0]); for (let k = 0; k < 7; k++) { mesh(new THREE.CylinderGeometry(0.02, 0.025, 2 + r() * 0.8, 6), M('#7a9a3a'), pt, [(r() - 0.5) * 0.3, 1.3, (r() - 0.5) * 0.3], [(r() - 0.5) * 0.12, 0, (r() - 0.5) * 0.12]); } semak(pt, 0, 0, 0.6, { seed: x * 7 | 0, y: 1.6, h: 1.4, tint: '#c8e0a0' }); }
+    // the big tree shading the shop, a red maple at the side, stepping stones
+    pohon(root, -4.8, -9.6, 3.0, 'rindang', 21); pohon(root, 5.6, -7, 1.4, 'sakura', 22);
+    const mp = pohon(root, 6.8, -4.5, 1.0, 'rindang', 23); mp.traverse(o => { if (o.isMesh && o.material?.color && o.isInstancedMesh) { o.material = o.material.clone(); o.material.color.set('#e05a2a'); } });
+    jalanBatu(root, [[0, -5.4], [0.2, -3], [-0.3, 0], [0.3, 4]], 1.0, { rows: 1, seed: 7, color: '#c8c0b0' });
+    for (let i = 0; i < 3; i++) bangunan(root, -16 + i * 16, -14, 0, { w: 9, d: 6, lantai: 2, col: ['#e8e0d0', '#dcd4c4', '#e4dccc'][i], atap: 'pelana', atapCol: '#3a3c42', kusen: '#2a1e16', lit, seed: 80 + i });
+    tiangListrik(root, -6, -4.5, 9); kabel(root, [-6, 8.4, -4.5], [14, 8, -5], 1); kabel(root, [-6, 8.6, -4.5], [-24, 8.2, -4], 1);
+    kucing(root, 1.6, 0.35, -5.6, 0.4, '#2a2a2a');
+    warm([0, 3, -5], 4, 10);
+  } else if (kind === 'kabinsegitiga') {   // an A-frame cabin in a pine forest, a big lit glass gable, a deck with a fire
+    lawn(root, 160, '#b8d0a0'); gunung(root, 130, 26, '#6a7c8c', 5);
+    const K = group(root, [0, 0, -9]); const wood = new THREE.MeshStandardMaterial({ map: rep(kayuT('#8a6040'), 3, 2), roughness: 0.85 }), dark = M('#26221e', { roughness: 0.7 });
+    const HW = 3.4, HH = 7, LEN = 7, th = Math.atan2(HW, HH), sl = Math.hypot(HW, HH) + 0.6;
+    const roofM = new THREE.MeshStandardMaterial({ map: rep(gentengT('#2c2c30'), 3, 4), roughness: 0.7 });
+    for (const s of [-1, 1]) { mesh(new THREE.BoxGeometry(0.25, sl, LEN + 0.8), roofM, K, [s * HW / 2, HH / 2 - 0.1, 0], [0, 0, s * th]); mesh(new THREE.BoxGeometry(0.1, sl, LEN + 0.9), wood, K, [s * (HW / 2 - 0.16), HH / 2 - 0.1, 0], [0, 0, s * th]); }
+    const tri = new THREE.Shape(); tri.moveTo(-HW, 0); tri.lineTo(HW, 0); tri.lineTo(0, HH); tri.lineTo(-HW, 0);
+    mesh(new THREE.ShapeGeometry(tri), new THREE.MeshStandardMaterial({ color: lit ? '#ffcf8a' : '#5a6a78', emissive: '#ffb060', emissiveIntensity: lit ? 1.1 : 0.12, roughness: 0.08, metalness: 0.2 }), K, [0, 0.6, LEN / 2 - 0.2]);
+    mesh(new THREE.ShapeGeometry(tri), wood, K, [0, 0.6, -LEN / 2], [0, Math.PI, 0]);
+    for (let x = -2.4; x <= 2.41; x += 1.2) { const h = HH * (1 - Math.abs(x) / HW); mesh(new THREE.BoxGeometry(0.09, h, 0.1), dark, K, [x, 0.6 + h / 2, LEN / 2 - 0.15]); }
+    for (const y of [2.3, 4.4]) { const w = 2 * HW * (1 - y / HH); mesh(new THREE.BoxGeometry(w, 0.09, 0.1), dark, K, [0, 0.6 + y, LEN / 2 - 0.15]); }
+    if (lit) { glow(K, [0, 2.4, LEN / 2 + 0.4], '#ffb060', 7, 0.4); warm([0, 2.5, -9 + LEN / 2 + 1.5], 6, 14); }
+    // the deck, steps, two chairs and a small fire bowl
+    const dk = group(K, [0, 0, LEN / 2 + 1.6]); mesh(new THREE.BoxGeometry(7.4, 0.2, 3.2), wood, dk, [0, 0.5, 0]); for (const [x, z] of [[-3.5, -1.4], [3.5, -1.4], [-3.5, 1.4], [3.5, 1.4]]) mesh(new THREE.BoxGeometry(0.18, 0.5, 0.18), dark, dk, [x, 0.25, z]);
+    for (let x = -3.6; x <= 3.61; x += 0.6) if (Math.abs(x) > 0.8) mesh(new THREE.BoxGeometry(0.06, 0.9, 0.06), dark, dk, [x, 1.05, 1.55]); for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(2.9, 0.07, 0.08), dark, dk, [s * 2.2, 1.5, 1.55]);
+    for (let k = 0; k < 3; k++) mesh(new THREE.BoxGeometry(1.5, 0.12, 0.35), wood, dk, [0, 0.36 - k * 0.14, 1.75 + k * 0.32]);
+    for (const x of [-2.2, 2.2]) { const ch = group(dk, [x, 0.6, -0.3]); ch.rotation.y = x > 0 ? -0.4 : 0.4; mesh(new THREE.BoxGeometry(0.7, 0.08, 0.7), wood, ch, [0, 0.35, 0]); mesh(new THREE.BoxGeometry(0.7, 0.7, 0.08), wood, ch, [0, 0.7, -0.33], [-0.25, 0, 0]); for (const [a, b] of [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]]) mesh(new THREE.BoxGeometry(0.06, 0.35, 0.06), dark, ch, [a, 0.17, b]); }
+    const fb = group(dk, [0, 0.6, 0.2]); mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.3, 16), M('#3a3a3a', { metalness: 0.6, roughness: 0.5 }), fb, [0, 0.15, 0]);
+    const fl = mesh(new THREE.ConeGeometry(0.22, 0.6, 8), new THREE.MeshBasicMaterial({ color: '#ffa040', transparent: true, opacity: 0.85 }), fb, [0, 0.55, 0]); dyn.push((t) => { fl.scale.set(1, 0.8 + Math.sin(t * 13) * 0.15 + Math.sin(t * 7) * 0.1, 1); }); glow(fb, [0, 0.6, 0], '#ff8030', 2.2, 0.7);
+    // a dense ring of pines, logs, a soft path
+    fill(46, 8.5, 34, (x, z, i) => { if (z - 6 > -4 && Math.abs(x) < 18) return; pohon(root, x, z - 6, 1.6 + r() * 0.9, i % 4 ? 'pinus' : 'cemara', i + 40); });
+    for (let i = 0; i < 6; i++) pohon(root, -9 + i * 3.6 + r(), -20 - r() * 4, 2 + r() * 0.6, 'pinus', i + 90);
+    const lg = group(root, [3.2, 0, -2.5]); for (let k = 0; k < 3; k++) mesh(new THREE.CylinderGeometry(0.18, 0.18, 1.4, 10), M('#7a5a3a', { roughness: 0.95 }), lg, [0, 0.18 + (k === 2 ? 0.32 : 0), (k - (k === 2 ? 1.5 : 0.5)) * 0.38], [0, 0, Math.PI / 2]);
+    jalanBatu(root, [[0, -3.2], [0.4, -1], [-0.3, 2], [0.2, 6]], 1.1, { rows: 1, seed: 12, color: '#b8b0a0' });
+    grass(7000, 14, (x, z) => z < -3 && Math.abs(x) < 4.5); kupu(root, dyn, 3, 0, 0, 4);
+  } else if (kind === 'rumahkaca') {   // a glasshouse café full of plants, string lights, tables
+    ground(pavingT('#c8907a'), [40, 30], [12, 9], [0, 0, -4]); lawn(root, 160, '#d0e8b8');
+    const G = group(root, [0, 0, -8.5]), W = 9, D = 6.5, HW = 3.2, RH = 2.2; const iron = M('#1c2024', { roughness: 0.4, metalness: 0.6 }), glass = new THREE.MeshStandardMaterial({ color: '#e4f2ee', transparent: true, opacity: 0.16, roughness: 0.04, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide });
+    mesh(new THREE.BoxGeometry(W + 0.4, 0.4, D + 0.4), new THREE.MeshStandardMaterial({ map: rep(bataT(), 4, 0.3), roughness: 0.9 }), G, [0, 0.2, 0]);
+    for (const [w, p, ry] of [[W, [0, 0.4 + HW / 2, D / 2], 0], [W, [0, 0.4 + HW / 2, -D / 2], 0], [D, [W / 2, 0.4 + HW / 2, 0], Math.PI / 2], [D, [-W / 2, 0.4 + HW / 2, 0], Math.PI / 2]]) mesh(new THREE.PlaneGeometry(w, HW), glass, G, p, [0, ry, 0], [1, 1, 1], false);
+    const ang = Math.atan2(RH, D / 2), rl = Math.hypot(RH, D / 2); for (const s of [-1, 1]) mesh(new THREE.PlaneGeometry(W, rl), glass, G, [0, 0.4 + HW + RH / 2, s * D / 4], [-Math.PI / 2 + s * ang, 0, 0], [1, 1, 1], false);
+    const gab = new THREE.Shape(); gab.moveTo(-D / 2, 0); gab.lineTo(D / 2, 0); gab.lineTo(0, RH); gab.lineTo(-D / 2, 0); for (const s of [-1, 1]) mesh(new THREE.ShapeGeometry(gab), glass, G, [s * W / 2, 0.4 + HW, 0], [0, Math.PI / 2, 0], [1, 1, 1], false);
+    for (let x = -W / 2; x <= W / 2 + 0.01; x += W / 8) { for (const s of [-1, 1]) { mesh(new THREE.BoxGeometry(0.06, HW, 0.06), iron, G, [x, 0.4 + HW / 2, s * D / 2]); const rf = mesh(new THREE.BoxGeometry(0.06, 0.06, rl), iron, G, [x, 0.4 + HW + RH / 2, s * D / 4]); rf.rotation.x = s * ang; } }
+    for (let z = -D / 2; z <= D / 2 + 0.01; z += D / 5) for (const s of [-1, 1]) { const h = z === -D / 2 || z > D / 2 - 0.01 ? HW : HW + RH * (1 - Math.abs(z) / (D / 2)); mesh(new THREE.BoxGeometry(0.06, h, 0.06), iron, G, [s * W / 2, 0.4 + h / 2, z]); }
+    for (const y of [0.4 + 1.1, 0.4 + HW]) { mesh(new THREE.BoxGeometry(W, 0.06, 0.06), iron, G, [0, y, D / 2]); mesh(new THREE.BoxGeometry(W, 0.06, 0.06), iron, G, [0, y, -D / 2]); for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(0.06, 0.06, D), iron, G, [s * W / 2, y, 0]); }
+    mesh(new THREE.BoxGeometry(W + 0.1, 0.1, 0.1), iron, G, [0, 0.4 + HW + RH, 0]);
+    // inside: trees in pots, bushes in flower, hanging plants, café tables under bulbs
+    for (const [x, z, s] of [[-3.4, -2, 0.9], [3.4, -1.8, 0.8], [0, -2.4, 0.75]]) { pot(G, x, 0.4, z, 2.2, '#c8703a', null, Math.round(x * 3)); pohon(G, x, z, s * 0.55, 'rindang', Math.round(x * 7 + 50), 0.9); }
+    for (let i = 0; i < 16; i++) semak(G, -W / 2 + 0.6 + (i % 8) * 1.1, i < 8 ? -D / 2 + 0.6 : D / 2 - 0.6, 0.55 + r() * 0.3, { seed: i + 60, bunga: i % 3 ? 'kecil' : null, warna: ['#ff8ab8', '#ffffff', '#ffd14a'], dense: 1.3 }).position.y = 0.4;
+    for (let i = 0; i < 10; i++) { const x = -W / 2 + 0.9 + i * (W - 1.8) / 9, hz = (i % 2 ? 1 : -1) * 1.2; mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.9, 3), iron, G, [x, 0.4 + HW + 0.2, hz]); const hp = group(G, [x, 0.4 + HW - 0.3, hz]); mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.2, 10), M('#e8e0d0'), hp, [0, 0, 0]); const s = semak(hp, 0, 0, 0.35, { seed: i + 120, dense: 1.6 }); s.scale.y = -1.4; }
+    for (const [x, z] of [[-2, 0.6], [1.8, 0.8], [0, 2]]) mejaKafe(G, x, z, '#f4efe4', 2, Math.round(x * 3 + 7)).position.y = 0.4;
+    for (let i = 0; i < 18; i++) { const u = i / 17, x = -W / 2 + 0.3 + u * (W - 0.6), y = 0.4 + HW + 0.6 - Math.sin(u * Math.PI) * 0.5; mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshStandardMaterial({ color: '#fff0c0', emissive: '#ffc860', emissiveIntensity: lit ? 2 : 0.6 }), G, [x, y, 0]); if (lit && i % 3 === 0) glow(G, [x, y, 0], '#ffc860', 0.9, 0.5); }
+    warm([0, 3, -8.5], 5, 12);
+    // the door, a chalkboard, pots along the front, a garden around
+    mesh(new THREE.BoxGeometry(1.4, 2.3, 0.08), new THREE.MeshStandardMaterial({ color: '#2a3a2e', roughness: 0.5 }), G, [0, 1.55, D / 2 + 0.02]); mesh(new THREE.PlaneGeometry(1.2, 2.1), glass, G, [0, 1.55, D / 2 + 0.07], [0, 0, 0], [1, 1, 1], false);
+    papanKapur(root, -2.2, -4.2, 0.2, ['KAFE', 'Teh bunga', 'Kopi susu', 'Kue lemon']);
+    for (let i = 0; i < 8; i++) pot(root, -4.4 + i * 1.25, 0, -4.6 - (i % 2) * 0.3, 1 + (i % 3) * 0.2, ['#c8703a', '#e8e0d0', '#6a8a9a'][i % 3], i % 2 ? ['#ff6a8a', '#ffffff'] : ['#ffd14a'], i + 10);
+    petakBunga(root, -6.5, -1.5, 2.4, 4, ['peony', 'kecil', 'daisy'], { seed: 4, dens: 45, soil: true, warna: [['#ffb0c8', '#ff8ab0'], ['#ffffff'], ['#ffffff', '#f2d14a']] }); petakBunga(root, 6.5, -1.5, 2.4, 4, ['lupin', 'kecil'], { seed: 7, dens: 45, soil: true, warna: [['#9a7ae8', '#c8b0ff'], ['#ffd14a']] });
+    fill(16, 16, 36, (x, z, i) => z - 4 > -4 && Math.abs(x) < 18 ? 0 : pohon(root, x, z - 4, 1.3 + r() * 0.6, i % 3 ? 'rindang' : 'willow', i + 70)); kupu(root, dyn, 5, 0, -2, 5);
+    sepeda(root, 4.2, -3.9, -0.3, '#c8e0d0');
+  } else if (kind === 'mercusuar') {   // a red-and-white lighthouse on a grassy cliff, the keeper's cottage, the sea around
+    sea(-7, 40, '#2a98c0');
+    const cl = new THREE.MeshStandardMaterial({ map: rep(stoneTex(), 6, 2), color: '#8a8478', roughness: 0.95 });
+    mesh(new THREE.BoxGeometry(34, 8, 30), cl, root, [0, -4.05, -6]); ground(lawnTex(), [34, 30], [6, 5], [0, 0, -6]);
+    for (let i = 0; i < 26; i++) { const a = r() * TAU; mesh(new THREE.DodecahedronGeometry(1.5 + r() * 2.5, 1), cl, root, [Math.cos(a) * (18 + r() * 4), -6.5 + r() * 2, -6 + Math.sin(a) * (16 + r() * 4)], [r(), r(), r()], [1.2, 0.8, 1]); }
+    const L = group(root, [-3.5, 0, -11]); const segs = 7, H = 12;
+    for (let k = 0; k < segs; k++) { const r0 = 1.7 - k * 0.09, r1 = 1.7 - (k + 1) * 0.09; mesh(new THREE.CylinderGeometry(r1, r0, H / segs, 28), new THREE.MeshStandardMaterial({ map: rep(plester(k % 2 ? '#c8302a' : '#f6f2ea'), 2, 0.5), roughness: 0.8 }), L, [0, H / segs * (k + 0.5), 0]); }
+    mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.25, 28), M('#2a2a2e', { metalness: 0.4 }), L, [0, H + 0.1, 0]); for (let k = 0; k < 24; k++) { const a = k / 24 * TAU; mesh(new THREE.BoxGeometry(0.04, 0.8, 0.04), M('#2a2a2e'), L, [Math.cos(a) * 1.85, H + 0.6, Math.sin(a) * 1.85]); } mesh(new THREE.TorusGeometry(1.85, 0.03, 6, 32), M('#2a2a2e'), L, [0, H + 1, 0], [Math.PI / 2, 0, 0]);
+    mesh(new THREE.CylinderGeometry(1, 1, 1.6, 16), new THREE.MeshStandardMaterial({ color: '#fff4c0', emissive: '#ffe080', emissiveIntensity: night || lit ? 2 : 0.4, roughness: 0.1, transparent: true, opacity: 0.85 }), L, [0, H + 1.05, 0]);
+    mesh(new THREE.ConeGeometry(1.2, 1.2, 16), M('#c8302a', { roughness: 0.5 }), L, [0, H + 2.45, 0]); mesh(new THREE.SphereGeometry(0.15, 8, 6), M('#2a2a2e'), L, [0, H + 3.1, 0]);
+    mesh(new THREE.BoxGeometry(1, 2, 0.1), new THREE.MeshStandardMaterial({ map: kayuT('#5a3a2a') }), L, [0, 1, 1.66]); for (const y of [4.5, 8]) mesh(new THREE.BoxGeometry(0.5, 0.7, 0.1), new THREE.MeshStandardMaterial({ map: kamarT('gelap') }), L, [0, y, 1.6 - y * 0.012]);
+    if (night || lit) { glow(L, [0, H + 1.05, 0], '#ffe080', 5, 0.8); const bm = group(L, [0, H + 1.05, 0]); const beam = new THREE.ConeGeometry(4, 40, 24, 1, true); beam.rotateZ(Math.PI / 2); beam.translate(20, 0, 0); mesh(beam, new THREE.MeshBasicMaterial({ color: '#fff4c0', transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), bm, [0, 0, 0], [0, 0, 0], [1, 1, 1], false); dyn.push((t) => { bm.rotation.y = t * 0.6; }); }
+    bangunan(root, 4.2, -10, -0.15, { w: 6, d: 4.4, lantai: 1, fh: 3, col: '#f6f2ea', atap: 'pelana', atapH: 2, atapCol: '#b8302a', kusen: '#2a4a6a', pintu: '#2a4a6a', cerobong: true, potJendela: 1, lit, seed: 33 });
+    for (let x = -6; x <= 9; x += 0.5) { if (Math.abs(x - 1) < 0.8) continue; mesh(new THREE.BoxGeometry(0.08, 0.9, 0.06), M('#f4f0e8'), root, [x, 0.45, -6.6]); } for (const y of [0.35, 0.7]) mesh(new THREE.BoxGeometry(15, 0.06, 0.05), M('#f4f0e8'), root, [1.5, y, -6.65]);
+    jalanBatu(root, [[1, -7], [0.6, -4], [-0.4, 0], [0.5, 5]], 1.0, { rows: 1, seed: 21, color: '#d8d0c0' });
+    for (let i = 0; i < 3; i++) { const b = group(root, [-20 + i * 16, -7, -38 - i * 10]); mesh(new THREE.BoxGeometry(3.2, 0.6, 1.1), M(['#f4f0e8', '#3a6a9a', '#c8302a'][i]), b, [0, 0.2, 0]); mesh(new THREE.CylinderGeometry(0.04, 0.04, 3, 6), M('#5a4a3a'), b, [0, 1.8, 0]); mesh(new THREE.PlaneGeometry(1.4, 2.2), M('#f4efe4', { side: THREE.DoubleSide }), b, [0.6, 2, 0], [0, Math.PI / 2, 0]); dyn.push((t) => { b.position.y = -7 + Math.sin(t + i) * 0.1; }); }
+    for (let i = 0; i < 5; i++) { const bd = group(root, [0, 9 + i, -20]); for (const s of [-1, 1]) mesh(new THREE.PlaneGeometry(0.5, 0.1), M('#ffffff', { side: THREE.DoubleSide }), bd, [s * 0.25, 0, 0], [0, 0, s * 0.3]); dyn.push((t) => { const a = t * 0.3 + i * 1.3; bd.position.set(Math.cos(a) * (10 + i * 2), 8 + i * 0.8 + Math.sin(t * 2 + i) * 0.3, -18 + Math.sin(a) * 8); bd.rotation.y = -a; bd.children.forEach((w, k) => { w.rotation.z = (k ? 1 : -1) * (0.3 + Math.sin(t * 9 + i) * 0.4); }); }); }
+    petakBunga(root, -7, -3, 3, 2, ['kecil', 'daisy'], { seed: 31, dens: 40, soil: false, warna: [['#ffd14a', '#ffffff'], ['#ffffff']] });
+    grass(7000, 13, (x, z) => z < -6.4); warm([4.2, 2.5, -7.5], 3, 9);
+  } else if (kind === 'villabali') {   // a tropical villa: tall thatched pavilion, a clear pool, loungers, palms, frangipani
+    lawn(root, 160, '#a8d090'); for (const [w, d, x, z] of [[22, 3.6, 0, -0.3], [22, 3.6, 0, -8.9], [6.4, 14, -8, -4.6], [6.4, 14, 8, -4.6]]) ground(pavingT('#e4dccc'), [w, d], [w / 2.6, d / 2.6], [x, 0, z]); mesh(new THREE.PlaneGeometry(9, 4), M('#5ac8dc'), root, [0, -0.02, -4.6], [-Math.PI / 2, 0, 0], [1, 1, 1], false);
+    const P = group(root, [0, 0, -4.6]); const edge = new THREE.MeshStandardMaterial({ map: rep(batuT('#d8d0c0'), 3, 0.3), roughness: 0.9 }); for (const [w, d, x, z] of [[9.6, 0.4, 0, 2.2], [9.6, 0.4, 0, -2.2], [0.4, 4.8, 4.7, 0], [0.4, 4.8, -4.7, 0]]) mesh(new THREE.BoxGeometry(w, 0.16, d), edge, P, [x, 0.08, z]);
+    const wg = new THREE.PlaneGeometry(9, 4, 40, 20); wg.rotateX(-Math.PI / 2); dyn.push(air(P, wg, { color: '#2ac8e0', opacity: 0.9, y: 0.05, rep: 6, flow: 0.25, clear: true }));
+    const V = group(root, [0, 0, -11.5]); const tk = M('#5a3a22', { roughness: 0.8 });
+    mesh(new THREE.BoxGeometry(9, 0.7, 5.6), new THREE.MeshStandardMaterial({ map: rep(batuT('#a89a88'), 3, 0.5) }), V, [0, 0.35, 0]);
+    for (const [x, z] of [[-4.2, 2.5], [4.2, 2.5], [-4.2, -2.5], [4.2, -2.5], [-1.4, 2.5], [1.4, 2.5]]) mesh(new THREE.CylinderGeometry(0.16, 0.18, 3, 10), tk, V, [x, 2.2, z]);
+    mesh(new THREE.BoxGeometry(8.6, 2.8, 0.2), new THREE.MeshStandardMaterial({ map: rep(kayuT('#8a6040'), 3, 1) }), V, [0, 2.1, -2.4]); mesh(new THREE.PlaneGeometry(3.2, 2.2), new THREE.MeshStandardMaterial({ map: kamarT('kamar'), emissive: '#ffffff', emissiveMap: kamarT('kamar'), emissiveIntensity: lit ? 0.8 : 0.25 }), V, [0, 1.9, -2.28], [0, 0, 0], [1, 1, 1], false);
+    const straw = tx('jerami', 128, 128, (c, w, h) => { c.fillStyle = '#a8864e'; c.fillRect(0, 0, w, h); const rr = rng(9); for (let i = 0; i < 900; i++) { const x = rr() * w, y = rr() * h; c.strokeStyle = `rgba(${rr() < 0.5 ? '60,40,20' : '220,190,130'},${0.3 + rr() * 0.4})`; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (rr() - 0.5) * 2, y + 6 + rr() * 8); c.stroke(); } });
+    const rf = new THREE.ConeGeometry(1, 1, 4, 3); rf.rotateY(Math.PI / 4); mesh(rf, new THREE.MeshStandardMaterial({ map: rep(straw, 6, 4), roughness: 1 }), V, [0, 3.7 + 2.3, 0], [0, 0, 0], [7.6, 4.6, 5.2]);
+    mesh(new THREE.BoxGeometry(10.6, 0.35, 0.35), M('#7a5a32'), V, [0, 3.72, 3.6]); mesh(new THREE.SphereGeometry(0.25, 10, 8), M('#6a4a2a'), V, [0, 8.4, 0]);
+    for (const x of [-2.6, 2.6]) { const lc = group(root, [x, 0, -1.9]); lc.rotation.y = Math.PI; mesh(new THREE.BoxGeometry(0.75, 0.12, 1.9), M('#f4efe4'), lc, [0, 0.35, 0]); mesh(new THREE.BoxGeometry(0.75, 0.1, 0.8), M('#f4efe4'), lc, [0, 0.6, 0.95], [-0.6, 0, 0]); for (const [a, b] of [[-0.3, -0.8], [0.3, -0.8], [-0.3, 0.8], [0.3, 0.8]]) mesh(new THREE.BoxGeometry(0.06, 0.3, 0.06), tk, lc, [a, 0.15, b]); mesh(new THREE.BoxGeometry(0.4, 0.06, 0.6), M('#ff9a6a'), lc, [0, 0.43, -0.2]); }
+    payung(root, 0, -1.6, '#f4efe4');
+    const kelapa = (x, z, h, lean) => { const g = group(root, [x, 0, z]); g.rotation.z = lean; g.rotation.y = r() * TAU; for (let i = 0; i < 9; i++) mesh(new THREE.CylinderGeometry(0.15 - i * 0.006, 0.17 - i * 0.006, h / 9 + 0.02, 10), M('#9a7a52', { roughness: 0.95 }), g, [Math.sin(i * 0.25) * i * 0.03, h / 9 * (i + 0.5), 0]); const top = group(g, [Math.sin(2) * 0.27, h, 0]); for (let k = 0; k < 9; k++) { const lf = new THREE.PlaneGeometry(0.5, 2.8, 1, 8); lf.translate(0, 1.4, 0); const pp = lf.attributes.position; for (let i = 0; i < pp.count; i++) { const y = pp.getY(i); pp.setZ(i, -y * y * 0.12); pp.setX(i, pp.getX(i) * Math.sin(Math.PI * y / 2.8 + 0.2)); } lf.computeVertexNormals(); const m = mesh(lf, M('#3f8a3a', { side: THREE.DoubleSide, roughness: 0.8 }), top, [0, 0, 0], [0, k / 9 * TAU, 0]); m.rotation.order = 'YXZ'; m.rotation.x = -1.1 - (k % 2) * 0.25; } for (let k = 0; k < 4; k++) mesh(new THREE.SphereGeometry(0.14, 8, 6), M('#6a7a2a'), top, [Math.cos(k * 1.6) * 0.18, -0.15, Math.sin(k * 1.6) * 0.18]); dyn.push((t) => { top.rotation.z = Math.sin(t * 0.8 + x) * 0.04; }); };
+    for (const [x, z, h, l] of [[-6.4, -6, 7, 0.12], [6.2, -7, 8, -0.1], [-8, -12, 9, 0.05], [8.5, -13, 7.5, -0.15], [-11, -3, 6.5, 0.2], [11, -2, 7, -0.18]]) kelapa(x, z, h, l);
+    for (const [x, z] of [[-5.4, -2.2], [5.4, -2.4]]) { const f = pohon(root, x, z, 0.75, 'rindang', Math.round(x * 3 + 60)); for (let i = 0; i < 4; i++) semak(root, x + (r() - 0.5) * 1.4, z + (r() - 0.5) * 1.4, 0.4, { seed: i + 7, bunga: 'kecil', warna: ['#ffffff', '#fff2c8', '#ffd8e0'], dense: 1.6 }).position.y = 1.6 + r() * 0.8; }
+    const st = group(root, [-3.6, 0, -8.4]); mesh(new THREE.BoxGeometry(0.6, 0.5, 0.6), new THREE.MeshStandardMaterial({ map: stoneTex(), color: '#8a8a7a' }), st, [0, 0.25, 0]); mesh(new THREE.CapsuleGeometry(0.22, 0.4, 4, 10), new THREE.MeshStandardMaterial({ map: stoneTex(), color: '#7a7a6a' }), st, [0, 0.85, 0]); mesh(new THREE.SphereGeometry(0.17, 10, 8), new THREE.MeshStandardMaterial({ map: stoneTex(), color: '#7a7a6a' }), st, [0, 1.35, 0]);
+    const ub = tx('poleng', 64, 64, (c, w) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? '#1a1a1a' : '#f4f0e8'; c.fillRect(i * 16, j * 16, 16, 16); } }); mesh(new THREE.CylinderGeometry(0.32, 0.3, 0.5, 12, 1, true), new THREE.MeshStandardMaterial({ map: ub, side: THREE.DoubleSide }), st, [0, 0.75, 0]);
+    for (let k = 0; k < 5; k++) { const y0 = 0.5 + k * 1.2; mesh(new THREE.BoxGeometry(70, 1.2, 8), new THREE.MeshStandardMaterial({ map: rep(lawnTex(), 10, 1), color: k % 2 ? '#cfe8a0' : '#b8d890' }), root, [0, y0 - 1, -26 - k * 8]); }
+    fill(14, 30, 50, (x, z, i) => z - 10 > -4 && Math.abs(x) < 24 ? 0 : kelapa(x, z - 10, 6 + r() * 3, (r() - 0.5) * 0.3));
+    for (let i = 0; i < 6; i++) { const f = mesh(new THREE.CircleGeometry(0.06, 5), M('#ffffff', { side: THREE.DoubleSide }), root, [-2 + r() * 4, 0.08, -3.2 - r() * 2.6], [-Math.PI / 2, 0, r() * 3]); f.castShadow = false; }
+    grass(6000, 16, (x, z) => Math.abs(x) < 11.5 && z > -15 && z < 2); warm([0, 3, -11], 4, 12); kupu(root, dyn, 3, 0, -3, 5);
+  } else if (kind === 'hanok') {   // a café in a Korean-style house: curved dark-tile roof, timber posts, paper windows, a stone courtyard
+    ground(pavingT('#b8b2a8'), [30, 20], [12, 8], [0, 0, -4]); lawn(root, 160, '#c8dcb0');
+    const H = group(root, [0, 0, -9]); const wood = M('#6a4228', { roughness: 0.8 }), pale = new THREE.MeshStandardMaterial({ map: rep(plester('#f2ece0'), 2, 1), roughness: 0.9 });
+    mesh(new THREE.BoxGeometry(10, 0.7, 5.4), new THREE.MeshStandardMaterial({ map: rep(batuT('#b8b0a0'), 4, 0.4), roughness: 0.95 }), H, [0, 0.35, 0]);
+    mesh(new THREE.BoxGeometry(9, 2.8, 4.2), pale, H, [0, 2.1, -0.2]); for (let x = -4.5; x <= 4.51; x += 1.5) mesh(new THREE.CylinderGeometry(0.13, 0.15, 3, 10), wood, H, [x, 2.2, 1.95]); mesh(new THREE.BoxGeometry(9.4, 0.25, 0.3), wood, H, [0, 3.6, 1.95]);
+    mesh(new THREE.BoxGeometry(9.6, 0.12, 1.2), new THREE.MeshStandardMaterial({ map: rep(kayuT('#a87a4a'), 4, 1) }), H, [0, 0.95, 2.4]);
+    const paper = tx('hanji', 128, 128, (c, w, h) => { c.fillStyle = '#f8f0dc'; c.fillRect(0, 0, w, h); c.strokeStyle = '#5a3a22'; c.lineWidth = 3; for (let i = 0; i <= 8; i++) { c.beginPath(); c.moveTo(i * 16, 0); c.lineTo(i * 16, h); c.stroke(); c.beginPath(); c.moveTo(0, i * 16); c.lineTo(w, i * 16); c.stroke(); } c.lineWidth = 6; c.strokeRect(2, 2, w - 4, h - 4); });
+    for (const x of [-3.75, -2.25, -0.75, 0.75, 2.25, 3.75]) mesh(new THREE.PlaneGeometry(1.3, 1.9), new THREE.MeshStandardMaterial({ map: paper, emissive: '#ffcf8a', emissiveMap: paper, emissiveIntensity: lit ? 0.9 : 0.15, roughness: 0.9 }), H, [x, 2.05, 1.92], [0, 0, 0], [1, 1, 1], false);
+    // the roof: two slopes that lift at the eaves and at the four corners, a white-capped ridge
+    const roofM = new THREE.MeshStandardMaterial({ map: rep(gentengT('#4a4c54'), 6, 3), roughness: 0.6, side: THREE.DoubleSide });
+    for (const s of [-1, 1]) { const rg = new THREE.PlaneGeometry(12, 4.4, 24, 8); const pp = rg.attributes.position; for (let i = 0; i < pp.count; i++) { const x = pp.getX(i), d = pp.getY(i) + 2.2, e = Math.pow(Math.abs(x) / 6, 3); pp.setXYZ(i, x, 5.2 - d * 0.72 + d * d * 0.06 + e * 0.8 * (d / 4.4), s * d); } rg.computeVertexNormals(); mesh(rg, roofM, H, [0, 0, -0.2]); }
+    mesh(new THREE.BoxGeometry(11, 0.35, 0.45), M('#3a3c42'), H, [0, 5.2, 0]); for (const sx of [-1, 1]) mesh(new THREE.BoxGeometry(0.5, 0.45, 0.5), M('#f4f0e8'), H, [sx * 5.5, 5.35, 0]);
+    mesh(new THREE.BoxGeometry(12, 0.1, 0.1), M('#f4f0e8'), H, [0, 3.95, 2.35]);
+    const sg = tx('hanokSign', 256, 64, (c, w, h) => { c.fillStyle = '#3a2416'; c.fillRect(0, 0, w, h); c.fillStyle = '#f2e2b8'; c.font = 'bold 34px serif'; c.textAlign = 'center'; c.fillText('카페 · CAFE', w / 2, 44); }, { clamp: true }); mesh(new THREE.PlaneGeometry(2.2, 0.55), new THREE.MeshStandardMaterial({ map: sg }), H, [0, 3.35, 2.12]);
+    for (const x of [-3, 3]) { const lp = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.5, 12), new THREE.MeshStandardMaterial({ color: '#f4e0c0', emissive: '#ffb060', emissiveIntensity: lit ? 1.4 : 0.25 }), H, [x, 3.1, 2.3]); if (lit) glow(H, [x, 3.1, 2.4], '#ffb060', 1.6, 0.6); }
+    // a low stone wall with a tiled cap, onggi jars, a red maple, a pine, a stone table
+    for (const [x, z, w, ry] of [[-8.5, -4, 9, Math.PI / 2], [8.5, -4, 9, Math.PI / 2]]) { const wl = group(root, [x, 0, z]); wl.rotation.y = ry; mesh(new THREE.BoxGeometry(w, 1.4, 0.5), new THREE.MeshStandardMaterial({ map: rep(batuT('#a89e8e'), w / 2, 0.7) }), wl, [0, 0.7, 0]); mesh(new THREE.BoxGeometry(w + 0.3, 0.12, 0.9), new THREE.MeshStandardMaterial({ map: rep(gentengT('#4a4c54'), w / 2, 0.5) }), wl, [0, 1.5, 0], [0.12, 0, 0]); }
+    for (let i = 0; i < 9; i++) { const s = 0.3 + r() * 0.25, x = 5.2 + (i % 3) * 0.75 + r() * 0.2, z = -6.4 + Math.floor(i / 3) * 0.75; const j = new THREE.SphereGeometry(s, 14, 10); j.scale(1, 1.25, 1); mesh(j, M('#5a3020', { roughness: 0.35 }), root, [x, s * 1.2, z]); mesh(new THREE.CylinderGeometry(s * 0.55, s * 0.55, 0.08, 14), M('#4a2818'), root, [x, s * 2.45, z]); }
+    const mp = pohon(root, -5.6, -6, 1.3, 'rindang', 33); mp.traverse(o => { if (o.isInstancedMesh && o.material?.color) { o.material = o.material.clone(); o.material.color.set('#d8402a'); } });
+    pohon(root, 6.8, -11, 1.8, 'pinus', 34); pohon(root, -7, -13, 2.2, 'rindang', 35);
+    const tb = group(root, [-2.6, 0, -4.4]); mesh(new THREE.CylinderGeometry(0.5, 0.4, 0.7, 14), new THREE.MeshStandardMaterial({ map: stoneTex(), color: '#a8a090' }), tb, [0, 0.35, 0]); cangkirTeh(tb, [0.1, 0.7, 0]); for (const a of [0, 2.1, 4.2]) mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.4, 10), new THREE.MeshStandardMaterial({ map: stoneTex(), color: '#a8a090' }), tb, [Math.cos(a) * 0.9, 0.2, Math.sin(a) * 0.9]);
+    jalanBatu(root, [[0, -6.2], [0, -3], [0.3, 0], [0, 5]], 1.2, { rows: 2, seed: 41, color: '#c8c0b0' });
+    for (let i = 0; i < 3; i++) bangunan(root, -14 + i * 14, -18, 0, { w: 10, d: 6, lantai: 1, fh: 3.2, col: '#ece6da', atap: 'pelana', atapCol: '#4a4c54', kusen: '#5a3a22', lit, seed: 120 + i });
+    kucing(root, 1.2, 0.95, -6.6, 0.4, '#d8d0c0'); warm([0, 2.5, -6.5], 4, 10);
+  } else if (kind === 'tokoroti') {   // a little Parisian bakery: green shopfront, gold sign, striped awning, iron balconies, bistro tables
+    ground(tx('cobble', 256, 256, (c, w, h) => { c.fillStyle = '#6a6460'; c.fillRect(0, 0, w, h); const rr = rng(5); for (let y = 0; y < h; y += 16) for (let x = (y / 16 % 2) * 10; x < w; x += 20) { const v = 120 + rr() * 50; c.fillStyle = `rgb(${v},${v - 6},${v - 14})`; c.beginPath(); c.ellipse(x + 9, y + 8, 9, 7, 0, 0, TAU); c.fill(); } }), [40, 24], [14, 9], [0, 0, -2]);
+    const shop = bangunan(root, 0, -7.8, 0, { w: 8, d: 6, lantai: 3, fh: 3.1, col: '#efe6d4', atap: 'limas', atapH: 2.4, atapCol: '#5e646c', kusen: '#f4f0e8', jendelaDaun: '#2f4a3c', potJendela: 1, bungaJendela: [['#ff4a6a', '#ff8aa8']], toko: 'toko', tokoCol: '#1f3d30', papan: 'BOULANGERIE', kanopi: ['#1f3d30', '#f4efe4'], balkon: [1, 2], balkonW: 6, bungaBalkon: [['#ff4a6a', '#ffffff']], pintuX: 2.9, cerobong: true, lit, seed: 51 });
+    const disp = group(shop, [-1.3, 0, 3.4]); mesh(new THREE.BoxGeometry(4.6, 0.9, 0.5), M('#1f3d30'), disp, [0, 0.45, 0]); for (let i = 0; i < 12; i++) (i % 3 ? roti : croissant)(disp, [-2 + i * 0.36, 0.92, (i % 2) * 0.12 - 0.06], i % 3 ? 1.3 : i);
+    for (let i = 0; i < 2; i++) bangunan(root, (i ? 1 : -1) * 8.6, -8.2, 0, { w: 9, d: 6, lantai: 4, fh: 3, col: ['#e4dccc', '#d8cbb4'][i], atap: 'limas', atapH: 2, atapCol: '#5e646c', kusen: '#f4f0e8', jendelaDaun: ['#5a6a7a', '#7a4a3a'][i], balkon: [1, 2, 3], balkonW: 7, lit, seed: 60 + i });
+    mejaKafe(root, -2.6, -3.4, '#c8b88a', 2, 3); mejaKafe(root, 2.4, -3.6, '#c8b88a', 2, 4);
+    sepeda(root, 4.4, -4.6, 0.25, '#c8d8c8'); const bk = group(root, [4.95, 0.95, -4.75]); mesh(new THREE.BoxGeometry(0.4, 0.25, 0.3), M('#a8804a', { roughness: 0.9 }), bk); bunga(bk, { n: 30, at: (rr) => [(rr() - 0.5) * 0.35, 0.15 + rr() * 0.12, (rr() - 0.5) * 0.25], jenis: 'kecil', warna: ['#ff6a8a', '#ffffff', '#ffd14a'], stem: false, seed: 5 });
+    for (const x of [-5.6, 5.8]) { const lp = group(root, [x, 0, -4.4]); mesh(new THREE.CylinderGeometry(0.07, 0.12, 3.6, 10), M('#1a1e1c', { metalness: 0.6, roughness: 0.4 }), lp, [0, 1.8, 0]); mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.5, 6), new THREE.MeshStandardMaterial({ color: '#fff0c8', emissive: '#ffc860', emissiveIntensity: lit ? 1.6 : 0.2, transparent: true, opacity: 0.9 }), lp, [0, 3.85, 0]); mesh(new THREE.ConeGeometry(0.3, 0.3, 6), M('#1a1e1c', { metalness: 0.6 }), lp, [0, 4.25, 0]); if (lit) glow(lp, [0, 3.85, 0], '#ffc860', 2, 0.7); }
+    papanKapur(root, -4.4, -4.5, 0.2, ['Croissant', 'Baguette', 'Pain au', 'chocolat']);
+    for (let i = 0; i < 4; i++) pot(root, -3.8 + i * 0.5, 0, -4.7, 0.9, '#b8603a', i % 2 ? ['#ff4a6a', '#ffffff'] : ['#ffd14a'], i + 70);
+    pohon(root, -8, -3, 1.4, 'rindang', 61); kucing(root, 0.9, 0, -4.4, 0.6, '#3a3a3a');
+    for (let i = 0; i < 4; i++) bangunan(root, -18 + i * 12, -24, 0, { w: 10, d: 6, lantai: 5, fh: 3, col: '#e0d8c8', atap: 'limas', atapH: 2, atapCol: '#5e646c', lit, seed: 140 + i });
+    warm([0, 2.5, -4], 4, 10);
+  } else if (kind === 'rakit') {   // a building assembled from the story's words
+    const o = cfg.rakit || {}, J = o.jenis || 'rumah', A = o.alam || 'taman', F = Math.max(1, Math.min(5, o.lantai || 2));
+    // surroundings first
+    if (A === 'kota') { ground(pavingT('#b8b0a4'), [60, 30], [20, 10], [0, 0, -4]); for (let i = 0; i < 2; i++) bangunan(root, (i ? 1 : -1) * 10.5, -9, 0, { w: 9, d: 6, lantai: 3 + i, col: ['#e4dccc', '#d8c8b4'][i], atap: 'datar', kusen: '#4a4a4a', toko: 'toko', tokoCol: ['#3a5a7a', '#7a3a3a'][i], lit, seed: 200 + i }); tiangListrik(root, -6, -4.2, 9); kabel(root, [-6, 8.4, -4.2], [16, 8, -4.6], 1); }
+    else if (A === 'salju') { const sn = tx('saljuT', 128, 128, (c, w, h) => { c.fillStyle = '#f2f6fc'; c.fillRect(0, 0, w, h); const rr = rng(3); for (let i = 0; i < 400; i++) { c.fillStyle = rr() < 0.5 ? 'rgba(200,214,235,.5)' : 'rgba(255,255,255,.9)'; c.fillRect(rr() * w, rr() * h, 2, 2); } }); ground(sn, [200, 200], [60, 60], [0, -0.01, 0]); } else lawn(root, 160, A === 'laut' ? '#e8dcc0' : '#c8e0b0');
+    if (A === 'laut') sea(-0.8, -15, '#2ab0c8');
+    if (A === 'danau' || A === 'sungai') { const wg = A === 'danau' ? new THREE.CircleGeometry(14, 40) : new THREE.PlaneGeometry(90, 5, 30, 2); wg.rotateX(-Math.PI / 2); dyn.push(air(root, wg, { color: '#3a9ab8', opacity: 0.92, y: 0.03, rep: 12, flow: 0.3, clear: true })); root.children[root.children.length - 1].position.set(A === 'danau' ? 15 : 0, 0.03, A === 'danau' ? -6 : 4.5); }
+    if (A === 'gunung' || A === 'salju' || A === 'danau') gunung(root, 120, A === 'salju' ? 30 : 22, A === 'salju' ? '#c8d4e4' : '#6a8090', 7);
+    if (A === 'hutan' || A === 'salju' || A === 'gunung') fill(40, 10, 38, (x, z, i) => { if (z - 6 > -4 && Math.abs(x) < 18) return; pohon(root, x, z - 6, 1.4 + r() * 0.8, i % 3 ? 'pinus' : 'cemara', i + 300); });
+    if (A === 'sawah') for (let k = 0; k < 5; k++) mesh(new THREE.BoxGeometry(80, 1, 8), M(k % 2 ? '#9ac860' : '#88b850'), root, [0, k * 1 - 0.6, -24 - k * 8]);
+    if (A === 'laut') for (const [x, z] of [[-9, -6], [9, -5], [-12, 0]]) pohon(root, x, z, 1.2, 'rindang', Math.round(x + 400));
+    if (A === 'taman' || A === 'sungai' || A === 'danau') fill(16, 12, 34, (x, z, i) => z - 4 > -4 && Math.abs(x) < 18 ? 0 : pohon(root, x, z - 4, 1.2 + r() * 0.7, i % 4 ? 'rindang' : 'sakura', i + 320));
+    // the building
+    const wood = o.bahan === 'kayu', col = o.warna || (wood ? '#c8a078' : o.bahan === 'kaca' ? '#d8e8ee' : J === 'kafe' ? '#f2e6d0' : '#f4efe6');
+    const W = J === 'menara' ? 4.2 : J === 'pondok' ? 5.5 : J === 'vila' || J === 'penginapan' ? 9 : 7.5, shop = J === 'kafe' || J === 'toko' || J === 'perpustakaan' || J === 'studio';
+    const sign = o.nama || { kafe: 'KAFE', toko: 'TOKO', perpustakaan: 'PERPUSTAKAAN', studio: 'STUDIO', penginapan: 'PENGINAPAN' }[J] || '';
+    const awn = o.kanopi ? [o.warna && o.warnaNama !== 'putih' ? o.warna : '#3a6a5a', '#f4efe4'] : null;
+    const bopt = { w: W, d: J === 'menara' ? 4.2 : 5.5, lantai: J === 'pondok' ? 1 : F, fh: 3, col, dinding: o.bahan === 'batu' ? 'batu' : o.bahan === 'bata' ? 'bata' : undefined, timber: wood ? '#5a3a24' : undefined, alas: o.bahan === 'batu' && F > 1 ? 3 : undefined,
+      atap: o.atap === 'jerami' ? 'pelana' : o.atap, atapH: o.atap === 'runcing' ? 4.5 : undefined, atapCol: o.atap === 'jerami' ? '#a8864e' : o.atapCol, kusen: wood ? '#5a3a24' : '#f4f0e8', jendelaDaun: o.warna ? undefined : '#5a7a6a', potJendela: o.bunga ? 1 : 0, bungaJendela: o.bunga ? [['#ff6a8a', '#ffffff']] : undefined,
+      toko: shop ? (J === 'perpustakaan' || o.isi === 'buku' ? 'buku' : 'toko') : undefined, tokoCol: '#2f4a3c', papan: shop || J === 'penginapan' ? sign : undefined, kanopi: awn, isiJendela: J === 'perpustakaan' ? 'buku' : undefined,
+      balkon: o.balkon && F > 1 ? Array.from({ length: F - 1 }, (_, i) => i + 1) : undefined, balkonW: W * 0.55, balkonKayu: wood, bungaBalkon: o.bunga ? [['#ff6a8a', '#ffffff', '#ffd14a']] : undefined,
+      tangga: o.tangga && F > 1 ? 1 : 0, rambat: o.rambat ? 14 : 0, bungaRambat: o.rambat && o.bunga ? [['#c8a0ff', '#ffffff']] : undefined, cerobong: o.cerobong, pintuX: shop ? W / 2 - 1 : 0, lit, seed: 500 + J.length };
+    bangunan(root, 0, -9, 0, bopt);
+    if (A === 'laut' || A === 'danau') { const dk = group(root, [0, 0, -5.2]); mesh(new THREE.BoxGeometry(W + 2, 0.15, 2.4), new THREE.MeshStandardMaterial({ map: rep(kayuT('#9a7a5a'), 3, 1) }), dk, [0, 0.08, 0]); }
+    // the extras the story asked for
+    if (o.meja) { mejaKafe(root, -2.6, -4.2, o.warna || '#f2d14a', 2, 1); mejaKafe(root, 2.6, -4.4, o.warna || '#f2d14a', 2, 2); }
+    if (shop || J === 'kafe') papanKapur(root, -W / 2 + 0.2, -5.6, 0.25, sign ? [sign.slice(0, 12), 'Selamat', 'datang'] : ['Selamat', 'datang']);
+    if (o.bunga) { petakBunga(root, -5.5, -5, 2.5, 1.6, ['kecil', 'peony'], { seed: 7, dens: 45, soil: true, warna: [['#ff8ab8', '#ffffff'], ['#ff6a8a']] }); petakBunga(root, 5.5, -5, 2.5, 1.6, ['daisy', 'lupin'], { seed: 8, dens: 45, soil: true, warna: [['#ffffff', '#f2d14a'], ['#9a7ae8']] }); for (let i = 0; i < 5; i++) pot(root, -W / 2 + 0.6 + i * (W - 1.2) / 4, 0, -6.1, 1, ['#c8703a', '#e8e0d0'][i % 2], ['#ff6a8a', '#ffffff'], i + 3); }
+    if (o.pagar) { for (let x = -8; x <= 8; x += 0.5) { if (Math.abs(x) < 1) continue; mesh(new THREE.BoxGeometry(0.08, 0.9, 0.06), M(wood ? '#8a6a4a' : '#f4f0e8'), root, [x, 0.45, -3.4]); } for (const y of [0.3, 0.7]) mesh(new THREE.BoxGeometry(16, 0.06, 0.05), M(wood ? '#8a6a4a' : '#f4f0e8'), root, [0, y, -3.45]); }
+    if (o.lampu) for (let i = 0; i < 16; i++) { const u = i / 15, x = -W / 2 - 1 + u * (W + 2), y = 3.4 - Math.sin(u * Math.PI) * 0.6; mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshStandardMaterial({ color: '#fff0c0', emissive: '#ffc860', emissiveIntensity: lit ? 2 : 0.5 }), root, [x, y, -5.5]); if (lit && i % 3 === 0) glow(root, [x, y, -5.5], '#ffc860', 0.9, 0.5); }
+    if (o.kolam) { const wg = new THREE.PlaneGeometry(5, 2.6, 20, 10); wg.rotateX(-Math.PI / 2); dyn.push(air(root, wg, { color: '#2ac8e0', opacity: 0.9, y: 0.04, rep: 4, flow: 0.25, clear: true })); root.children[root.children.length - 1].position.set(5.5, 0.04, -1.5); mesh(new THREE.BoxGeometry(5.4, 0.12, 3), new THREE.MeshStandardMaterial({ map: rep(batuT('#d8d0c0'), 2, 1) }), root, [5.5, -0.02, -1.5]); }
+    if (o.sepeda) sepeda(root, 3.6, -5.4, -0.3, o.warna || '#c8e0d0');
+    if (o.kucing) kucing(root, 1.4, 0, -5.4, 0.5, '#e8a060');
+    if (J === 'menara' || F >= 3) pohon(root, -6.5, -9, 1.6, 'rindang', 601);
+    grass(A === 'kota' || A === 'laut' || A === 'salju' ? 0 : 6000, 12, (x, z) => z < -5.6 && Math.abs(x) < W / 2 + 1 || A === 'danau' && Math.hypot(x - 15, z + 6) < 14.5 || A === 'sungai' && Math.abs(z - 4.5) < 3); kupu(root, dyn, A === 'salju' ? 0 : 3, 0, -2, 5);
+    warm([0, 2.5, -6], 4, 10);
   } else {   // rumahdermaga: a house on stilts over the water
     sea(-1.2, 14, '#2ac0b8');
     const deck = group(root, [0, 0, 0]); const dw = new THREE.MeshStandardMaterial({ map: rep(kayuT('#9a8068'), 3, 1), roughness: 0.9 });

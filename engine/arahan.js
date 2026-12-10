@@ -24,18 +24,24 @@ export const BENTUK = {
     label: 'Presenter ke kamera', ket: 'Satu tokoh bicara langsung ke penonton, seperti kreator konten.',
     aturan: `BENTUK: PRESENTER. Tokoh utama bicara LANGSUNG ke penonton/kamera seperti kreator konten atau guru: hook kuat di kalimat pertama, poin-poin jelas, contoh nyata, ajakan di akhir. Tokoh lain hanya muncul untuk memperagakan, hampir tidak bicara. Jangan jadikan obrolan dua orang.`,
   },
+  kata: {
+    label: 'Kata-kata (tanpa dialog)', ket: 'Hanya untaian kata: galau, renungan, inspirasi, kata bijak, motivasi. Tokoh memperagakan tanpa bicara.',
+    aturan: `BENTUK: STORY KATA-KATA. Video berisi untaian kata-kata (quote) yang menyentuh, seperti video galau, renungan, inspirasi, kata-kata bijak, atau motivasi. SEMUA kalimat milik "Narator" (tulisan di layar/suara hati), TIDAK ADA dialog dan tokoh TIDAK PERNAH bicara. Kalimat pendek, puitis, dan bermakna (5–14 kata), satu gagasan per kalimat, mengalir dari pembuka yang menyentuh, isi, sampai penutup yang membekas. Tokoh hanya MEMPERAGAKAN perasaan kata-kata itu dengan ekspresi dan gerak pelan (berjalan sendiri, menatap langit, duduk termenung, menghela napas, tersenyum kecil, menunduk, memeluk diri, menatap hujan/laut/senja). Pilih lokasi yang sunyi dan berperasaan (tepi pantai, taman sore, jalan basah, jendela kamar, rooftop malam, bukit, danau), waktu senja/sore/malam, suasana gerimis/hujan/kabut/bintang bila cocok, musik sendu/lofi/epik sesuai isi.`,
+  },
   berita: {
     label: 'Berita', ket: 'Pembawa berita membuka, reporter/saksi di lokasi, narasi fakta.',
     aturan: `BENTUK: BERITA. Tokoh utama adalah pembawa berita yang membuka dengan judul berita ke kamera. Lalu narasi reporter ("Narator") menjelaskan fakta (apa, siapa, di mana, kapan, mengapa) sementara tokoh memerankan kejadiannya, diselingi 1–2 kutipan singkat saksi/narasumber. Nada netral dan padat, ditutup ringkasan.`,
   },
 };
 // mode (website "Mode video") and story type → the most fitting bentuk
-const MODE_BENTUK = { pov: 'campur', storytelling: 'campur', shortfilm: 'dialog', sinematik: 'campur', drama: 'dialog', berita: 'berita', ilustrasi: 'narasi', kontenai: 'presenter', diy: 'narasi' };
+const MODE_BENTUK = { katakata: 'kata', pov: 'campur', storytelling: 'campur', shortfilm: 'dialog', sinematik: 'campur', drama: 'dialog', berita: 'berita', ilustrasi: 'narasi', kontenai: 'presenter', diy: 'narasi' };
+const JENIS_KATA = /galau|renungan|kata.?kata|kata bijak|quotes?|puisi|motivasi singkat/i;
 const JENIS_NARASI = /edukasi|tips|kesehatan|parenting|sejarah|iklan|motivasi|inspiratif|religi|islami|kuliner|traveling|bisnis|usaha/i;
 const JENIS_CAMPUR = /dongeng|fabel|masalah|misteri|petualangan/i;
 const JENIS_DIALOG = /komedi|romantis|drama|prank|sekolah|kampus|kantor|persahabatan|aksi|superhero|sci-fi|kriminal|thriller|horor|musikal|olahraga|sindiran|rumah tangga/i;
 export function bentukOf(mode, jenis, gaya) {
   if (MODE_BENTUK[mode]) return MODE_BENTUK[mode];
+  if (JENIS_KATA.test(jenis || '')) return 'kata';
   const kat = katOf(gaya);
   if (kat && ARAH[kat]?.bentuk && !JENIS_DIALOG.test(jenis || '')) return ARAH[kat].bentuk;
   if (JENIS_NARASI.test(jenis || '')) return 'narasi';

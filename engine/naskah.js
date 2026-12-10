@@ -1,6 +1,7 @@
 import { HANTU, hantuOf } from './hantu-data.js';
 import { FANTASI_LOKASI, FANTASI_KATA } from './fantasi-data.js';
 import { RUMAH_LOKASI, RUMAH_KATA } from './rumah-data.js';
+import { RAKIT_LOKASI, RAKIT_KATA, rakitWorthy, parseRakit } from './rakit-data.js';
 export { HANTU };
 // naskah.js — one story script -> timed scenes -> motion-3D aan engine scripts, plus voice text and audio split
 export const MOODS = ['neutral', 'happy', 'laugh', 'surprised', 'sad', 'angry', 'thinking', 'shy', 'awe', 'determined', 'worried', 'smirk', 'sleepy', 'love', 'confused', 'scared', 'proud', 'disgust', 'cry', 'excited', 'bored'];
@@ -214,7 +215,7 @@ export const LOKASI = {
   masjiddalam: { label: 'Dalam masjid', set: 'masjiddalam', sit: true, isi: 'ruang dalam masjid: karpet hijau bermotif sajadah, mihrab, mimbar kayu, jendela tinggi, lampu gantung emas' },
   halte: { label: 'Halte bus', set: 'halte', sit: false, isi: 'halte beratap biru dengan bangku, rambu BUS HALTE, jalan raya, bus kuning yang datang dan pergi, mobil lewat, pohon, gedung' },
   ...FANTASI_LOKASI,
-  ...RUMAH_LOKASI,
+  ...RUMAH_LOKASI, ...RAKIT_LOKASI,
 };
 export const PROP_LIST = { bunga: 'vas bunga', kue: 'kue ulang tahun dengan lilin', balon: 'balon warna-warni', gitar: 'gitar', laptop: 'laptop', buku: 'tumpukan buku', sepeda: 'sepeda', payung: 'payung', kado: 'kotak kado', belanja: 'tas belanja', bola: 'bola', koper: 'koper', kucing: 'kucing', anjing: 'anjing', sandal: 'sandal', tanaman: 'tanaman pot', lampu: 'lampu berdiri', meja: 'meja kecil dengan cangkir', lilin: 'lilin menyala', api_unggun: 'api unggun', tenda: 'tenda', piano: 'piano', kipas: 'kipas angin berputar', akuarium: 'akuarium ikan', kardus: 'tumpukan kardus pindahan', motor: 'motor', gerobak: 'gerobak jualan', boneka: 'boneka beruang', tv: 'televisi', lampion: 'lampion merah', angkot: 'angkot Padang yang mencolok', sate_padang: 'gerobak Sate Padang berasap', mobil: 'mobil (darat)', taksi: 'taksi (darat)', pickup: 'mobil pickup (darat)', ambulans: 'ambulans dengan sirene (darat)', bus: 'bus (darat)', truk: 'truk (darat)', becak: 'becak (darat)', kereta: 'kereta api (darat, cocok di stasiun)', perahu: 'perahu kayu (laut)', speedboat: 'speedboat (laut)', jetski: 'jetski (laut)', ferry: 'kapal ferry (laut)', pinisi: 'kapal pinisi (laut)', gedung_kaca: 'gedung pencakar langit kaca (latar)', apartemen: 'gedung apartemen dengan balkon (latar)', rumah_genteng: 'rumah bergenteng merah dengan pagar (latar)', masjid_kubah: 'masjid berkubah hijau dengan menara (latar)', menara_air: 'menara air (latar)', sekolah: 'gedung sekolah dengan bendera (latar)', pabrik: 'pabrik dengan cerobong berasap (latar)', burung: 'kawanan burung terbang (langit)', layangan: 'layang-layang di langit', awan: 'awan bergerak (langit)', kupu: 'kupu-kupu beterbangan', ayam: 'ayam mematuk (darat)', kambing: 'kambing (darat)', sapi: 'sapi (darat)', monyet: 'monyet melompat (darat)', kuda: 'kuda (darat)', bebek: 'bebek berenang (air)', ikan: 'ikan melompat (air)', lumba: 'lumba-lumba melompat (laut)', penyu: 'penyu (pantai/laut)', kapal_layar: 'kapal layar (laut)', transpadang: 'bus kota Trans Padang (darat, transportasi umum Padang)', bendi: 'bendi/kereta kuda tradisional (darat)', kasir: 'meja kasir dengan mesin kasir', etalase: 'etalase kaca berisi dagangan', tong_sampah: 'tong sampah organik/anorganik', lampu_lalu_lintas: 'lampu lalu lintas yang berganti warna', bendera: 'bendera merah putih berkibar', tikar: 'tikar piknik dengan bekal', kursi_roda: 'kursi roda', tabung_gas: 'tabung gas melon', papan_tulis: 'papan tulis putih', rak_buku: 'rak buku penuh buku', kulkas: 'kulkas', pesawat: 'pesawat terbang melintas (udara)', helikopter: 'helikopter melayang (udara)', balon_udara: 'balon udara (udara)', drone: 'drone (udara)', hantu: 'hantu kain putih melayang (horor, lucu-seram)', pocong: 'pocong kartun melompat-lompat (horor)', kuntilanak: 'kuntilanak berbaju putih rambut panjang melayang (horor)', nisan: 'batu nisan', pohon_mati: 'pohon mati tanpa daun (horor)', peti_mati: 'peti mati kayu', labu: 'labu menyala (horor)', jaring_laba: 'sarang laba-laba besar dengan laba-laba', kelelawar: 'kawanan kelelawar terbang berputar (langit malam)', gagak: 'burung gagak bermata merah', boneka_seram: 'boneka seram yang kepalanya menoleh sendiri', lentera: 'lentera menyala', rantai: 'rantai bergantung bergoyang', tengkorak: 'tengkorak', sumur: 'sumur tua', bianglala: 'bianglala berputar penuh lampu (latar)', ring_light: 'ring light konten kreator', kamera_tripod: 'kamera di tripod', mobil_polisi: 'mobil polisi dengan sirene berkedip', mobil_damkar: 'mobil pemadam kebakaran', meja_operasi: 'meja operasi dengan lampu', dumbel: 'dumbel', papan_skor: 'papan skor pertandingan' };
 export const SUASANA = { horor: 'horor: sangat gelap, kabut tebal, lampu berkedip, arwah putih samar melintas (cocok malam)', horor_merah: 'horor bulan merah: langit dan kabut kemerahan, bulan merah besar (malam)', mencekam: 'mencekam: redup kebiruan, angin dingin, daun kering beterbangan', cerah: 'cerah biasa', mendung: 'mendung, cahaya redup', gerimis: 'gerimis', hujan: 'hujan', badai: 'badai dengan petir sesekali', kabut: 'berkabut', salju: 'salju turun (fantasi)', daun: 'daun berguguran', kelopak: 'kelopak bunga berjatuhan', kunang: 'kunang-kunang (cocok malam)', pesta: 'lampu hias dan bendera pesta', romantis: 'cahaya merah muda lembut', seram: 'gelap, kabut, cahaya kehijauan', pelangi: 'pelangi di langit (luar ruangan)', bintang: 'langit penuh bintang dan bintang jatuh (malam)', gelembung: 'gelembung sabun beterbangan', debu: 'udara berdebu kecokelatan', emas: 'cahaya keemasan hangat (golden hour)', mistis: 'kabut ungu dan cahaya ajaib' };
@@ -268,7 +269,7 @@ function lineOf(l) {
 // where a scene happens, read from its own words (used when the AI gave no place, or kept a street for a scene
 // that clearly happens elsewhere)
 const SPOT_WORDS = [
-  ...RUMAH_KATA, ...FANTASI_KATA,
+  ...RUMAH_KATA, ...RAKIT_KATA, ...FANTASI_KATA,
   [/kebun bunga|taman bunga|bunga-bunga|tulip|mawar|gazebo|petak bunga/, 'kebunbunga'], [/ayunan|sakura|pohon (besar )?berbunga|kupu-kupu/, 'ayunan'],
   [/hutan(?! (gelap|angker|seram))|pepohonan|rimba/, 'hutan'], [/sungai|tepi kali|\bkali\b|aliran air|arus air/, 'tepisungai'], [/kolam|danau|bebek|angsa|telaga/, 'kolam'],
   [/bukit|padang rumput|ladang bunga|pegunungan|lereng|perbukitan/, 'padangbunga'], [/pantai|laut|ombak|pasir/, 'pantai'], [/sawah|petani|padi/, 'sawah'],
@@ -278,7 +279,13 @@ const SPOT_WORDS = [
   [/kemah|api unggun|tenda/, 'kemah'], [/masjid|salat|sholat|mengaji/, 'masjiddalam'], [/mal\b|mall|belanja baju/, 'mallindoor'], [/warung|makan siang/, 'warung'],
   [/bioskop|nonton film/, 'bioskop'], [/kolam renang|berenang/, 'kolamrenang'], [/gym|fitness/, 'gym'], [/rumah|ruang tamu/, 'rumah'], [/taman/, 'taman'],
 ];
-export function spotGuess(txt) { const t = String(txt || '').toLowerCase(); for (const [re, k] of SPOT_WORDS) if (re.test(t) && LOKASI[k]) return k; return closestSpot(t); }
+export function spotGuess(txt) {
+  const t = String(txt || '').toLowerCase(), trig = SPOT_WORDS.find(([re, k]) => re.test(t) && LOKASI[k])?.[1] || '', sc = rakitWorthy(t);
+  // a building described in detail that no place has is assembled from the words; a named charming building keeps its place
+  if (sc >= 3 && !RAKIT_LOKASI[trig]) return 'rakit';
+  if (sc >= 2 && !RAKIT_LOKASI[trig] && !RUMAH_LOKASI[trig] && !FANTASI_LOKASI[trig]) return 'rakit';
+  return trig || closestSpot(t);
+}   // a building described in detail that no place has: assemble it
 // no trigger word matched: pick the place whose description shares the most scene words with the story (a story about
 // "jendela kayu, bunga, sungai kecil dan jembatan" lands at the white cottage, not in a city street)
 const STOP = new Set('yang dan di ke dari dengan untuk itu ini ada akan juga atau pada sudah belum saja lagi tidak bukan kami kita kamu aku saya dia mereka sangat sekali seperti dalam luar atas bawah oleh para satu dua tiga kecil besar'.split(' '));
@@ -334,9 +341,10 @@ export function normalize(n) {
       return out;
     });
     const txt = raw.map(l => String(l.text)).join(' ').toLowerCase() + ' ' + String(s.ringkasan || '').toLowerCase();
+    const spot = (() => { const own = spotGuess(txt), k = LOKASI[s.spot] ? s.spot : LOKASI[s.lokasi] ? s.lokasi : ''; return !k ? own || 'taman' : /^jalan-/.test(k) && own && !/jalan|trotoar|kota|toko|zebra/.test(txt) ? own : k; })();
     return {
       judul: s.judul || `Adegan ${i + 1}`,
-      spot: (() => { const own = spotGuess(txt), k = LOKASI[s.spot] ? s.spot : LOKASI[s.lokasi] ? s.lokasi : ''; return !k ? own || 'taman' : /^jalan-/.test(k) && own && !/jalan|trotoar|kota|toko|zebra/.test(txt) ? own : k; })(),
+      spot, ...(spot === 'rakit' ? { rakit: s.rakit && typeof s.rakit === 'object' ? s.rakit : parseRakit(txt + ' ' + String(s.lokasiDesc || s.tempat || '').toLowerCase()) } : {}),
       pose: POSE[s.pose] ? s.pose : 'berdiri',
       suasana: SUASANA[s.suasana] && s.suasana !== 'cerah' ? s.suasana : /badai/.test(txt) ? 'badai' : /kehujanan|hujan deras|hujannya/.test(txt) ? 'hujan' : /gerimis/.test(txt) ? 'gerimis' : 'cerah',
       naik: NAIK[s.naik] ? s.naik : (lines.find(l => l._naik)?._naik || ''),
@@ -434,7 +442,8 @@ export const lineCount = (n) => n.scenes.reduce((a, s) => a + s.lines.length, 0)
 // ---------- timing ----------
 export function estimateTiming(n) {
   const out = []; let t = 0;
-  n.scenes.forEach((s, si) => { if (si) t += 1.2; s.lines.forEach(l => { const d = estDur(l.text); out.push({ t: r2(t), dur: r2(d) }); t += d + 0.45; }); });
+  const K = n.kata;   // story kata-kata: words stay on screen long enough to be read and felt
+  n.scenes.forEach((s, si) => { if (si) t += K ? 1.8 : 1.2; s.lines.forEach(l => { const d = K ? Math.min(12, estDur(l.text) * 1.5 + 1.2) : estDur(l.text); out.push({ t: r2(t), dur: r2(d) }); t += d + (K ? 1.0 : 0.45); }); });
   return out;
 }
 
@@ -813,7 +822,7 @@ export function compileScene(n, s, si, lines, D, castSpecs) {
   const lip = { lines: lines.filter(l => !l.vo).map(l => ({ who: l.who, t: l.t, dur: l.dur, env: l.env || synthEnv(l.text, l.dur), gesture: sit ? 0.45 : 0.7 })) };
   const world = city
     ? { set: 'city', time: s.waktu, curbZ: 30, extras: 3, props: [{ type: 'kiosk', pos: [1.75, 0, 9], label: 'KOPI' }, { type: 'cat', pos: [0.75, 0, 11.6], yaw: -150 }, { type: 'bench', pos: [-2, 0, 13], yaw: 90 }] }
-    : { set: L.set, time: s.waktu, seats: sit ? P : [] };
+    : { set: L.set, time: s.waktu, seats: sit ? P : [], ...(s.rakit ? { rakit: s.rakit } : {}) };
   world.pair = two ? P : [P[0]]; world.sceneProps = (s.props || []).filter(x => !(hantu && ['hantu', 'pocong', 'kuntilanak'].includes(x)));
   if (hantu) world.hantu = hantu;
   const C = two ? [(P[0][0] + P[1][0]) / 2, (P[0][2] + P[1][2]) / 2] : [P[0][0], P[0][2]];

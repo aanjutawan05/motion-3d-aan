@@ -146,3 +146,51 @@ export function tahuGoreng(parent, pos, n = 6) { const g = group(parent, pos); c
 export function roti(parent, pos, s = 1) { const g = group(parent, pos); const geo = new THREE.SphereGeometry(0.06, 18, 12); geo.scale(1.6, 0.75, 1); const p = geo.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.03) p.setY(i, p.getY(i) + Math.sin(p.getX(i) * 60) * 0.004); geo.computeVertexNormals(); mesh(geo, matMasakan('roti', { rep: 1 }), g, [0, 0.03, 0], [0, 0, 0], [s, s, s]); return g; }
 export function jagungBakar(parent, pos, rot = [0, 0, 0]) { const g = group(parent, pos); g.rotation.set(...rot); mesh(new THREE.CapsuleGeometry(0.03, 0.16, 6, 14), matMasakan('jagung', { rep: 1, bump: 2 }), g, [0, 0, 0], [0, 0, Math.PI / 2]); mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.14, 4), TUSUK_M, g, [0.15, 0, 0], [0, 0, Math.PI / 2]); return g; }
 export function gulali(parent, pos) { const g = group(parent, pos); mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.3, 4), TUSUK_M, g, [0, 0.15, 0]); const geo = lumpy(0.1, 0.14, 5); geo.scale(1, 1.15, 1); mesh(geo, matMasakan('gulali', { bump: 2 }), g, [0, 0.38, 0]); return g; }
+
+// --- Padang dishes, noodles, cakes and pastries for the restaurant, kitchen, cafe and bakery ---
+const LAUK_T = {
+  rendang: ['#4a2210', '#6a3418', '#2a1208'], gulai: ['#e8a83a', '#f2c45a', '#c8802a'], balado: ['#c8281a', '#e8482a', '#8a1a10'],
+  daunubi: ['#2a5a1a', '#3e7a2a', '#1a4012'], ayampop: ['#f0dcc0', '#e8c8a0', '#fff0dc'], dendeng: ['#3a1a10', '#5a2a18', '#8a3a20'],
+  krim: ['#fff4ec', '#ffe8f0', '#f8dce4'], cokelat: ['#4a2818', '#5a3020', '#2a1408'], kuahmerah: ['#b8301a', '#d8482a', '#f07a3a'],
+};
+function lukTex(kind) {
+  const [a, b, c] = LAUK_T[kind]; const rr = rng(kind.length * 5);
+  return texPair('l:' + kind, 128, 128, (g, bm, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h); dots(g, w, h, 300, () => (rr() < 0.5 ? b : c), 1, 6, rr); dots(g, w, h, 80, 'rgba(255,240,200,0.25)', 0.5, 1.5, rr); dots(bm, w, h, 500, () => (rr() < 0.5 ? '#555' : '#bbb'), 1, 5, rr); });
+}
+export function matLauk(kind) { const k = 'ml:' + kind; if (MATS.has(k)) return MATS.get(k); const t = lukTex(kind); const m = new THREE.MeshStandardMaterial({ map: t.map, bumpMap: t.bump, bumpScale: 1.5, roughness: kind === 'gulai' || kind === 'balado' || kind === 'kuahmerah' ? 0.25 : 0.6 }); MATS.set(k, m); return m; }
+// a plate (or a stack of small plates) piled with one Padang dish
+export function laukPiring(parent, pos, kind, r = 0.13, seed = 1) {
+  const g = group(parent, pos), rr = rng(seed * 13 + kind.length); piring(g, [0, 0, 0], r); const m = matLauk(kind);
+  if (kind === 'gulai' || kind === 'balado') mesh(new THREE.CircleGeometry(r * 0.78, 24), m, g, [0, 0.014, 0], [-Math.PI / 2, 0, 0], [1, 1, 1], false);
+  const n = kind === 'daunubi' ? 1 : 6 + Math.floor(rr() * 3);
+  if (kind === 'daunubi') mesh(gundukan(r * 0.6, r * 0.35, seed), m, g, [0, 0.012, 0]);
+  else for (let i = 0; i < n; i++) { const a = i / n * TAU + rr(), d = rr() * r * 0.45, s = r * (kind === 'dendeng' ? 0.28 : 0.2) * (0.8 + rr() * 0.4); const c = mesh(lumpy(1, 0.25, i + seed), kind === 'balado' && i % 2 ? M_TELUR : m, g, [Math.cos(a) * d, 0.02 + s * 0.4 + (i > 4 ? s * 0.6 : 0), Math.sin(a) * d], [rr() * 3, rr() * 3, 0], [s, s * (kind === 'dendeng' ? 0.25 : 0.7), s * 0.9]); c.castShadow = true; }
+  return g;
+}
+const M_TELUR = new THREE.MeshStandardMaterial({ color: '#f4ece0', roughness: 0.35 });
+// noodles in a spicy red broth
+export function mangkukMie(parent, pos, r = 0.11, seed = 4) {
+  const g = mangkukBakso(parent, pos, r, seed); const broth = g.children.find(c => c.material && c.material.transmission !== undefined && c.geometry.type === 'CircleGeometry'); if (broth) broth.material = new THREE.MeshPhysicalMaterial({ color: '#c8401a', roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.92 });
+  return g;
+}
+// a fruit bowl: real fruit shapes and skins
+export function mangkukBuah(parent, pos, r = 0.16, seed = 2) {
+  const g = group(parent, pos), rr = rng(seed); const pts = [[0, 0], [r * 0.4, 0], [r * 0.9, r * 0.35], [r, r * 0.45], [r * 0.95, r * 0.46], [r * 0.85, r * 0.37], [r * 0.38, r * 0.06], [0, r * 0.06]].map(([a, b]) => new THREE.Vector2(a, b)); mesh(new THREE.LatheGeometry(pts, 28), new THREE.MeshStandardMaterial({ color: '#e8dcc8', roughness: 0.3 }), g);
+  const kinds = [['apel', '#c8281a'], ['jeruk', '#f08a1c'], ['apel', '#9ac03a'], ['jeruk', '#f2a82a'], ['tomat', '#d83a2a']];
+  for (let i = 0; i < 7; i++) { const [k, c] = kinds[i % kinds.length], a = i / 6 * TAU, d = i < 6 ? r * 0.5 : 0; buah(g, k, c, [Math.cos(a) * d, r * 0.38 + (i < 6 ? 0 : r * 0.3), Math.sin(a) * d], r * 0.3, [rr(), rr() * 3, rr()]); }
+  const bn = group(g, [0, r * 0.75, 0]); bn.rotation.set(0.3, 0.5, 0.2); for (let i = 0; i < 3; i++) buah(bn, 'pisang', '#f2d03a', [0, i * 0.012, (i - 1) * 0.03], 0.045, [0, (i - 1) * 0.15, 0]);
+  return g;
+}
+// a layered cake with piped cream, strawberries, candles optional
+export function kueTart(parent, pos, r = 0.16, o = {}) {
+  const g = group(parent, pos); mesh(new THREE.CylinderGeometry(r * 1.25, r * 1.25, 0.01, 28), new THREE.MeshStandardMaterial({ color: '#f8f6f0', roughness: 0.3 }), g, [0, 0.005, 0]);
+  const body = matLauk(o.rasa || 'krim'), h = r * 0.9; mesh(new THREE.CylinderGeometry(r, r, h, 32), body, g, [0, 0.01 + h / 2, 0]);
+  if (o.lapis !== false) mesh(new THREE.CylinderGeometry(r * 1.005, r * 1.005, h * 0.12, 32, 1, true), matLauk(o.rasa === 'cokelat' ? 'krim' : 'cokelat'), g, [0, 0.01 + h * 0.5, 0]);
+  const cream = new THREE.MeshStandardMaterial({ color: o.krim || '#fff8f0', roughness: 0.55 });
+  for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; const c = mesh(new THREE.ConeGeometry(r * 0.09, r * 0.16, 7), cream, g, [Math.cos(a) * r * 0.85, 0.01 + h + r * 0.06, Math.sin(a) * r * 0.85]); c.rotation.y = a * 3; mesh(new THREE.SphereGeometry(r * 0.08, 8, 6), cream, g, [Math.cos(a) * r * 1.0, 0.02, Math.sin(a) * r * 1.0]); }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.2; buah(g, 'tomat', '#d8202a', [Math.cos(a) * r * 0.5, 0.01 + h + r * 0.1, Math.sin(a) * r * 0.5], r * 0.1); }
+  return g;
+}
+export function cupcake(parent, pos, s = 1, col = '#ffc8d8') { const g = group(parent, pos); g.scale.setScalar(s); mesh(new THREE.CylinderGeometry(0.035, 0.026, 0.04, 14, 1, true), new THREE.MeshStandardMaterial({ color: '#e8c8a0', side: THREE.DoubleSide, roughness: 0.8 }), g, [0, 0.02, 0]); const top = lumpy(0.038, 0.12, 3); top.scale(1, 0.8, 1); mesh(top, new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 }), g, [0, 0.05, 0]); buah(g, 'tomat', '#d8202a', [0, 0.085, 0], 0.01); return g; }
+export function croissant(parent, pos, rotY = 0) { const g = group(parent, pos); g.rotation.y = rotY; const geo = new THREE.TorusGeometry(0.05, 0.022, 10, 18, Math.PI * 1.1); const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)); const k = 0.55 + 0.45 * Math.sin(Math.max(0, Math.min(Math.PI, a + 0.05))) + 0.08 * Math.sin(a * 14); p.setZ(i, p.getZ(i) * k); } geo.computeVertexNormals(); mesh(geo, matMasakan('roti', { rep: 0.5 }), g, [0, 0.02, 0], [Math.PI / 2, 0, 0]); return g; }
+export function cangkirKopi(parent, pos) { const g = group(parent, pos); mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.008, 20), PIRING_M, g, [0, 0.004, 0]); mesh(new THREE.CylinderGeometry(0.04, 0.032, 0.06, 18, 1, true), new THREE.MeshStandardMaterial({ color: '#f8f6f0', roughness: 0.25, side: THREE.DoubleSide }), g, [0, 0.038, 0]); mesh(new THREE.CircleGeometry(0.038, 18), new THREE.MeshStandardMaterial({ color: '#8a5a34', roughness: 0.15 }), g, [0, 0.062, 0], [-Math.PI / 2, 0, 0], [1, 1, 1], false); mesh(new THREE.TorusGeometry(0.016, 0.004, 6, 12), PIRING_M, g, [0.045, 0.04, 0]); return g; }
