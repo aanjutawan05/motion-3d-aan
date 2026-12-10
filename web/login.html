@@ -143,9 +143,8 @@ footer a{color:#4f5e70}
 </div>
 
 <script>
-// Nomor rekening dan e-wallet disensor di backup ini; nomor asli hanya ada di login.html di server.
-const BANK = [['Bank BCA', '***', 'Alrahmanto'], ['Bank Jago', '***', 'Alrahmanto'], ['SeaBank', '***', 'Alrahmanto'], ['BNI', '***', 'Alrahmanto']];
-const WALLET = [['GoPay', '***', 'Alrahmanto'], ['GoPay', '***', 'Turiyah'], ['DANA', '***', 'ALRAHMANTO'], ['OVO', '***', 'Alrahmanto']];
+// bank accounts and e-wallets come from the admin panel (akun.php?a=info), not from this file
+let BANK = [], WALLET = [];
 const $ = id => document.getElementById(id);
 const rp = n => 'Rp' + Number(n).toLocaleString('id-ID');
 let INFO = { harga: 100000, coret: 400000, wa: '6282384898167' }, USER = null, poll = null;
@@ -176,7 +175,7 @@ function view(u) {
   if (u.status === 'aktif') { $('bStatus').className = 'status ok'; $('bStatus').innerHTML = '✅ <span>Akses sudah terbuka! Membuka studio…</span>'; setTimeout(() => location.href = '/', 900); }
   $('vMasuk').classList.add('hide'); $('vBayar').classList.remove('hide');
   $('bNama').textContent = u.nama;
-  const t = `Halo Admin 3D Cartoon Aanjutawan, saya sudah bayar ${rp(INFO.harga)} untuk akses website.\n\nNama: ${u.nama}\nEmail: ${u.email}\nMetode bayar: (QRIS/BCA/Jago/SeaBank/BNI/GoPay/DANA/OVO)\n\nBerikut bukti transfernya 👇`;
+  const t = `Halo Admin 3D Cartoon Aanjutawan, saya sudah bayar ${rp(INFO.harga)} untuk akses website.\n\nNama: ${u.nama}\nEmail: ${u.email}\nMetode bayar: (${['QRIS', ...BANK.map(b => b[0].replace(/^Bank /, '')), ...new Set(WALLET.map(w => w[0]))].join('/')})\n\nBerikut bukti transfernya 👇`;
   $('bWa').href = 'https://wa.me/' + INFO.wa + '?text=' + encodeURIComponent(t);
   if (u.status === 'ditolak') { $('bStatus').className = 'status no'; $('bStatus').innerHTML = '⚠️ <span>Pembayaran belum dikonfirmasi admin. Kirim ulang bukti transfer lewat WhatsApp.</span>'; }
   else if (u.status === 'menunggu') { $('bStatus').className = 'status'; $('bStatus').innerHTML = '<span class="dot"></span><span>Menunggu pembayaran dan persetujuan admin… halaman ini akan terbuka sendiri.</span>'; }
@@ -194,9 +193,9 @@ async function send(form, a, body) {
 $('fDaftar').onsubmit = e => { e.preventDefault(); send(e.target, 'daftar', { nama: $('dNama').value, email: $('dEmail').value, hp: $('dHp').value, pw: $('dPw').value }); };
 $('fMasuk').onsubmit = e => { e.preventDefault(); send(e.target, 'masuk', { email: $('mEmail').value, pw: $('mPw').value }); };
 $('bKeluar').onclick = async () => { await api('keluar', {}); view(null); };
-rows($('lBank'), BANK); rows($('lWallet'), WALLET);
 (async () => {
-  const i = await api('info'); if (i.ok) INFO = i; showPrice();
+  const i = await api('info'); if (i.ok) { INFO = i; BANK = i.bank || []; WALLET = i.wallet || []; } showPrice();
+  rows($('lBank'), BANK); rows($('lWallet'), WALLET);
   $('lupa').href = 'https://wa.me/' + INFO.wa + '?text=' + encodeURIComponent('Halo Admin 3D Cartoon Aanjutawan, saya lupa kata sandi akun saya. Email: ');
   const s = await api('saya'); if (s.ok && s.user) view(s.user); else if (location.hash === '#masuk') tab(false);
 })();
