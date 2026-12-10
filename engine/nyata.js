@@ -63,7 +63,11 @@ function patTex(kind, c1, c2) {
   return canvasTex(`pat:${kind}:${c1}:${c2}`, 128, 128, (x, w, h) => {
     const a = new THREE.Color(c1), b = new THREE.Color(c2 || '#1b1b1e');
     x.fillStyle = '#' + a.getHexString(); x.fillRect(0, 0, w, h);
-    if (kind === 'stripe') { x.fillStyle = '#' + b.getHexString(); for (let y = 0; y < h; y += 32) x.fillRect(0, y, w, 12); }
+    if (kind === 'tiedye') {   // spiral tie-dye: soft bands of the two colours and a third mixed hue swirling from the middle
+      const c3 = a.clone().lerp(b, 0.5).offsetHSL(0.12, 0.1, 0.05), cols = [a, c3, b, c3];
+      for (let i = 0; i < 4000; i++) { const t = i / 4000, ang = t * 38, rad = t * 92; const c = cols[Math.floor(t * 18) % 4];
+        x.fillStyle = `rgba(${c.r * 255 | 0},${c.g * 255 | 0},${c.b * 255 | 0},0.35)`; x.beginPath(); x.arc(64 + Math.cos(ang) * rad, 64 + Math.sin(ang) * rad, 7 + t * 9, 0, 6.3); x.fill(); }
+    } else if (kind === 'stripe') { x.fillStyle = '#' + b.getHexString(); for (let y = 0; y < h; y += 32) x.fillRect(0, y, w, 12); }
     else {   // plaid: two crossing bands of the second colour, thin light lines
       x.globalAlpha = 0.55; x.fillStyle = '#' + b.getHexString(); x.fillRect(0, 40, w, 44); x.fillRect(40, 0, 44, h);
       x.globalAlpha = 0.35; x.fillStyle = '#' + b.clone().multiplyScalar(0.6).getHexString(); x.fillRect(40, 40, 44, 44);
@@ -202,12 +206,12 @@ export const MEN = {
 };
 // women's cuts from the reference sheets (open hair): where the ends fall, layering, face-framing pieces, bangs, waves
 export const WOM = {
-  layer: { end: -0.48, layers: 0.2, face: 0.25, wave: 0.003 },
-  butterfly: { end: -0.5, layers: 0.24, face: 0.32, bangs: 'curtain', wave: 0.004 },
-  feather: { end: -0.45, layers: 0.18, face: 0.26, wave: 0.007, bangs: 'curtain' },
-  faceframe: { end: -0.46, layers: 0.06, face: 0.36, wave: 0.004 },
-  curtainbangs: { end: -0.46, layers: 0.14, face: 0.2, bangs: 'curtain', wave: 0.002 },
-  ucut: { end: -0.4, back: 0.2, face: 0.1, wave: 0.002 },
+  layer: { end: -0.5, face: 0.12, tiers: [0.34, 0.17], flick: 0.5, wave: 0.003 },                 // clear steps: crown short, middle, long
+  butterfly: { end: -0.52, face: 0.16, crown: 0.4, flick: 0.8, bangs: 'curtain', wave: 0.004 },  // short bouncy top layer flicked out over a long base
+  feather: { end: -0.46, layers: 0.12, face: 0.2, flick: 0.9, wave: 0.008, bangs: 'curtain', sweep: true },  // ends flipped out, face pieces swept back
+  faceframe: { end: -0.5, face: 0, frame: 0.45, wave: 0.002, jit: 0.03 },                            // long straight, front pieces cut in steps from the cheek
+  curtainbangs: { end: -0.5, face: 0.04, bangs: 'curtain', wide: true, wave: 0.001, jit: 0.03 },   // long straight with big parted bangs to the cheekbones
+  ucut: { end: -0.36, U: 0.3, face: 0.06, wave: 0.002, jit: 0.03 },                                   // back cut in a deep U: middle longest
   lob: { end: -0.25, back: 0.02, face: 0.02, jit: 0.03 },
   volwave: { end: -0.44, layers: 0.1, wave: 0.014, face: 0.12 },
   curlyf: { end: -0.36, layers: 0.1, wave: 0.015, face: 0.1, jit: 0.2 },
@@ -225,7 +229,7 @@ function hairGeo(style, fem, seed, col, skin) {
   const onE = (d, k = 1) => new THREE.Vector3(C.x + d.x * R.x * k, C.y + d.y * R.y * k, C.z + d.z * R.z * k);
   const push = (p, k = 1.02) => { const q = new THREE.Vector3((p.x - C.x) / R.x, (p.y - C.y) / R.y, (p.z - C.z) / R.z); const l = q.length(); if (l < k) { q.multiplyScalar(k / l); p.set(C.x + q.x * R.x, C.y + q.y * R.y, C.z + q.z * R.z); return q.normalize(); } return null; };
   const body = (p) => {   // shoulders and back under long hair (neutral pose)
-    const BC = new THREE.Vector3(0, -0.36, -0.005), BR = new THREE.Vector3(0.2, 0.22, 0.135);
+    const BC = new THREE.Vector3(0, -0.36, -0.005), BR = new THREE.Vector3(0.215, 0.235, 0.158);
     const q = new THREE.Vector3((p.x - BC.x) / BR.x, (p.y - BC.y) / BR.y, (p.z - BC.z) / BR.z), l = q.length();
     if (l < 1.04) { q.multiplyScalar(1.04 / l); p.set(BC.x + q.x * BR.x, BC.y + q.y * BR.y, BC.z + q.z * BR.z); }
     const nc = Math.hypot(p.x / 0.07, (p.z + 0.01) / 0.07); if (p.y < -0.05 && p.y > -0.2 && nc < 1.1) { p.x *= 1.1 / nc; p.z = (p.z + 0.01) * 1.1 / nc - 0.01; }
@@ -283,11 +287,17 @@ function hairGeo(style, fem, seed, col, skin) {
       if (W) {
         const lay = W.layers ? r() * W.layers : 0, fc = (W.face ?? 0.18) * face;
         P.endY = W.end - back * (W.back ?? 0.1) + fc + lay + (W.short ? -r() * 0.01 : r() * 0.03);
+        if (W.tiers) P.endY += d.y > 0.62 ? W.tiers[0] : d.y > 0.38 ? W.tiers[1] : 0;                 // stepped layers by root height
+        if (W.crown && d.y > 0.55) { P.endY = W.end + W.crown + r() * 0.04; P.flick = W.flick; }      // butterfly top layer
+        else if (W.flick && !W.crown) P.flick = W.flick * (0.6 + r() * 0.5);
+        if (W.U) P.endY = W.end - W.U * Math.max(0, -d.z) * (1 - Math.min(1, Math.abs(d.x) * 1.4)) + r() * 0.015;   // U shape at the back
+        if (W.frame && d.z > 0.25) { const fr = Math.min(1, (d.z - 0.25) / 0.6); P.endY = W.end + W.frame * fr * (0.7 + Math.min(1, Math.abs(d.x) * 2) * 0.3) + r() * 0.02; P.init = V3(side * 0.5, -0.5, 0.6); }
+        if (W.sweep && d.z > 0.35 && Math.abs(d.x) > 0.3) { const sd = Math.sign(d.x); P.flow = (q) => V3(sd * 0.9, -0.6, -0.8); }
         P.L = Math.max(0.2, -P.endY + 0.22) + r() * 0.04; P.wave = W.wave || 0; P.jit = W.jit ?? 0.06;
         const bz = d.z > 0.5 && d.y > 0.4, bx = Math.abs(d.x);
         if (W.bangs === 'blunt' && bz && bx < 0.5) { P.init = V3(d.x * 0.3, -0.1, 1); P.endY = 0.03 + r() * 0.006; P.grav = 0.5; P.L = 0.17; }
         else if (W.bangs === 'wispy' && bz && bx < 0.45) { P.init = V3(d.x * 0.5, -0.1, 1); P.endY = 0.02 + r() * 0.02; P.grav = 0.5; P.L = 0.17; P.w *= 0.7; }
-        else if (W.bangs === 'curtain' && bz && bx < 0.5) { const sd = d.x < 0.02 ? -1 : 1; P.init = V3(sd * 0.6, 0.1, 1); P.flow = (q) => q.z > 0.035 ? V3(sd * 2.2, -1, -0.1) : V3(sd * 0.7, 0, 1); P.endY = -0.04 - r() * 0.03; P.grav = 0.6; P.L = 0.24; }
+        else if (W.bangs === 'curtain' && bz && bx < (W.wide ? 0.62 : 0.5)) { const sd = d.x < 0.02 ? -1 : 1; P.init = V3(sd * 0.6, 0.1, 1); P.flow = (q) => q.z > 0.035 ? V3(sd * 2.2, -1, -0.1) : V3(sd * 0.7, 0, 1); P.endY = (W.wide ? -0.07 : -0.04) - r() * 0.03; P.grav = 0.6; P.L = W.wide ? 0.3 : 0.24; P.flick = 0; }
         else if (W.bangs === 'side' && bz && bx < 0.55) { P.init = V3(1, -0.2, 0.8); P.endY = 0.0 - r() * 0.02; P.grav = 0.5; P.L = 0.2; }
         else if (W.short && d.z < 0.3) P.endY = Math.max(P.endY, W.end + (W.back || 0) * 1.0);
       }
@@ -351,6 +361,7 @@ function hairGeo(style, fem, seed, col, skin) {
       if (s.bun) { tmp.copy(p).sub(s.bun); const out = tmp.length() - (s.br || 0.03); want.addScaledVector(tmp.normalize(), -out * 30); }
       if (P.wave) { const pr = new THREE.Vector3(-d.z, 0, d.x).normalize(); want.addScaledVector(pr, Math.sin(t * 9 + s.ph) * P.wave * 40); }
       if (P.curl && t > 0.55) { const n = nrm(p); want.addScaledVector(n, -P.curl * (t - 0.55) * 5); }
+      if (P.flick && p.y < P.endY + 0.07) { tmp.set(p.x - C.x, 0, p.z - C.z).normalize(); want.addScaledVector(tmp, P.flick * 0.55); want.y += P.flick * 0.2; }   // ends flipped outward
       d.lerp(want.normalize(), 1 - P.stiff).normalize();
       p = p.clone().addScaledVector(d, step);
       if (!s.bun && !s.free) { const n = push(p, layer); if (n) { const dn = d.dot(n); if (dn < 0) d.addScaledVector(n, -dn).normalize(); } }
@@ -407,7 +418,7 @@ export function buildNyata(ch, spec, MK = {}) {
   const tt = top.type || 'tshirt', bt = bot.type || 'jeans';
   const knitTop = ['hoodie', 'cardigan', 'varsity', 'crop', 'sweater'].includes(tt), denimTop = tt === 'jacket' && new THREE.Color(top.color || '#000').b > new THREE.Color(top.color || '#000').r + 0.05;
   const PAT = top.pattern || (tt === 'flannel' ? 'plaid' : null);
-  const pat = (m) => { if (PAT) { const t = patTex(PAT, top.color || '#8a8a8a', top.color2 || (PAT === 'plaid' ? '#1b1b1e' : '#e8e4dc')).clone(); t.needsUpdate = true; t.repeat.set(PAT === 'stripe' ? 1 : 9, PAT === 'stripe' ? 5 : 8); m.map = t; m.color.set('#ffffff'); } return m; };
+  const pat = (m) => { if (PAT) { const t = patTex(PAT, top.color || '#8a8a8a', top.color2 || (PAT === 'plaid' ? '#1b1b1e' : '#e8e4dc')).clone(); t.needsUpdate = true; t.repeat.set(PAT === 'stripe' ? 1 : PAT === 'tiedye' ? 2 : 9, PAT === 'stripe' ? 5 : PAT === 'tiedye' ? 2 : 8); m.map = t; m.color.set('#ffffff'); } return m; };
   const mTop = pat(cloth(top.color || '#8a8a8a', tt === 'cardigan' || tt === 'sweater' ? 'knit' : denimTop ? 'denim' : tt === 'coat' ? 'wool' : tt === 'gown' ? 'silk' : 'cotton'));
   const mTop2 = cloth(top.color2 || top.color || '#dddddd', tt === 'varsity' ? 'leather' : 'cotton');
   const mIn = cloth(top.inner || '#f2f0ea', 'cotton');
@@ -569,6 +580,10 @@ export function buildNyata(ch, spec, MK = {}) {
       A(loft(limb(cuffY, [[0, r2], [0.5, r3 + 0.004], [0.85, r3], [1, r3 * 0.9]]), { n: 22, fold: wrinkle(seed + sx * 5, 0.05 * (0.5 + ov), 0.015, (v) => sm(v * 3 - 1.8) + sm(1 - v * 3)) }), tt === 'hoodie' ? mS : mS, Ar.lo);
       const cuff = tt === 'hoodie' || tt === 'varsity' || tt === 'crop' || over ? mRibTop : tt === 'shirt' ? mTop : mS;
       A(loft(limb(0.045, [[0, r3 * 0.88], [1, r3 * 0.72]], { y0: -cuffY + 0.008 }), { n: 18 }), tt === 'varsity' ? cloth(top.color || '#888', 'rib') : cuff, Ar.lo);
+      if (top.sleeveStripe) {   // track-jacket stripes down the outside of the sleeve
+        const sm2 = new THREE.MeshStandardMaterial({ color: top.sleeveStripe === true ? '#f2efe8' : top.sleeveStripe, roughness: 0.7 });
+        for (const o of [-0.012, 0.012]) { A(new THREE.BoxGeometry(0.008, UA * 0.96, 0.009), sm2, Ar.up, [sx * ((r1 + r2) / 2 + 0.001), -UA / 2, o], [0, 0, 0]); A(new THREE.BoxGeometry(0.008, cuffY * 0.95, 0.009), sm2, Ar.lo, [sx * ((r2 + r3) / 2 + 0.003), -cuffY / 2, o], [0, 0, 0]); }
+      }
     } else {
       // short sleeves (a loose tee reaches the elbow on the oversized fit)
       const len = over ? 0.2 : 0.14, r1 = (0.068 + ov * 0.016) * ak;
@@ -610,6 +625,13 @@ function buildShoe(ch, ft, s, fem, A, sx) {
   const k = fem ? 0.9 : 1, len = 0.27 * k, col = s.color || '#f2f2f0', acc = s.accent || col;
   const along = (prof, o = {}) => { const g = loft(prof.map(([t, rx, ry, cy]) => ({ y: -0.06 * k + t * len, rx: rx * k, rz: ry * k, cz: -cy * k })), Object.assign({ n: 24, capTop: true, capBot: true }, o)); g.rotateX(-Math.PI / 2); return g; };
   // ankle at the origin: sole bottom at -0.075
+  if (s.type === 'loafers') {   // low leather loafers: thin dark sole, a smooth upper cut low at the ankle, a penny strap
+    const lm = new THREE.MeshPhysicalMaterial({ color: s.color || '#3b2416', roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+    A(along([[0, 0.036, 0.012, 0.062], [0.12, 0.044, 0.014, 0.061], [0.5, 0.044, 0.013, 0.062], [0.85, 0.04, 0.012, 0.063], [1, 0.024, 0.01, 0.064]]), new THREE.MeshStandardMaterial({ color: '#1a1410', roughness: 0.7 }), ft);
+    A(along([[0, 0.034, 0.03, 0.035], [0.12, 0.04, 0.032, 0.03], [0.4, 0.042, 0.03, 0.034], [0.7, 0.04, 0.022, 0.042], [0.9, 0.034, 0.016, 0.046], [1, 0.02, 0.01, 0.05]]), lm, ft);
+    A(new THREE.BoxGeometry(0.07 * k, 0.008, 0.016), new THREE.MeshPhysicalMaterial({ color: new THREE.Color(s.color || '#3b2416').multiplyScalar(0.7), roughness: 0.4, clearcoat: 0.5 }), ft, [0, -0.032 * k, 0.07 * k], [-0.35, 0, 0]);
+    return;
+  }
   if (s.type === 'boots') {
     A(along([[0, 0.04, 0.03, 0.055], [0.15, 0.048, 0.032, 0.053], [0.5, 0.05, 0.03, 0.055], [0.85, 0.046, 0.022, 0.06], [1, 0.03, 0.016, 0.062]]), new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.8 }), ft);
     A(along([[0, 0.042, 0.06, 0.0], [0.15, 0.046, 0.065, -0.005], [0.45, 0.046, 0.045, 0.02], [0.8, 0.042, 0.03, 0.033], [1, 0.024, 0.018, 0.04]]), new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.4, clearcoat: 0.4 }), ft);

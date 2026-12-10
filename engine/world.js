@@ -101,7 +101,7 @@ export function buildCity(scene, cfg = {}) {
   }
   function storefront(xFace, z, len, awning) {
     const g = group(city, [xFace, 0.12, z]);
-    mesh(new THREE.BoxGeometry(0.1, 2.3, len - 0.8), M('#2f3a44', { roughness: 0.1, metalness: 0.2, emissive: '#ffb468', emissiveIntensity: time === 'night' ? 0.9 : 0.18 }), g, [0.06, 1.35, 0]);
+    mesh(new THREE.BoxGeometry(0.1, 2.3, len - 0.8), M('#2f3a44', { roughness: 0.1, metalness: 0.2, emissive: '#ffb468', emissiveIntensity: time === 'night' ? 0.32 : 0.18 }), g, [0.06, 1.35, 0]);
     mesh(new THREE.BoxGeometry(0.2, 0.35, len), M('#555'), g, [0.08, 2.75, 0]);
     const n = Math.floor(len / 0.5);
     for (let i = 0; i < n; i++) mesh(new THREE.BoxGeometry(1.0, 0.05, len / n), M(i % 2 ? '#f3ede2' : awning), g, [0.55, 2.55, -len / 2 + (i + 0.5) * len / n], [0, 0, -0.32]);

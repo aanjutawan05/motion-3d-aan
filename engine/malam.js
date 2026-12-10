@@ -34,6 +34,11 @@ export function hiasMalam({ scene, world, cfg, light, centers, groundAt }) {
   if (light?.hemi) light.hemi.intensity = Math.min(light.hemi.intensity, 0.42);
   // whole facades lit with a flat white emissive read as daylight: keep them dim and warm
   scene.traverse(o => { const ms = o.isMesh ? [].concat(o.material) : []; for (const m of ms) if (m && m.emissive && m.map && !m.emissiveMap && m.emissiveIntensity > 0 && m.emissiveIntensity < 0.5 && m.emissive.r > 0.9 && m.emissive.g > 0.9 && m.emissive.b > 0.9) { m.emissive.set('#ffc890'); m.emissiveIntensity = 0.1; } });
+  // big pale surfaces (sidewalks, plastered walls, facades) read as daylit under the lamps: darken their colour at night
+  const done = new Set();
+  scene.traverse(o => { if (!o.isMesh || !o.geometry) return; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const r = (g.boundingSphere?.radius || 0) * Math.max(o.scale.x, o.scale.y, o.scale.z);
+    if (r < 2.5) return; for (const m of [].concat(o.material)) { if (!m || !m.color || done.has(m) || m.isMeshBasicMaterial || m.isSpriteMaterial) continue; done.add(m);
+      const hsl = {}; m.color.getHSL(hsl); if (hsl.l > 0.35) m.color.multiplyScalar(hsl.l > 0.7 ? 0.55 : 0.7); } });
   // where the characters are: string lights go above them, not on them
   const pts = (centers?.() || []).filter(p => p && isFinite(p.x));
   const C = pts.length ? pts.reduce((a, p) => a.add(new THREE.Vector3(p.x, 0, p.z)), new THREE.Vector3()).multiplyScalar(1 / pts.length) : new THREE.Vector3();
@@ -90,9 +95,10 @@ export function hiasMalam({ scene, world, cfg, light, centers, groundAt }) {
   fg.setAttribute('position', new THREE.BufferAttribute(fp, 3));
   const ff = new THREE.Points(fg, new THREE.PointsMaterial({ map: glowTex(), color: '#ffe9a0', size: 0.14, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); root.add(ff);
 
-  if (light?.sun) light.sun.intensity = Math.min(light.sun.intensity, 0.55);
+  if (light?.sun) light.sun.intensity = Math.min(light.sun.intensity, 0.4);
+  if (light?.rim) light.rim.intensity = Math.min(light.rim.intensity, 0.9);
   return {
-    root, exp: 0.62,
+    root, exp: 0.45,
     update(t) {
       for (const l of lanterns) { l.piv.rotation.z = Math.sin(t * 1.1 + l.ph) * 0.07; l.piv.rotation.x = Math.sin(t * 0.8 + l.ph * 1.3) * 0.05; }
       st.forEach((s, j) => s.bulbs.forEach((b, i) => { if (b.isSprite) b.material.opacity = 0.42 + 0.18 * Math.sin(t * 2.2 + i * 1.7 + j); }));
