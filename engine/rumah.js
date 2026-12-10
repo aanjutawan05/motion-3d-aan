@@ -92,13 +92,16 @@ function kabel(root, a, b, sag = 1) { const c = new THREE.CatmullRomCurve3([new 
 function rambat(g, x0, x1, y0, y1, n, seed, o = {}) {
   const r = rng(seed); for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), y = y0 + Math.pow(r(), o.top ? 0.4 : 1) * (y1 - y0); const s = semak(g, x, 0.12, 0.35 + r() * 0.35, { seed: seed * 7 + i, bunga: o.bunga && r() < 0.6 ? 'kecil' : null, warna: o.warna, dense: 1.2 }); s.position.y = y; s.scale.z *= 0.45; }
 }
-function fasadT(o) { return o.dinding === 'batu' ? batuT(o.col || '#c8c0b0') : o.dinding === 'bata' ? bataT() : plester(o.col || '#f2ece0'); }
+// thatch: dried grass in long strands; glass curtain wall: tinted panes with sky streaks and slim black mullions
+const jeramiT = () => tx('jerami', 128, 128, (c, w, h) => { c.fillStyle = '#a8864e'; c.fillRect(0, 0, w, h); const rr = rng(9); for (let i = 0; i < 900; i++) { const x = rr() * w, y = rr() * h; c.strokeStyle = `rgba(${rr() < 0.5 ? '60,40,20' : '220,190,130'},${0.3 + rr() * 0.4})`; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (rr() - 0.5) * 2, y + 6 + rr() * 8); c.stroke(); } for (let y = 0; y < h; y += 32) { c.fillStyle = 'rgba(50,32,14,.35)'; c.fillRect(0, y + 28, w, 4); } });
+const kacaT = () => tx('kaca', 256, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#2e4a60'); g.addColorStop(0.5, '#6a90aa'); g.addColorStop(1, '#3a5a72'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.18)'; for (let i = -2; i < 6; i++) { c.beginPath(); c.moveTo(i * 64, h); c.lineTo(i * 64 + 40, h); c.lineTo(i * 64 + 140, 0); c.lineTo(i * 64 + 100, 0); c.fill(); } c.fillStyle = '#1c2226'; for (let k = 0; k <= 4; k++) { c.fillRect(k * 64 - 3, 0, 6, h); c.fillRect(0, k * 64 - 3, w, 6); } });
+function fasadT(o) { return o.dinding === 'kaca' ? kacaT() : o.dinding === 'batu' ? batuT(o.col || '#c8c0b0') : o.dinding === 'bata' ? bataT() : plester(o.col || '#f2ece0'); }
 
 // ---------- the facade builder: a house with its front at local z = +d/2 ----------
 export function bangunan(root, x, z, yaw, o = {}) {
   const g = group(root, [x, o.y || 0, z]); g.rotation.y = yaw; const r = rng(o.seed || 1);
   const W = o.w || 6, D = o.d || 6, F = o.lantai || 2, FH = o.fh || 3, H = F * FH, lit = !!o.lit;
-  const wallM = new THREE.MeshStandardMaterial({ map: rep(fasadT(o), W / 4, H / 4), roughness: 0.92 });
+  const wallM = o.dinding === 'kaca' ? new THREE.MeshStandardMaterial({ map: rep(fasadT(o), W / 4, H / 4), roughness: 0.15, metalness: 0.1, emissive: lit ? '#ffb860' : '#000000', emissiveMap: lit ? rep(kamarT('kamar'), W / 2, H / 2) : null, emissiveIntensity: lit ? 0.1 : 0 }) : new THREE.MeshStandardMaterial({ map: rep(fasadT(o), W / 4, H / 4), roughness: 0.92 });
   mesh(new THREE.BoxGeometry(W, H, D), wallM, g, [0, H / 2, 0]);
   if (o.alas) mesh(new THREE.BoxGeometry(W + 0.08, Math.min(FH, o.alas), D + 0.08), new THREE.MeshStandardMaterial({ map: rep(batuT('#b8b0a0'), W / 3, 1), roughness: 0.95 }), g, [0, Math.min(FH, o.alas) / 2, 0]);
   const trim = M(o.trim || '#ffffff', { roughness: 0.6 });
@@ -108,19 +111,20 @@ export function bangunan(root, x, z, yaw, o = {}) {
   }
   // roof
   const roofC = o.atapCol || '#b85a3a', RT = o.atap || 'pelana', oh = 0.45;
-  const roofM = new THREE.MeshStandardMaterial({ map: rep(gentengT(roofC), W / 2.2, 2.2), roughness: 0.75, side: THREE.DoubleSide });
+  const roofM = new THREE.MeshStandardMaterial({ map: o.jerami ? rep(jeramiT(), W / 1.6, 3) : rep(gentengT(roofC), W / 2.2, 2.2), roughness: o.jerami ? 1 : 0.75, side: THREE.DoubleSide }), rt = o.jerami ? 0.4 : 0.12;
   if (RT === 'pelana') {   // gable: ridge along x
     const rh = o.atapH || D * 0.42, sl = Math.hypot(D / 2 + oh, rh);
-    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(W + oh * 2, 0.12, sl), roofM, g, [0, H + rh / 2, s * (D / 4 + oh / 2)], [s * Math.atan2(rh, D / 2 + oh), 0, 0]);
+    for (const s of [-1, 1]) { mesh(new THREE.BoxGeometry(W + oh * 2, rt, sl), roofM, g, [0, H + rh / 2, s * (D / 4 + oh / 2)], [s * Math.atan2(rh, D / 2 + oh), 0, 0]); if (o.salju) mesh(new THREE.BoxGeometry(W + oh * 2 + 0.06, 0.16, sl * 0.97), M('#f6f9fd', { roughness: 0.9 }), g, [0, H + rh / 2 + rt / 2 + 0.1, s * (D / 4 + oh / 2)], [s * Math.atan2(rh, D / 2 + oh), 0, 0]); }
     const tri = new THREE.Shape(); tri.moveTo(-D / 2, 0); tri.lineTo(D / 2, 0); tri.lineTo(0, rh); tri.lineTo(-D / 2, 0); for (const s of [-1, 1]) mesh(new THREE.ShapeGeometry(tri), new THREE.MeshStandardMaterial({ map: rep(fasadT(o), D / 4, rh / 4), side: THREE.DoubleSide }), g, [s * W / 2, H, 0], [0, s * Math.PI / 2, 0]);
   } else if (RT === 'gable-depan') {   // gable facing the street: ridge along z, triangle on the facade
     const rh = o.atapH || W * 0.55, sl = Math.hypot(W / 2 + oh, rh);
-    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(sl, 0.12, D + oh * 2), roofM, g, [s * (W / 4 + oh / 2), H + rh / 2, 0], [0, 0, -s * Math.atan2(rh, W / 2 + oh)]);
+    for (const s of [-1, 1]) { mesh(new THREE.BoxGeometry(sl, rt, D + oh * 2), roofM, g, [s * (W / 4 + oh / 2), H + rh / 2, 0], [0, 0, -s * Math.atan2(rh, W / 2 + oh)]); if (o.salju) mesh(new THREE.BoxGeometry(sl * 0.97, 0.16, D + oh * 2 + 0.06), M('#f6f9fd', { roughness: 0.9 }), g, [s * (W / 4 + oh / 2), H + rh / 2 + rt / 2 + 0.1, 0], [0, 0, -s * Math.atan2(rh, W / 2 + oh)]); }
     const tri = new THREE.Shape(); tri.moveTo(-W / 2, 0); tri.lineTo(W / 2, 0); tri.lineTo(0, rh); tri.lineTo(-W / 2, 0); for (const s of [-1, 1]) mesh(new THREE.ShapeGeometry(tri), new THREE.MeshStandardMaterial({ map: rep(fasadT(o), W / 4, rh / 4), side: THREE.DoubleSide }), g, [0, H, s * D / 2], [0, s > 0 ? 0 : Math.PI, 0]);
     if (o.jendelaBulat) { mesh(new THREE.TorusGeometry(0.35, 0.07, 8, 20), trim, g, [0, H + rh * 0.4, D / 2 + 0.05]); mesh(new THREE.CircleGeometry(0.33, 20), new THREE.MeshStandardMaterial({ map: kamarT('gelap'), roughness: 0.1 }), g, [0, H + rh * 0.4, D / 2 + 0.03], [0, 0, 0], [1, 1, 1], false); }
   } else if (RT === 'limas') { const c = new THREE.CylinderGeometry(0.01, 1, 1, 4, 1); c.rotateY(Math.PI / 4); mesh(c, roofM, g, [0, H + (o.atapH || 1.6) / 2, 0], [0, 0, 0], [(W + oh * 2) * 0.71, o.atapH || 1.6, (D + oh * 2) * 0.71]); }
   else if (RT === 'runcing') { const c = new THREE.ConeGeometry(Math.max(W, D) * 0.62, o.atapH || 5, 4); c.rotateY(Math.PI / 4); mesh(c, roofM, g, [0, H + (o.atapH || 5) / 2, 0]); }
-  else { mesh(new THREE.BoxGeometry(W + 0.2, 0.3, D + 0.2), trim, g, [0, H + 0.15, 0]); }
+  else { mesh(new THREE.BoxGeometry(W + 0.2, 0.3, D + 0.2), trim, g, [0, H + 0.15, 0]); if (o.salju) mesh(new THREE.BoxGeometry(W, 0.18, D), M('#f6f9fd', { roughness: 0.9 }), g, [0, H + 0.39, 0]); }
+  if (o.salju && (RT === 'limas' || RT === 'runcing')) { const ah = o.atapH || (RT === 'runcing' ? 5 : 1.6), c = new THREE.ConeGeometry(1, 1, 4); c.rotateY(Math.PI / 4); const k = 0.45, base = RT === 'runcing' ? Math.max(W, D) * 0.62 : (W + oh * 2) * 0.71; mesh(c, M('#f6f9fd', { roughness: 0.9 }), g, [0, H + ah * (1 - k / 2) + 0.06, 0], [0, 0, 0], [base * k * 1.04, ah * k, (RT === 'runcing' ? base : (D + oh * 2) * 0.71) * k * 1.04]); }
   if (o.cerobong) mesh(new THREE.BoxGeometry(0.6, 2.2, 0.6), new THREE.MeshStandardMaterial({ map: bataT() }), g, [W * 0.28, H + 1.2, -D * 0.15]);
   // windows: frame, glass showing a room, curtains, sill, optional shutters and a flower box
   const glassFor = (k) => new THREE.MeshStandardMaterial({ map: kamarT(k), emissive: lit ? '#ffffff' : '#000', emissiveMap: lit ? kamarT(k) : null, emissiveIntensity: lit ? 0.9 : 0, roughness: 0.08, metalness: 0.1 });
@@ -425,7 +429,7 @@ export function buildRumah(scene, cfg = {}) {
     mesh(new THREE.BoxGeometry(9, 0.7, 5.6), new THREE.MeshStandardMaterial({ map: rep(batuT('#a89a88'), 3, 0.5) }), V, [0, 0.35, 0]);
     for (const [x, z] of [[-4.2, 2.5], [4.2, 2.5], [-4.2, -2.5], [4.2, -2.5], [-1.4, 2.5], [1.4, 2.5]]) mesh(new THREE.CylinderGeometry(0.16, 0.18, 3, 10), tk, V, [x, 2.2, z]);
     mesh(new THREE.BoxGeometry(8.6, 2.8, 0.2), new THREE.MeshStandardMaterial({ map: rep(kayuT('#8a6040'), 3, 1) }), V, [0, 2.1, -2.4]); mesh(new THREE.PlaneGeometry(3.2, 2.2), new THREE.MeshStandardMaterial({ map: kamarT('kamar'), emissive: '#ffffff', emissiveMap: kamarT('kamar'), emissiveIntensity: lit ? 0.8 : 0.25 }), V, [0, 1.9, -2.28], [0, 0, 0], [1, 1, 1], false);
-    const straw = tx('jerami', 128, 128, (c, w, h) => { c.fillStyle = '#a8864e'; c.fillRect(0, 0, w, h); const rr = rng(9); for (let i = 0; i < 900; i++) { const x = rr() * w, y = rr() * h; c.strokeStyle = `rgba(${rr() < 0.5 ? '60,40,20' : '220,190,130'},${0.3 + rr() * 0.4})`; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (rr() - 0.5) * 2, y + 6 + rr() * 8); c.stroke(); } });
+    const straw = jeramiT();
     const rf = new THREE.ConeGeometry(1, 1, 4, 3); rf.rotateY(Math.PI / 4); mesh(rf, new THREE.MeshStandardMaterial({ map: rep(straw, 6, 4), roughness: 1 }), V, [0, 3.7 + 2.3, 0], [0, 0, 0], [7.6, 4.6, 5.2]);
     mesh(new THREE.BoxGeometry(10.6, 0.35, 0.35), M('#7a5a32'), V, [0, 3.72, 3.6]); mesh(new THREE.SphereGeometry(0.25, 10, 8), M('#6a4a2a'), V, [0, 8.4, 0]);
     for (const x of [-2.6, 2.6]) { const lc = group(root, [x, 0, -1.9]); lc.rotation.y = Math.PI; mesh(new THREE.BoxGeometry(0.75, 0.12, 1.9), M('#f4efe4'), lc, [0, 0.35, 0]); mesh(new THREE.BoxGeometry(0.75, 0.1, 0.8), M('#f4efe4'), lc, [0, 0.6, 0.95], [-0.6, 0, 0]); for (const [a, b] of [[-0.3, -0.8], [0.3, -0.8], [-0.3, 0.8], [0.3, 0.8]]) mesh(new THREE.BoxGeometry(0.06, 0.3, 0.06), tk, lc, [a, 0.15, b]); mesh(new THREE.BoxGeometry(0.4, 0.06, 0.6), M('#ff9a6a'), lc, [0, 0.43, -0.2]); }
@@ -449,8 +453,12 @@ export function buildRumah(scene, cfg = {}) {
     for (const x of [-3.75, -2.25, -0.75, 0.75, 2.25, 3.75]) mesh(new THREE.PlaneGeometry(1.3, 1.9), new THREE.MeshStandardMaterial({ map: paper, emissive: '#ffcf8a', emissiveMap: paper, emissiveIntensity: lit ? 0.9 : 0.15, roughness: 0.9 }), H, [x, 2.05, 1.92], [0, 0, 0], [1, 1, 1], false);
     // the roof: two slopes that lift at the eaves and at the four corners, a white-capped ridge
     const roofM = new THREE.MeshStandardMaterial({ map: rep(gentengT('#4a4c54'), 6, 3), roughness: 0.6, side: THREE.DoubleSide });
-    for (const s of [-1, 1]) { const rg = new THREE.PlaneGeometry(12, 4.4, 24, 8); const pp = rg.attributes.position; for (let i = 0; i < pp.count; i++) { const x = pp.getX(i), d = pp.getY(i) + 2.2, e = Math.pow(Math.abs(x) / 6, 3); pp.setXYZ(i, x, 5.2 - d * 0.72 + d * d * 0.06 + e * 0.8 * (d / 4.4), s * d); } rg.computeVertexNormals(); mesh(rg, roofM, H, [0, 0, -0.2]); }
-    mesh(new THREE.BoxGeometry(11, 0.35, 0.45), M('#3a3c42'), H, [0, 5.2, 0]); for (const sx of [-1, 1]) mesh(new THREE.BoxGeometry(0.5, 0.45, 0.5), M('#f4f0e8'), H, [sx * 5.5, 5.35, 0]);
+    // concave slopes: steep by the ridge, flattening toward the eaves, the eaves and above all the four corners sweeping up
+    const prof = (u, e) => 5.6 - 2.7 * (1 - (1 - u) * (1 - u)) + 0.35 * Math.pow(u, 4) + e * e * u * u * 1.3;
+    for (const s of [-1, 1]) { const rg = new THREE.PlaneGeometry(12.4, 4.6, 32, 12); const pp = rg.attributes.position; for (let i = 0; i < pp.count; i++) { const x = pp.getX(i), d = pp.getY(i) + 2.3, u = d / 4.6, e = Math.pow(Math.abs(x) / 6.2, 2.2); pp.setXYZ(i, x * (1 + u * 0.04), prof(u, e), s * (d + e * u * 0.35)); } rg.computeVertexNormals(); mesh(rg, roofM, H, [0, 0, -0.2]); }
+    for (const sx of [-1, 1]) { const tri = new THREE.Shape(); tri.moveTo(-2.3, 0); tri.lineTo(2.3, 0); tri.lineTo(0, 1.75); tri.lineTo(-2.3, 0); mesh(new THREE.ShapeGeometry(tri), M('#3a2a1e', { side: THREE.DoubleSide, roughness: 0.8 }), H, [sx * 4.6, 3.75, -0.2], [0, Math.PI / 2, 0]); for (let k = -2; k <= 2; k++) mesh(new THREE.BoxGeometry(0.06, 1.6 - Math.abs(k) * 0.55, 0.06), M('#f2ece0'), H, [sx * 4.62, 3.75 + (1.6 - Math.abs(k) * 0.55) / 2, -0.2 + k * 0.6]); }
+    for (let k = 0; k < 40; k++) { const x = -5.8 + k * 0.3; for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 6), M('#f2ece0'), H, [x, prof(1, Math.pow(Math.abs(x) / 6.2, 2.2)) - 0.04, s * (4.6 + Math.pow(Math.abs(x) / 6.2, 2.2) * 0.35) - 0.2], [Math.PI / 2, 0, 0]); }
+    mesh(new THREE.BoxGeometry(11, 0.4, 0.5), M('#3a3c42'), H, [0, 5.72, -0.2]); for (const sx of [-1, 1]) { const ce = mesh(new THREE.BoxGeometry(0.55, 0.5, 0.55), M('#f4f0e8'), H, [sx * 5.4, 5.95, -0.2]); ce.rotation.z = -sx * 0.35; }
     mesh(new THREE.BoxGeometry(12, 0.1, 0.1), M('#f4f0e8'), H, [0, 3.95, 2.35]);
     const sg = tx('hanokSign', 256, 64, (c, w, h) => { c.fillStyle = '#3a2416'; c.fillRect(0, 0, w, h); c.fillStyle = '#f2e2b8'; c.font = 'bold 34px serif'; c.textAlign = 'center'; c.fillText('카페 · CAFE', w / 2, 44); }, { clamp: true }); mesh(new THREE.PlaneGeometry(2.2, 0.55), new THREE.MeshStandardMaterial({ map: sg }), H, [0, 3.35, 2.12]);
     for (const x of [-3, 3]) { const lp = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.5, 12), new THREE.MeshStandardMaterial({ color: '#f4e0c0', emissive: '#ffb060', emissiveIntensity: lit ? 1.4 : 0.25 }), H, [x, 3.1, 2.3]); if (lit) glow(H, [x, 3.1, 2.4], '#ffb060', 1.6, 0.6); }
@@ -483,6 +491,13 @@ export function buildRumah(scene, cfg = {}) {
     else if (A === 'salju') { const sn = tx('saljuT', 128, 128, (c, w, h) => { c.fillStyle = '#f2f6fc'; c.fillRect(0, 0, w, h); const rr = rng(3); for (let i = 0; i < 400; i++) { c.fillStyle = rr() < 0.5 ? 'rgba(200,214,235,.5)' : 'rgba(255,255,255,.9)'; c.fillRect(rr() * w, rr() * h, 2, 2); } }); ground(sn, [200, 200], [60, 60], [0, -0.01, 0]); } else lawn(root, 160, A === 'laut' ? '#e8dcc0' : '#c8e0b0');
     if (A === 'laut') sea(-0.8, -15, '#2ab0c8');
     if (A === 'danau' || A === 'sungai') { const wg = A === 'danau' ? new THREE.CircleGeometry(14, 40) : new THREE.PlaneGeometry(90, 5, 30, 2); wg.rotateX(-Math.PI / 2); dyn.push(air(root, wg, { color: '#3a9ab8', opacity: 0.92, y: 0.03, rep: 12, flow: 0.3, clear: true })); root.children[root.children.length - 1].position.set(A === 'danau' ? 15 : 0, 0.03, A === 'danau' ? -6 : 4.5); }
+    if (A === 'salju') {   // snow falling softly over the whole place
+      const N = 2200, pos = new Float32Array(N * 3), sp = new Float32Array(N); for (let i = 0; i < N; i++) { pos[i * 3] = (r() - 0.5) * 50; pos[i * 3 + 1] = r() * 16; pos[i * 3 + 2] = (r() - 0.5) * 40 - 4; sp[i] = 0.5 + r() * 0.7; }
+      const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const flake = tx('flake', 32, 32, (c, w) => { const gr = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, w); });
+      const pts = new THREE.Points(sg, new THREE.PointsMaterial({ map: flake, size: 0.13, transparent: true, depthWrite: false, color: '#ffffff' })); pts.frustumCulled = false; root.add(pts); const base = pos.slice();
+      dyn.push((t) => { for (let i = 0; i < N; i++) { pos[i * 3 + 1] = ((base[i * 3 + 1] - t * sp[i]) % 16 + 16) % 16; pos[i * 3] = base[i * 3] + Math.sin(t * 0.7 + i) * 0.3; } sg.attributes.position.needsUpdate = true; });
+      for (let i = 0; i < 14; i++) { const m = mesh(new THREE.SphereGeometry(0.6 + r() * 0.8, 12, 8), M('#f2f6fc', { roughness: 0.95 }), root, [(r() - 0.5) * 30, -0.3, -4 - r() * 14], [0, 0, 0], [1.6, 0.45, 1.2]); m.castShadow = false; }
+    }
     if (A === 'gunung' || A === 'salju' || A === 'danau') gunung(root, 120, A === 'salju' ? 30 : 22, A === 'salju' ? '#c8d4e4' : '#6a8090', 7);
     if (A === 'hutan' || A === 'salju' || A === 'gunung') fill(40, 10, 38, (x, z, i) => { if (z - 6 > -4 && Math.abs(x) < 18) return; pohon(root, x, z - 6, 1.4 + r() * 0.8, i % 3 ? 'pinus' : 'cemara', i + 300); });
     if (A === 'sawah') for (let k = 0; k < 5; k++) mesh(new THREE.BoxGeometry(80, 1, 8), M(k % 2 ? '#9ac860' : '#88b850'), root, [0, k * 1 - 0.6, -24 - k * 8]);
@@ -493,8 +508,8 @@ export function buildRumah(scene, cfg = {}) {
     const W = J === 'menara' ? 4.2 : J === 'pondok' ? 5.5 : J === 'vila' || J === 'penginapan' ? 9 : 7.5, shop = J === 'kafe' || J === 'toko' || J === 'perpustakaan' || J === 'studio';
     const sign = o.nama || { kafe: 'KAFE', toko: 'TOKO', perpustakaan: 'PERPUSTAKAAN', studio: 'STUDIO', penginapan: 'PENGINAPAN' }[J] || '';
     const awn = o.kanopi ? [o.warna && o.warnaNama !== 'putih' ? o.warna : '#3a6a5a', '#f4efe4'] : null;
-    const bopt = { w: W, d: J === 'menara' ? 4.2 : 5.5, lantai: J === 'pondok' ? 1 : F, fh: 3, col, dinding: o.bahan === 'batu' ? 'batu' : o.bahan === 'bata' ? 'bata' : undefined, timber: wood ? '#5a3a24' : undefined, alas: o.bahan === 'batu' && F > 1 ? 3 : undefined,
-      atap: o.atap === 'jerami' ? 'pelana' : o.atap, atapH: o.atap === 'runcing' ? 4.5 : undefined, atapCol: o.atap === 'jerami' ? '#a8864e' : o.atapCol, kusen: wood ? '#5a3a24' : '#f4f0e8', jendelaDaun: o.warna ? undefined : '#5a7a6a', potJendela: o.bunga ? 1 : 0, bungaJendela: o.bunga ? [['#ff6a8a', '#ffffff']] : undefined,
+    const bopt = { w: W, d: J === 'menara' ? 4.2 : 5.5, lantai: J === 'pondok' ? 1 : F, fh: 3, col, dinding: o.bahan === 'batu' ? 'batu' : o.bahan === 'bata' ? 'bata' : o.bahan === 'kaca' ? 'kaca' : undefined, timber: wood ? '#5a3a24' : undefined, alas: o.bahan === 'batu' && F > 1 ? 3 : undefined,
+      atap: o.atap === 'jerami' ? 'pelana' : o.atap, jerami: o.atap === 'jerami', salju: A === 'salju', atapH: o.atap === 'runcing' ? 4.5 : o.atap === 'jerami' ? 3.2 : undefined, atapCol: o.atap === 'jerami' ? '#a8864e' : o.atapCol, kusen: wood ? '#5a3a24' : '#f4f0e8', jendelaDaun: o.warna ? undefined : '#5a7a6a', potJendela: o.bunga ? 1 : 0, bungaJendela: o.bunga ? [['#ff6a8a', '#ffffff']] : undefined,
       toko: shop ? (J === 'perpustakaan' || o.isi === 'buku' ? 'buku' : 'toko') : undefined, tokoCol: '#2f4a3c', papan: shop || J === 'penginapan' ? sign : undefined, kanopi: awn, isiJendela: J === 'perpustakaan' ? 'buku' : undefined,
       balkon: o.balkon && F > 1 ? Array.from({ length: F - 1 }, (_, i) => i + 1) : undefined, balkonW: W * 0.55, balkonKayu: wood, bungaBalkon: o.bunga ? [['#ff6a8a', '#ffffff', '#ffd14a']] : undefined,
       tangga: o.tangga && F > 1 ? 1 : 0, rambat: o.rambat ? 14 : 0, bungaRambat: o.rambat && o.bunga ? [['#c8a0ff', '#ffffff']] : undefined, cerobong: o.cerobong, pintuX: shop ? W / 2 - 1 : 0, lit, seed: 500 + J.length };
