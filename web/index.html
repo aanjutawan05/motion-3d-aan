@@ -250,6 +250,9 @@ textarea,input[type=text],select{background:rgba(255,255,255,.6);border-color:va
  .crown{display:none}.sidecard{padding:12px}.keybox small{font-size:11px}.herotx p{display:none}.herotx h2{font-size:22px}.herotx{padding-bottom:16px}.ver{font-size:11px;padding:6px 12px}
 }
 @media(max-width:480px){.hero{grid-template-columns:84px minmax(0,1fr)}.stat.s4 b{font-size:18px}}
+
+.cast.kar1{display:grid;grid-template-columns:1fr;gap:14px}.tok.kar{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:start}.tok.kar .pic img{width:100%;border-radius:14px}.tok.kar .row.tight{display:flex;flex-wrap:wrap;gap:8px 10px;margin:6px 0}.tok.kar label.mini{flex:1 1 130px;min-width:0;display:grid;gap:3px}.tok.kar label.mini select,.tok.kar label.mini input[type=range]{width:100%}.tok.kar label.mini input[type=color]{width:100%;height:34px}.tok.kar .accs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}@media(max-width:560px){.tok.kar{grid-template-columns:1fr}.tok.kar .pic img{max-width:160px}}
+.gal.on{outline:3px solid var(--teal,#3a95a1);outline-offset:-3px;background:rgba(58,149,161,.14)}#lokList [hidden]{display:none!important}.tok.kar .in .row.tight{flex-wrap:wrap}.tok.kar .chips{gap:5px}.tok.kar .chip.s[aria-pressed=true]{background:var(--teal,#3a95a1);color:#fff;border-color:transparent}
 </style>
 </head>
 <body>
@@ -314,7 +317,7 @@ import { buildMix, GENRE } from './e36/bunyi.js';
 import { GAYA, GERAK, REAL_IDS, CEL_IDS } from './e36/gaya.js';
 import { lookText } from './e36/karakter-gaya.js';
 import { familyOf } from './e36/tokoh-gaya.js';
-import { PRESETS, MODEL, JOBS, applyJob } from './e36/character.js';
+import { PRESETS, MODEL, JOBS, applyJob, WAJAH } from './e36/character.js';
 import { makeRenderer } from './e36/core.js';
 import * as A from './e36/arahan.js';
 import * as PD from './e36/peta-data.js';
@@ -430,6 +433,20 @@ function snapshot(c) {
   return snaps[key];
 }
 
+// gallery pictures fill in one by one after the panel shows, so a tab with many characters opens at once
+const snapQ = new Map(); let snapBusy = false;
+function snapLazy(c) {
+  const key = JSON.stringify([c.preset, c.outfit]); if (snaps[key]) return `src="${snaps[key]}"`;
+  const id = 'sn' + Math.abs([...key].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7)); snapQ.set(id, c);
+  if (!snapBusy) { snapBusy = true; setTimeout(snapStep, 30); }
+  return `data-snapid="${id}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" style="background:#dfe6ee"`;
+}
+function snapStep() {
+  const it = snapQ.entries().next(); if (it.done) { snapBusy = false; return; }
+  const [id, c] = it.value; snapQ.delete(id); const u = snapshot(c);
+  document.querySelectorAll(`img[data-snapid="${id}"]`).forEach(im => { if (u) im.src = u; im.style.background = ''; im.removeAttribute('data-snapid'); });
+  setTimeout(snapStep, 16);
+}
 // ---------- AI ----------
 function claudeMsg(code) { const m = claudeMsg0(code); return m + (window.__aiErr && !['need_key'].includes(code) ? ' Detail: ' + window.__aiErr : ''); }
 function claudeMsg0(code) {
@@ -475,10 +492,14 @@ function spotsFor(ctx) {
 const short = (t, n) => (t.length > n ? t.slice(0, n).replace(/[ ,.;:]+[^ ,.;:]*$/, '') + '…' : t);
 const RULES = () => { const ctx = [S.jenis, S.idea?.judul, S.idea?.premis, S.idea?.masalah, S.idea?.solusi, S.kalimat, S.nr?.topik].join(' '); const top = spotsFor(ctx); const topK = new Set(top.map(x => x[0])); const hor = isHoror();
   const props = Object.keys(N.PROP_LIST).filter(k => hor || !HOROR_PROP.includes(k));
-  return `LOKASI (spot). Yang paling cocok untuk cerita ini, beserta isinya:
+  const pil0 = (S.lokasiPilih || []).filter(k => N.LOKASI[k]); const pil = [...new Set([...pil0, ...pil0.map(k => N.dalamDari?.(k)).filter(Boolean)])];
+  const masuk = Object.entries(N.DALAM_DARI || {}).filter(([k, d]) => N.LOKASI[k] && N.LOKASI[d] && k !== d && (!pil0.length || pil0.includes(k))).map(([k, d]) => `${k}→${d}`).join(', ');
+  const MASUK = `\nMASUK KE DALAM: tokoh boleh masuk ke dalam bangunan atau kendaraan dan melakukan apa saja di dalamnya (duduk, makan, ngobrol, belanja, tidur, bekerja). Caranya: adegan di luar diakhiri tokoh mengajak masuk ("Yuk masuk!"), lalu adegan BERIKUTNYA memakai lokasi dalamnya dengan pose datang atau duduk. Pasangan luar→dalam: ${masuk || '-'}. Naik kendaraan: dalamkereta (di dalam kereta/trem yang berjalan), dalambus (di dalam bus), dalammobil (di dalam mobil, tokoh pertama menyetir).`;
+  return (pil.length ? `LOKASI (spot). Pengguna SUDAH MEMILIH lokasi cerita. Pakai HANYA lokasi berikut (boleh beberapa adegan di lokasi yang sama, susun urutannya sesuai alur cerita, usahakan semua terpakai bila jumlah adegan cukup):
+${pil.map(k => { const v = N.LOKASI[k]; return `- ${k}: ${v.label}. ${short(v.isi || '', 80)}${v.sit ? ' (bisa duduk)' : ''}`; }).join('\n')}` : `LOKASI (spot). Yang paling cocok untuk cerita ini, beserta isinya:
 ${top.map(([k, v]) => `- ${k}: ${v.label}. ${short(v.isi, 80)}${v.sit ? ' (bisa duduk)' : ''}`).join('\n')}
 Lokasi lain (nama saja): ${Object.keys(N.LOKASI).filter(k => !topK.has(k) && (hor || !HOROR_SPOT.includes(k))).join(', ')}.
-Pilih lokasi sesuai isi cerita dan pindah lokasi bila cerita pindah tempat. Jangan selalu di jalan kota: bila cerita di alam pakai kebunbunga, hutan, tepisungai, kolam, padangbunga, ayunan, sawah, pantai, kemah, atau kampung.\nramai (opsional, angka 0–12): jumlah orang lain di latar adegan. Isi bila adegan menyebut orang-orang, warga, penonton, pengunjung, pembeli, murid-murid, keramaian, atau antrean (sedikit orang 3–5, ramai 8–12); 0 bila hanya para tokoh. Tokoh boleh menyebut benda/suasana di lokasi itu secara wajar.
+Pilih lokasi sesuai isi cerita dan pindah lokasi bila cerita pindah tempat. Jangan selalu di jalan kota: bila cerita di alam pakai kebunbunga, hutan, tepisungai, kolam, padangbunga, ayunan, sawah, pantai, kemah, atau kampung.`) + MASUK + `\nramai (opsional, angka 0–12): jumlah orang lain di latar adegan. Isi bila adegan menyebut orang-orang, warga, penonton, pengunjung, pembeli, murid-murid, keramaian, atau antrean (sedikit orang 3–5, ramai 8–12); 0 bila hanya para tokoh. Tokoh boleh menyebut benda/suasana di lokasi itu secara wajar.
 suasana (opsional): ${Object.keys(N.SUASANA).join(', ')}. kejadian (opsional, jarang): ${Object.keys(N.KEJADIAN).join(', ')}.
 props (0–4 per adegan, hanya bila perlu): ${props.join(', ')}.
 gesture (kolom ke-3, isi hanya bila kalimat menyebut/melakukannya): gerak ${['wave', 'nod', 'shake', 'think', 'shrug', 'cheer', 'laugh', 'crossArms', 'hips', 'bow', 'lookUp'].join(', ')}; aksi ${Object.keys(N.AKSI).join(', ')}; adegan fisik ${Object.keys(N.ADEGAN).join(', ')}.
@@ -1135,6 +1156,7 @@ function dlLink(v) { const a = document.createElement('a'); a.href = v.url; a.do
 // ---------- tabs ----------
 const TABS = [
   { key: 'jenis', label: 'Jenis cerita' }, { key: 'durasi', label: 'Durasi video' }, { key: 'mode', label: 'Mode video' },
+  { key: 'karakter', label: 'Karakter' }, { key: 'lokasi', label: 'Lokasi cerita' },
   { key: 'naskah', label: 'Ide & naskah' }, { key: 'suara', label: 'Suara' }, { key: 'logo', label: 'Gaya, subtitle & logo' }, { key: 'video', label: 'Video' },
   { key: 'narasi', label: 'Narasi monolog' },
 ];
@@ -1177,6 +1199,11 @@ const fxBox = () => `<div class="part"><h5>Gaya video</h5></div>
 const exportBox = () => fxBox() + `<div class="row"><button class="btn" type="button" data-act="export">Buat video (MP4)</button><button class="btn g" type="button" data-act="playAll">Putar dari awal</button></div>
     <div class="exprog"><div id="exbar"></div></div>
     <p class="note" id="exinfo">MP4 720×1280, 30 fps${S.audio && S.audio.mode !== 'tts' ? ', dengan suara' : ''}, lengkap dengan subtitle${S.wm.on ? ' dan logo' : ''}.${S.audio?.mode === 'tts' ? ' Suara otomatis tidak bisa dimasukkan ke file; pakai suara ElevenLabs/Google untuk video bersuara.' : ''}</p>${EXOUT}`;
+const KMAX = 6, LMAX = 8;
+const KULIT = { '': '— Bawaan —', '#f6d5bd': 'Putih', '#f2c6a6': 'Kuning langsat', '#e0ac85': 'Sawo matang terang', '#c98e68': 'Sawo matang', '#a8714f': 'Cokelat', '#7a4e34': 'Gelap' };
+const BAJU = { tshirt: 'Kaos', shirt: 'Kemeja', hoodie: 'Hoodie', jacket: 'Jaket', varsity: 'Jaket varsity', cardigan: 'Kardigan', coat: 'Mantel', crop: 'Crop top', dress: 'Dress', gown: 'Gaun panjang' };
+const BAWAH = { jeans: 'Jeans', pants: 'Celana kain', cargo: 'Celana kargo', shorts: 'Celana pendek', skirt: 'Rok' };
+const SEPATU = { sneakers: 'Sneakers', boots: 'Sepatu bot' };
 const HAIR_M = { messy: 'Berantakan', short: 'Pendek rapi', sidepart: 'Belah samping', wavyshort: 'Bergelombang pendek', curly: 'Keriting', buzz: 'Cepak' };
 const HAIR_F = { long: 'Panjang lurus', wavy: 'Panjang bergelombang', ponytail: 'Kuncir kuda', bun: 'Cepol', halfbun: 'Setengah cepol', twinbun: 'Cepol dua', bob: 'Bob pendek', hijab: 'Berhijab' };
 const ACC = { cap: 'Topi', beanie: 'Kupluk', peci: 'Peci', blangkon: 'Blangkon', helm: 'Helm motor', caping: 'Caping', topi_koboi: 'Topi koboi', crown: 'Mahkota', chefhat: 'Topi koki', headband: 'Bando', bow: 'Pita rambut', hairflower: 'Bunga rambut', hairpin: 'Jepit rambut', glasses: 'Kacamata', sunglasses: 'Kacamata hitam', masker: 'Masker', headphones: 'Headphone', earrings: 'Anting', necklace: 'Kalung', choker: 'Choker', kalung_bunga: 'Kalung bunga', chain: 'Rantai', scarf: 'Syal', selempang: 'Selempang', rompi: 'Rompi', sarung: 'Sarung', jubah: 'Jubah', sayap: 'Sayap', apron: 'Celemek', backpack: 'Ransel', shoulderbag: 'Tas selempang', tas_pinggang: 'Tas pinggang', watch: 'Jam tangan', gloves: 'Sarung tangan', bandaid: 'Plester' };
@@ -1186,6 +1213,8 @@ function tabValue(k) {
   if (k === 'jenis') return S.jenis || 'Belum dipilih';
   if (k === 'durasi') return fmtDur(S.durasi);
   if (k === 'mode') return (MODE[S.mode3] ? (S.mode3 === 'bebas' && S.mode3Teks ? S.mode3Teks : MODE[S.mode3][1]) : 'Belum dipilih') + ' · ' + A.BENTUK[S.naskah?.kata ? 'kata' : bentukNow()].label;
+  if (k === 'karakter') return `${S.cast.length} tokoh · ${S.autoCast === false ? 'pilihan sendiri' : 'dipilih AI'}`;
+  if (k === 'lokasi') return S.peta?.d ? 'Lokasi nyata · ' + String(S.peta.nama || '').split(',')[0] : S.lokasiPilih?.length ? `${S.lokasiPilih.length} lokasi pilihan` : 'Dipilih AI';
   if (k === 'naskah') return S.naskah ? `${S.naskah.scenes.length} adegan` : S.mode === 'manual' ? 'Manual' : 'Otomatis';
   if (k === 'suara') return S.audio ? (S.audio.mode === 'tts' ? 'Suara AI' : S.audio.perChar ? 'Suara per tokoh' : 'File suara') : { auto: 'Otomatis', eleven: 'ElevenLabs', google: 'Google AI Studio' }[S.voice];
   if (k === 'logo') return (GAYA.find(g => g[0] === S.gaya)?.[1] || 'Asli') + ' · ' + (S.sub.gaya === 'kata' ? 'Subtitle per kata' : S.sub.gaya === 'kalimat' ? 'Subtitle kalimat' : 'Tanpa subtitle') + (S.wm.on ? ' · logo' : '');
@@ -1240,7 +1269,7 @@ function panel(k) {
     <div class="chips">${[['otomatis', 'Otomatis', 'Ikut mode, jenis cerita, dan gaya video'], ...Object.entries(A.BENTUK).map(([k, b]) => [k, b.label, b.ket])].map(([k, l, ket]) => `<button type="button" class="chip" data-bentuk="${k}" aria-pressed="${(S.bentuk || 'otomatis') === k}" title="${esc(ket)}">${esc(l)}</button>`).join('')}</div>
     <p class="note"><b>${esc(A.BENTUK[bentukNow()].label)}${A.BENTUK[S.bentuk] ? '' : ' (otomatis)'}:</b> ${esc(A.BENTUK[bentukNow()].ket)} Dialog hanya dipakai untuk film, short film, dan drama; video penjelasan, berita, tutorial, dan cerita dibawakan narator atau presenter dengan gaya videonya, sementara tokoh memperagakan.</p>
     ${S.mode3 === 'bebas' ? `<div class="row"><input type="text" id="mode3Teks" value="${esc(S.mode3Teks || '')}" placeholder="Contoh: vlog perjalanan, wawancara, review produk, puisi" style="flex:1;min-width:200px"><button class="btn g" type="button" data-act="mode3Teks">Pakai</button></div>` : ''}
-    <div class="row" style="margin-top:6px"><button class="btn" type="button" data-act="toNaskah">Lanjut ke ide & naskah</button></div>`;
+    <div class="row" style="margin-top:6px"><button class="btn" type="button" data-act="toKarakter">Lanjut ke karakter</button></div>`;
   if (k === 'tokoh_lama') return `<div class="seg" role="radiogroup" aria-label="Cara memilih tokoh" style="margin:0 0 10px"><button type="button" data-autocast="1" aria-pressed="${S.autoCast !== false}">AI pilihkan (otomatis)</button><button type="button" data-autocast="0" aria-pressed="${S.autoCast === false}">Pilih sendiri</button></div><p class="note">${S.autoCast !== false ? '<b>Otomatis:</b> saat naskah ditulis, AI memilih 1–4 tokoh yang cocok dengan cerita dan gaya video, lalu tokoh digambar sesuai gaya itu. Tab ini boleh dilewati. Mengubah tokoh di bawah otomatis beralih ke Pilih sendiri.' : '<b>Pilih sendiri:</b> tokoh di bawah dipakai apa adanya, tetap digambar sesuai gaya video.'}</p><p class="note">Pemeran dalam cerita (maksimal 4). Pilih tampilan dari galeri, atur rambut dan warna, atau unggah foto untuk dijadikan kartun.</p>
     <div class="cast">${S.cast.map((c, i) => { const sp = specOf(c); const fem = sp.body === 'female'; const hairs = fem ? HAIR_F : HAIR_M; return `<div class="tok${S.pick === i ? ' sel' : ''}"><button type="button" class="pic" data-pick="${i}" aria-label="Pilih ${esc(c.name)} untuk diganti dari galeri"><img alt="Kartun 3D ${esc(c.name)}" src="${snapshot(c)}">${c.photo ? `<img class="ph" alt="" src="${c.photo}">` : ''}</button>
       <div class="in"><input type="text" value="${esc(c.name)}" data-name="${i}" aria-label="Nama tokoh">
@@ -1254,6 +1283,40 @@ function panel(k) {
     ${S.gaya && S.gaya !== 'asli' ? `<p class="note">Gaya yang dipilih sekarang tidak memakai tokoh galeri. ${esc(lookText(S.gaya))} Nama, peran, jenis kelamin, warna baju dan rambut dari daftar pemeran tetap dipakai.</p>` : ''}
     <div class="gallery">${Object.entries(PRESETS_INFO).map(([p, info]) => `<button type="button" class="gal" data-gal="${p}"><img alt="" src="${snapshot({ preset: p, outfit: {} })}"><b>${esc(info.label)}</b><small>${esc(info.tag)}</small></button>`).join('')}</div>
     <div class="row" style="margin-top:6px"><button class="btn" type="button" data-act="toNaskah">Lanjut ke ide & naskah</button></div>`;
+  if (k === 'karakter') {
+    const fil = S.kfil || 'semua', pres = Object.entries(PRESETS_INFO).filter(([p, info]) => fil === 'semua' || (fil === 'cewek') === (info.spec.body === 'female'));
+    return `<div class="seg" role="radiogroup" aria-label="Cara memilih tokoh" style="margin:0 0 10px"><button type="button" data-autocast="1" aria-pressed="${S.autoCast !== false}">AI pilihkan (otomatis)</button><button type="button" data-autocast="0" aria-pressed="${S.autoCast === false}">Pilih sendiri</button></div>
+    <p class="note">${S.autoCast !== false ? '<b>Otomatis:</b> AI memilih tokoh yang cocok saat menulis naskah. Pilih atau ubah tokoh di bawah untuk mengatur sendiri.' : `<b>Pilih sendiri:</b> tokoh di bawah yang dipakai di naskah. Klik beberapa tokoh di galeri sekaligus (maksimal ${KMAX}), lalu atur rambut, wajah, tubuh, pakaian, dan aksesoris masing-masing.`}</p>
+    <h3 class="sub3">Galeri tokoh <small style="font-weight:400">· klik untuk memilih atau melepas, bisa banyak sekaligus</small></h3>
+    <div class="seg" role="radiogroup" aria-label="Saring galeri" style="margin:0 0 8px">${[['semua', 'Semua'], ['cowok', 'Cowok'], ['cewek', 'Cewek']].map(([v, l]) => `<button type="button" data-kfil="${v}" aria-pressed="${fil === v}">${l}</button>`).join('')}</div>
+    <div class="gallery">${pres.map(([p, info]) => { const on = S.cast.some(c => c.preset === p); return `<button type="button" class="gal${on ? ' on' : ''}" data-kgal="${p}" aria-pressed="${on}"><img alt="" ${snapLazy({ preset: p, outfit: {} })}><b>${on ? '✓ ' : ''}${esc(info.label)}</b><small>${esc(info.tag)}</small></button>`; }).join('')}</div>
+    <h3 class="sub3">Tokoh terpilih (${S.cast.length}/${KMAX})</h3>
+    <div class="cast kar1">${S.cast.map((c, i) => { const sp = specOf(c); const fem = sp.body === 'female'; const hairs = fem ? HAIR_F : HAIR_M; const sel = (path, opts, cur) => `<select data-ks="${i}:${path}">${Object.entries(opts).map(([v, l]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+      return `<div class="tok kar"><div class="pic"><img alt="Kartun 3D ${esc(c.name)}" ${snapLazy(c)}></div>
+      <div class="in"><input type="text" value="${esc(c.name)}" data-name="${i}" aria-label="Nama tokoh">
+      <div class="row tight"><label class="mini">Jenis kelamin${sel('body', { male: 'Cowok', female: 'Cewek' }, fem ? 'female' : 'male')}</label><label class="mini">Rambut<select data-hair="${i}">${Object.entries(hairs).map(([v, l]) => `<option value="${v}" ${sp.hair?.style === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="mini">${sp.hair?.style === 'hijab' ? 'Warna hijab' : 'Warna rambut'}<input type="color" value="${sp.hair?.color || '#1a1410'}" data-haircolor="${i}"></label></div>
+      <div class="row tight"><label class="mini">Bentuk wajah${sel('wajah', Object.fromEntries(Object.entries(WAJAH).map(([v, w]) => [v, w.label])), sp.wajah || 'oval')}</label><label class="mini">Warna kulit${sel('skin', KULIT, Object.keys(KULIT).includes(sp.skin) ? sp.skin : '')}</label><label class="mini">Warna mata<input type="color" value="${sp.eyes || '#3b2416'}" data-ks="${i}:eyes"></label></div>
+      <div class="row tight"><label class="mini">Bentuk tubuh<select data-model="${i}">${Object.entries(MODEL).map(([v, m]) => `<option value="${v}" ${(sp.model || 'nyata') === v ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}</select></label><label class="mini">Tinggi<input type="range" min="0.85" max="1.12" step="0.01" value="${sp.height || 1}" data-ks="${i}:height"></label></div>
+      <div class="row tight"><label class="mini">Baju atas${sel('top.type', BAJU, sp.top?.type)}</label><label class="mini">Warna<input type="color" value="${sp.top?.color || '#888888'}" data-topcolor="${i}"></label><label class="mini">Bawahan${sel('bottom.type', BAWAH, sp.bottom?.type)}</label><label class="mini">Warna<input type="color" value="${sp.bottom?.color || '#33363d'}" data-ks="${i}:bottom.color"></label></div>
+      <div class="row tight"><label class="mini">Sepatu${sel('shoes.type', SEPATU, sp.shoes?.type || 'sneakers')}</label><label class="mini">Warna<input type="color" value="${sp.shoes?.color || '#f2f2f2'}" data-ks="${i}:shoes.color"></label><label class="mini">Profesi<select data-job="${i}"><option value="">— Pakaian biasa —</option>${Object.entries(JOBS).map(([v, j]) => `<option value="${v}" ${c.job === v ? 'selected' : ''}>${esc(j.label)}</option>`).join('')}</select></label></div>
+      <div class="accs"><span class="mini">Aksesoris:</span> ${(sp.acc || []).map(a => `<button type="button" class="chip s" data-kacc="${i}:${a}" aria-pressed="true" title="Lepas">${esc(ACC[a] || a)} ✕</button>`).join('')}<select data-addacc="${i}" aria-label="Tambah aksesoris"><option value="">+ Tambah aksesoris</option>${Object.entries(ACC).filter(([a]) => !(sp.acc || []).includes(a)).map(([a, l]) => `<option value="${a}">${l}</option>`).join('')}</select></div>
+      <div class="row tight"><label class="btn g s file">Foto jadi tokoh<input type="file" accept="image/*" data-photo="${i}"></label>${S.cast.length > 1 ? `<button class="link" type="button" data-del="${i}">Hapus tokoh</button>` : ''}</div></div></div>`; }).join('')}</div>
+    ${S.gaya && S.gaya !== 'asli' ? `<p class="note">Gaya video sekarang: ${esc(lookText(S.gaya))} Nama, jenis kelamin, warna baju dan rambut tetap dipakai.</p>` : ''}
+    <div class="row" style="margin-top:6px"><button class="btn" type="button" data-act="toLokasi">Lanjut ke lokasi cerita</button></div>`;
+  }
+  if (k === 'lokasi') {
+    const pil = S.lokasiPilih || [], hor = isHoror();
+    const list = Object.entries(N.LOKASI).filter(([key]) => key !== 'peta' && (hor || !HOROR_SPOT.includes(key)));
+    return `${petaCard()}
+    <h3 class="sub3">Atau pilih dari ${list.length} lokasi studio</h3>
+    <div class="seg" role="radiogroup" aria-label="Cara memilih lokasi" style="margin:0 0 10px"><button type="button" data-klokmode="ai" aria-pressed="${!pil.length}">AI pilihkan (otomatis)</button><button type="button" data-klokmode="sendiri" aria-pressed="${!!pil.length}">Pilih sendiri</button></div>
+    <p class="note">${pil.length ? `<b>${pil.length} lokasi dipilih</b> (maksimal ${LMAX}). AI hanya memakai lokasi ini dan menyusun urutannya sesuai cerita.${S.peta?.d ? ' Lokasi nyata di atas tetap dipakai untuk adegan luar ruangan.' : ''}` : 'AI memilih lokasi yang cocok dengan cerita. Klik lokasi di bawah untuk memilih sendiri, bisa beberapa sekaligus.'}</p>
+    ${pil.length ? `<div class="chips">${pil.map(key => `<button type="button" class="chip s" data-kloc="${key}" aria-pressed="true">${esc(N.LOKASI[key]?.label || key)} ✕</button>`).join('')}</div>` : ''}
+    ${pil.some(k => N.dalamDari?.(k)) ? `<p class="note">🚪 Tokoh juga bisa masuk ke dalam: ${pil.filter(k => N.dalamDari?.(k)).map(k => `${esc(N.LOKASI[k].label)} → <b>${esc(N.LOKASI[N.dalamDari(k)].label)}</b>`).join(' · ')}</p>` : ''}
+    <input type="search" id="lokCari" placeholder="Cari lokasi: pantai, sekolah, kafe, hutan…" style="width:100%;margin:8px 0">
+    <div class="chips" id="lokList">${list.map(([key, v]) => `<button type="button" class="chip" data-kloc="${key}" aria-pressed="${pil.includes(key)}" title="${esc(short(v.isi || '', 140))}" data-cari="${esc((key + ' ' + v.label + ' ' + (v.isi || '')).toLowerCase())}">${esc(v.label)}</button>`).join('')}</div>
+    <div class="row" style="margin-top:6px"><button class="btn" type="button" data-act="toNaskah">Lanjut ke ide & naskah</button></div>`;
+  }
   if (k === 'naskah') {
     const n = S.naskah;
     return `<div class="seg" role="radiogroup" aria-label="Cara menulis naskah"><button type="button" data-mode="auto" aria-pressed="${S.mode !== 'manual'}">Otomatis (AI)</button><button type="button" data-mode="manual" aria-pressed="${S.mode === 'manual'}">Tulis sendiri (manual)</button></div>
@@ -1264,7 +1327,7 @@ function panel(k) {
       <div class="seg" role="radiogroup" aria-label="Jenis ide"><button type="button" data-ideamode="cerita" aria-pressed="${S.ideaMode !== 'masalah'}">🎬 Cerita bebas</button><button type="button" data-ideamode="masalah" aria-pressed="${S.ideaMode === 'masalah'}">💡 Masalah → Solusi</button></div>
       ${S.ideaMode === 'masalah' ? '<p class="note">Video dari masalah yang sering dihadapi orang, lalu tokoh memberi solusinya. Tulis masalahnya (misal: <i>gaji selalu habis sebelum akhir bulan</i>), atau kosongkan dan tekan <b>Saran ide</b>: AI memilih 5 masalah populer sekaligus.</p>' : ''}
       <p class="note">${S.writer === 'gpt' ? 'Halaman ini menyiapkan prompt lengkap untuk ChatGPT. Salin, tempel di chatgpt.com, lalu tempel jawabannya kembali ke sini.' : 'Tulis satu kalimat ide, atau minta saran ide dari AI.'}</p>
-      ${petaCard()}
+      ${S.writer === 'gpt' ? '' : `<p class="note">👥 ${S.cast.map(c => esc(c.name)).join(', ')} · 📍 ${S.peta?.d ? 'Lokasi nyata: ' + esc(String(S.peta.nama || '').split(',')[0]) : S.lokasiPilih?.length ? S.lokasiPilih.map(x => esc(N.LOKASI[x]?.label || x)).join(', ') : 'lokasi dipilih AI'} · <button class="link" type="button" data-tab="karakter">ubah tokoh</button> · <button class="link" type="button" data-tab="lokasi">ubah lokasi</button></p>`}
       <textarea id="kalimat" placeholder="${S.ideaMode === 'masalah' ? 'Contoh: Susah bangun pagi dan selalu telat ke sekolah.' : 'Contoh: Raka ketinggalan bus tapi malah ketemu teman lama di Pantai Padang.'}">${esc(S.kalimat)}</textarea>
       <div class="row">${S.writer === 'gpt' ? '<button class="btn" type="button" data-act="gptIdeas">Prompt ide dari kalimat</button><button class="btn g" type="button" data-act="gptSuggest">Prompt saran ide</button>' : '<button class="btn" type="button" data-act="ideas">Kembangkan jadi 5 ide</button><button class="btn g" type="button" data-act="suggest">Saran 5 ide</button><button class="btn g" type="button" data-act="autoAll" title="Dari satu kalimat: ide dipilih otomatis lalu naskah langsung ditulis">⚡ Otomatis: kalimat → naskah</button>'}</div>
       ${S.writer === 'gpt' && S.gptStage ? `<div class="gptbox"><div class="part"><h5>${S.gptStage === 'naskah' ? 'Prompt naskah' : 'Prompt ide'} untuk ChatGPT</h5><div class="row tight"><button class="btn g s" type="button" data-copy="gptPrompt">Salin prompt</button><a class="btn s" href="https://chatgpt.com/" target="_blank" rel="noopener">Buka ChatGPT</a></div></div>
@@ -1478,6 +1541,14 @@ root.addEventListener('click', async (e) => {
   if (d.dataset.pick) { S.pick = S.pick === +d.dataset.pick ? null : +d.dataset.pick; render(); return; }
   if (d.dataset.mode3) { S.mode3 = d.dataset.mode3; const g = MODE[S.mode3]?.[3]; if (g) S.gaya = g; if (S.mode3 === 'pov' && S.cast?.[0]) S.pov = S.cast[0].id; save(); render(); draw(cur); return; }
   if (d.dataset.bentuk) { S.bentuk = d.dataset.bentuk; S.draft = null; save(); render(); return; }
+  if (d.dataset.kfil) { S.kfil = d.dataset.kfil; render(); return; }
+  if (d.dataset.kgal) { const p = d.dataset.kgal, info = PRESETS_INFO[p]; const at = S.cast.findIndex(c => c.preset === p); S.autoCast = false;
+    if (at >= 0) { if (S.cast.length <= 1) { busy('Minimal satu tokoh.'); return; } S.cast.splice(at, 1); }
+    else { if (S.cast.length >= KMAX) { busy(`Maksimal ${KMAX} tokoh. Lepas dulu salah satu.`); return; } const used = new Set(S.cast.map(c => c.name)); let name = info.label; if (used.has(name)) name += ' ' + (S.cast.length + 1); S.cast.push({ id: N.slug(name) + S.cast.length, name, role: S.cast.length ? 'Pendamping' : 'Utama', preset: p, outfit: {}, desc: info.desc }); }
+    if (S.naskah) rebuildVideo(); render(); return; }
+  if (d.dataset.kacc) { const [i, a] = d.dataset.kacc.split(':'); const c = S.cast[+i]; const cur0 = specOf(c).acc || []; c.outfit.acc = cur0.includes(a) ? cur0.filter(x => x !== a) : [...cur0, a]; S.autoCast = false; if (S.naskah) rebuildVideo(); render(); return; }
+  if (d.dataset.klokmode) { if (d.dataset.klokmode === 'ai') S.lokasiPilih = []; else if (!S.lokasiPilih?.length) busy('Klik lokasi di daftar untuk memilih.'); save(); render(); return; }
+  if (d.dataset.kloc) { const key = d.dataset.kloc; const L = S.lokasiPilih = S.lokasiPilih || []; const at = L.indexOf(key); if (at >= 0) L.splice(at, 1); else { if (L.length >= LMAX) { busy(`Maksimal ${LMAX} lokasi.`); return; } L.push(key); } S.draft = null; save(); render(); return; }
   if (d.dataset.autocast) { S.autoCast = d.dataset.autocast === '1'; if (S.autoCast) S.autoCastKey = ''; save(); render(); return; }
   if (d.dataset.gal) { S.autoCast = false; const p = d.dataset.gal, info = PRESETS_INFO[p]; let i = S.pick; if (i == null) { if (S.cast.length >= 4) { busy('Klik dulu pemeran yang mau diganti.'); return; } S.cast.push({ id: N.slug(info.label) + S.cast.length, name: info.label, role: 'Pendamping', preset: p, outfit: {}, desc: info.desc }); } else { const c = S.cast[i]; c.preset = p; c.outfit = {}; c.photo = ''; c.desc = info.desc; if (c.name === (PRESETS_INFO[c.prevPreset]?.label)) c.name = info.label; c.prevPreset = p; } render(); return; }
   if (d.dataset.del) { S.autoCast = false; S.cast.splice(+d.dataset.del, 1); S.pick = null; render(); return; }
@@ -1497,6 +1568,8 @@ root.addEventListener('click', async (e) => {
   if (d.dataset.copy) { const el = document.getElementById(d.dataset.copy), lbl = d.textContent; try { await navigator.clipboard.writeText(el.textContent); d.textContent = 'Tersalin ✓'; } catch (er) { try { const r = document.createRange(); r.selectNodeContents(el); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); document.execCommand && document.execCommand('copy') ? d.textContent = 'Tersalin ✓' : d.textContent = 'Teks sudah diblok, tekan Salin'; } catch (e2) { d.textContent = 'Blok teksnya lalu salin'; } } setTimeout(() => d.textContent = lbl, 2200); return; }
   const a = d.dataset.act;
   if (a === 'jenisLain') { const v = $('#jenisLain').value.trim(); if (v) { S.jenis = v; next('jenis'); } }
+  if (a === 'toKarakter') { go('karakter'); return; }
+  if (a === 'toLokasi') { go('lokasi'); return; }
   if (a === 'addTok') { S.autoCast = false; const p = ['girl', 'friend', 'aisyah', 'elder'].find(x => !S.cast.some(c => c.preset === x)) || 'friend'; const info = PRESETS_INFO[p]; S.cast.push({ id: N.slug(info.label) + S.cast.length, name: info.label, role: 'Pendamping', preset: p, outfit: {}, desc: info.desc }); render(); }
   if (a === 'toNaskah') go('naskah');
   if (a === 'mode3Teks') { S.mode3Teks = $('#mode3Teks').value.trim(); save(); render(); }
@@ -1551,7 +1624,7 @@ root.addEventListener('click', async (e) => {
   if (a === 'write') {
     d.disabled = true; let scenes = null, why = '';
     if (S.naskah) S.draft = null;
-    if (!S.nrActive) { try { await autoCast(busy); } catch (er) { } }
+    if (!S.nrActive && S.autoCast !== false) { try { await autoCast(busy); } catch (er) { } }
     try { scenes = await writeNaskah(busy); } catch (er) { why = er?.code || 'upstream_error'; }
     d.disabled = false;
     const n = scenes ? N.normalize({ judul: S.idea.judul, logline: S.idea.premis, cast: S.cast, scenes: A.isiArah(scenes, S.gaya), ...kataFlag() }) : null;
@@ -1589,12 +1662,21 @@ root.addEventListener('input', (e) => {
   if (el.id === 'subPos') { S.sub.posisi = +el.value; save(); draw(cur); }
   if (el.id === 'fxVol') { S.fx.vol = +el.value; save(); clearTimeout(window.__fxT); window.__fxT = setTimeout(scheduleMix, 400); }
   if (el.id === 'trate') { S.trate = +el.value; save(); }
+  if (el.id === 'lokCari') { const q = el.value.trim().toLowerCase(); document.querySelectorAll('#lokList [data-cari]').forEach(b => { b.hidden = !!q && !b.dataset.cari.includes(q); }); }
   if (el.id === 'manual') S.manual = el.value;
   if (el.id === 'gptAns') S.gptAns = el.value;
 });
 root.addEventListener('change', async (e) => {
   const el = e.target;
+  if (el.closest?.('.tok.kar')) S.autoCast = false; // an edited character is the user's own choice: the AI no longer recasts
   if (el.dataset.hantu != null && el.matches('select[data-hantu]') && S.naskah) { const sc = S.naskah.scenes[+el.dataset.hantu]; if (sc) { sc.hantu = el.value; save(); rebuildVideo(); render(); } }
+  if (el.dataset.ks) { const [i, path] = el.dataset.ks.split(':'); const c = S.cast[+i]; let v = el.value; S.autoCast = false;
+    if (path === 'height') v = Math.min(1.12, Math.max(0.85, +v || 1));
+    if (path === 'body') { const sp = specOf(c), fem = v === 'female'; const ok = fem ? HAIR_F : HAIR_M; c.outfit.body = v; if (!ok[sp.hair?.style]) c.outfit.hair = Object.assign({}, sp.hair, { style: fem ? 'long' : 'short' }); if (fem && sp.bottom?.type === 'cargo') c.outfit.bottom = Object.assign({}, sp.bottom, { type: 'jeans' }); }
+    else if (path === 'skin' && !v) delete c.outfit.skin;
+    else if (path.includes('.')) { const [a1, b1] = path.split('.'); c.outfit[a1] = Object.assign({}, specOf(c)[a1], { [b1]: v }); }
+    else c.outfit[path] = v;
+    if (S.naskah) rebuildVideo(); render(); return; }
   if (el.dataset.name) { const c = S.cast[+el.dataset.name]; c.name = el.value.trim() || c.name; render(); }
   if (el.dataset.model) { const c = S.cast[+el.dataset.model]; c.outfit = Object.assign({}, c.outfit, { model: el.value }); if (c.outfit0) c.outfit0 = Object.assign({}, c.outfit0, { model: el.value }); if (S.naskah) rebuildVideo(); render(); }
   if (el.dataset.job != null && el.matches('select[data-job]')) { const c = S.cast[+el.dataset.job]; if (!c.outfit0) c.outfit0 = JSON.parse(JSON.stringify(c.outfit || {})); const job = el.value; if (job) { const base = specOf({ preset: c.preset, outfit: c.outfit0 }); c.outfit = applyJob(base, job); c.job = job; } else { c.outfit = c.outfit0; delete c.outfit0; delete c.job; } if (S.naskah) rebuildVideo(); render(); }

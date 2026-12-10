@@ -2,6 +2,7 @@
 import { pohon } from './alam.js';
 import { nasiGorengPiring, matMasakan } from './makanan.js';
 import { THREE, RoundedBoxGeometry, M, mesh, group, rng, V, clamp, lerp, smooth, canvasTex, triOutline } from './core.js';
+import * as KD from './kendaraan.js';
 
 export const LIGHTING = {
   morning: { sun: [0.6, 0.3, -0.74], sunColor: '#ffbe78', sunI: 4.2, hemiSky: '#a9c8f0', hemiGround: '#9a7350', hemiI: 0.95, fog: '#f7c48e', sky: [[0.42, 0.64, 0.90], [0.80, 0.83, 0.90], [1.0, 0.78, 0.55]], exposure: 1.0, lit: 0.3 },
@@ -210,7 +211,7 @@ export function buildCity(scene, cfg = {}) {
   const carCols = ['#3a6ea5', '#e0d7c6', '#b23a3a', '#2f4f4f', '#d9a441', '#6d6d72'];
   { let i = 0; for (let z = -70; z < CURB - 6; z += 9) { if ((cfg.props || []).some(p => Math.abs(p.pos[2] - z) < 4)) { i++; continue; } const c = buildCar(city, carCols[i % 6]); c.position.set(4.0, 0.04, z); i++; } }
   const moving = [[9.0, 80, -9, 0], [6.2, -80, 10, 3], [9.0, 80, -8.5, 9.5], [6.2, -80, 9, 14]].map(([x, z0, v, t0], i) => ({ car: buildCar(city, carCols[(i + 2) % 6]), x, z0, v, t0 }));
-  dyn.push((t) => moving.forEach(m => { const per = 160 / Math.abs(m.v); const u = ((t - m.t0) % per + per) % per; m.car.position.set(m.x, 0.04, m.z0 + m.v * u); m.car.rotation.y = m.v < 0 ? Math.PI : 0; }));
+  dyn.push((t) => moving.forEach(m => { const per = 160 / Math.abs(m.v); const u = ((t - m.t0) % per + per) % per; m.car.position.set(m.x, 0.04, m.z0 + m.v * u); m.car.rotation.y = m.v < 0 ? Math.PI : 0; KD.putarRoda(m.car.children[0], Math.abs(m.v) * u); }));
   // extras walking
   const extras = [];
   const defs = cfg.extras ?? 8; const er = rng(21);
@@ -238,16 +239,8 @@ export function buildCity(scene, cfg = {}) {
   };
 }
 
-export function buildCar(parent, color) {
-  const g = group(parent);
-  mesh(new RoundedBoxGeometry(1.8, 0.6, 4.2, 3, 0.18), M(color, { roughness: 0.3, metalness: 0.45 }), g, [0, 0.55, 0]);
-  mesh(new RoundedBoxGeometry(1.6, 0.55, 2.2, 3, 0.2), M('#2b3440', { roughness: 0.12, metalness: 0.6 }), g, [0, 1.05, -0.2]);
-  for (const [x, z] of [[-0.85, 1.3], [0.85, 1.3], [-0.85, -1.3], [0.85, -1.3]]) mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.25, 16), M('#1b1b1e'), g, [x, 0.33, z], [0, 0, Math.PI / 2]);
-  mesh(new THREE.BoxGeometry(1.5, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: '#fff4d6' }), g, [0, 0.62, 2.11], [0, 0, 0], [1, 1, 1], false);
-  mesh(new THREE.BoxGeometry(1.5, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: '#ff2a2a' }), g, [0, 0.62, -2.11], [0, 0, 0], [1, 1, 1], false);
-  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  return g;
-}
+let _kd = 0;
+export function buildCar(parent, color) { const g = group(parent); KD.mobil(g, { warna: color, jenis: ['sedan', 'hatch', 'suv', 'sedan', 'van'][_kd++ % 5] }); return g; }
 export function buildPed(parent, color, pants, skin, hairc, scale) {
   const P = { root: group(parent), scale };
   const body = group(P.root, [0, 0.9 * scale, 0]); P.body = body;

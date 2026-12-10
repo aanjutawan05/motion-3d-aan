@@ -15,7 +15,7 @@ export const ADEGAN = { rem_blong: 'rem blong: kendaraan melaju kencang tak terk
   berkelahi: 'bertarung: kuda-kuda, saling pukul dan tangkis', pukul: 'memukul lawan', tendang: 'menendang lawan', tangkis: 'menangkis serangan', menghindar: 'menghindar/mengelak serangan', kena_pukul: 'terkena pukulan' };
 const FIGHT = new Set(['berkelahi', 'pukul', 'tendang', 'tangkis', 'menghindar', 'kena_pukul']);
 export const GEST = ['shrug', 'nod', 'shake', 'think', 'cheer', 'hips', 'crossArms', 'laugh', 'breath', 'tilt', 'lookUp', 'bow', 'straps', 'wave', ...Object.keys(AKSI), ...Object.keys(ADEGAN)];
-const INSIDE = ['rumah', 'kamar', 'kafe', 'kelas', 'kantor', 'dapur', 'perpustakaan', 'klinik', 'minimarket', 'warung', 'rumahmakan', 'mallindoor', 'miepedas', 'rumahangkerdalam', 'rstua', 'sekolahmalam', 'gudangtua', 'barbershop', 'gym', 'bioskop', 'studiokonten', 'bank', 'tokokue', 'kantin', 'masjiddalam'];
+const INSIDE = ['dalamkereta', 'dalambus', 'dalammobil', 'rumah', 'kamar', 'kafe', 'kelas', 'kantor', 'dapur', 'perpustakaan', 'klinik', 'minimarket', 'warung', 'rumahmakan', 'mallindoor', 'miepedas', 'rumahangkerdalam', 'rstua', 'sekolahmalam', 'gudangtua', 'barbershop', 'gym', 'bioskop', 'studiokonten', 'bank', 'tokokue', 'kantin', 'masjiddalam'];
 // what the words of a line say should be seen on screen (Indonesian, casual spellings included)
 const RULE_G = [
   [/rem\w*\s*(nya\s*)?blong|blong\s*rem|gak bisa nge?rem|nggak bisa nge?rem|tidak bisa (di)?rem|gak bisa berhenti|nggak bisa berhenti|tidak bisa berhenti/, 'rem_blong'],
@@ -214,6 +214,9 @@ export const LOKASI = {
   tokokue: { label: 'Toko kue / bakery', set: 'tokokue', sit: true, isi: 'toko kue: etalase kaca penuh kue warna-warni, oven menyala, papan TOKO KUE MANIS, meja kecil untuk makan' },
   kantin: { label: 'Kantin sekolah / kantor', set: 'kantin', sit: true, isi: 'kantin: lapak BAKSO, NASI GORENG, ES TEH, meja panjang dan bangku, orang sedang makan' },
   masjiddalam: { label: 'Dalam masjid', set: 'masjiddalam', sit: true, isi: 'ruang dalam masjid: karpet hijau bermotif sajadah, mihrab, mimbar kayu, jendela tinggi, lampu gantung emas' },
+  dalamkereta: { label: 'Dalam kereta / trem', set: 'dalamkereta', sit: true, P: [[-1.15, 0, -1.4], [1.15, 0, -0.6]], lim: [[-1.0, 1.0], [-5, 5]], noCrowd: true, isi: 'di dalam gerbong trem hijau-krem yang sedang berjalan: bangku panjang biru di bawah jendela, pegangan tangan bergantung, iklan di atas jendela, penumpang lain, pemandangan laut dan rumah lewat di jendela' },
+  dalambus: { label: 'Dalam bus', set: 'dalambus', sit: true, duduk: true, P: [[-0.94, 0, 1.45], [-0.5, 0, 1.45]], yaw: 0, noFace: true, lim: [[-1.0, 1.0], [-4, 4]], noCrowd: true, isi: 'di dalam bus kota yang berjalan: kursi merah berbaris, gorden merah, sopir di depan, penumpang lain, jalan kota lewat di jendela' },
+  dalammobil: { label: 'Dalam mobil', set: 'dalammobil', sit: true, duduk: true, P: [[-0.38, 0, -0.05], [0.38, 0, -0.05]], yaw: 0, noFace: true, lim: [[-0.5, 0.5], [-0.3, 0.3]], noCrowd: true, isi: 'di dalam mobil yang sedang melaju: sopir memegang setir, penumpang di sebelahnya, dasbor, jalan dan rumah lewat di jendela' },
   halte: { label: 'Halte bus', set: 'halte', sit: false, isi: 'halte beratap biru dengan bangku, rambu BUS HALTE, jalan raya, bus kuning yang datang dan pergi, mobil lewat, pohon, gedung' },
   ...FANTASI_LOKASI,
   ...RUMAH_LOKASI, ...RAKIT_LOKASI, ...PETA_LOKASI,
@@ -270,6 +273,7 @@ function lineOf(l) {
 // where a scene happens, read from its own words (used when the AI gave no place, or kept a street for a scene
 // that clearly happens elsewhere)
 const SPOT_WORDS = [
+  [/naik (kereta|trem|krl|commuter)|(dalam|di) (kereta|trem|gerbong)/, 'dalamkereta'], [/naik bus|(dalam|di) bus\b|naik angkot/, 'dalambus'], [/naik mobil|(dalam|di) mobil|nyetir|menyetir|mobilnya|naik taksi/, 'dalammobil'],
   [/rumah makan|nasi padang|masakan padang|restoran padang|warung padang|lapau nasi/, 'rumahmakan'], [/(depan|gedung|halaman|parkiran|lobi) rumah sakit|\bigd\b|ambulans/, 'rumahsakit'],
   ...RUMAH_KATA, ...RAKIT_KATA, ...FANTASI_KATA,
   [/toko (kue|roti)|bakery|kue ulang tahun|beli kue/, 'tokokue'],
@@ -282,6 +286,14 @@ const SPOT_WORDS = [
   [/kemah|api unggun|tenda/, 'kemah'], [/masjid|salat|sholat|mengaji/, 'masjiddalam'], [/mal\b|mall|belanja baju/, 'mallindoor'], [/warung|makan siang/, 'warung'],
   [/bioskop|nonton film/, 'bioskop'], [/kolam renang|berenang/, 'kolamrenang'], [/gym|fitness/, 'gym'], [/rumah|ruang tamu/, 'rumah'], [/taman/, 'taman'],
 ];
+// every outdoor place has an inside the characters can walk into (the next scene happens there)
+export const DALAM_DARI = {
+  stasiun: 'dalamkereta', halte: 'dalambus', terminal: 'dalambus', haltetranspadang: 'dalambus', bandara: 'dalammobil', spbu: 'minimarket', bengkel: 'dalammobil', 'jalan-zebra': 'dalammobil',
+  'jalan-kios': 'kafe', 'jalan-toko': 'minimarket', rumahsakit: 'klinik', pasar: 'warung', pasarraya: 'rumahmakan', pasarmalam: 'warung', angkringan: 'warung', malioboro: 'warung', ruko: 'minimarket', gang: 'rumah', kampung: 'rumah', joglo: 'rumah', rumahgadang: 'rumah',
+  rumahangker: 'rumahangkerdalam', kantorpolisi: 'kantor', posdamkar: 'kantor', perkantoran: 'kantor', kantorgubernur: 'kantor', balaikota: 'kantor', unand: 'kelas', lapangan: 'kantin', lapanganbasket: 'kantin', gor: 'gym',
+  taman: 'kafe', pantai: 'kafe', pantaipadang: 'kafe', lorongpantai: 'kafe', kotatua: 'kafe', mall: 'mallindoor', rooftop: 'kamar', masjidraya: 'masjiddalam', istiqlal: 'masjiddalam', alhakim: 'masjiddalam', kemah: 'kemah', sawah: 'rumah', kolamrenang: 'gym', sekolahmalam: 'sekolahmalam',
+};
+export const dalamDari = (k) => { const d = DALAM_DARI[k]; return d && LOKASI[d] && d !== k ? d : null; };
 export function spotGuess(txt) {
   const t = String(txt || '').toLowerCase(), trig = SPOT_WORDS.find(([re, k]) => re.test(t) && LOKASI[k])?.[1] || '', sc = rakitWorthy(t);
   // a building described in detail that no place has is assembled from the words; a named charming building keeps its place
@@ -653,19 +665,19 @@ export function compileScene(n, s, si, lines, D, castSpecs) {
   // and around a landmark (always on the +x side) they move away from it instead of into it
   const FLIP = L.look ? -1 : 1, ALONG_Z = ['gang', 'jembatan'].includes(L.set);
   const ROOM = INSIDE.includes(L.set) || ['rumahmakan', 'miepedas', 'mallindoor'].includes(L.set);
-  const LIM = ROOM ? [[-2.3, 2.3], [-2.3, 2.3]] : L.set === 'gang' ? [[-2.1, 2.1], [-22, 22]] : L.set === 'jembatan' ? [[-1.3, 1.3], [-17, 17]] : L.set === 'padepokan' ? [[-3, 3], [-3, 3]] : L.set === 'haltetranspadang' ? [[-25, 3.6], [-8, 3.8]] : [[-40, 40], [-40, 40]];
+  const LIM = L.lim ? L.lim : ROOM ? [[-2.3, 2.3], [-2.3, 2.3]] : L.set === 'gang' ? [[-2.1, 2.1], [-22, 22]] : L.set === 'jembatan' ? [[-1.3, 1.3], [-17, 17]] : L.set === 'padepokan' ? [[-3, 3], [-3, 3]] : L.set === 'haltetranspadang' ? [[-25, 3.6], [-8, 3.8]] : [[-40, 40], [-40, 40]];
   const clampP = (p) => [r2(Math.min(LIM[0][1], Math.max(LIM[0][0], p[0]))), 0, r2(Math.min(LIM[1][1], Math.max(LIM[1][0], p[2])))];
   const city = L.set === 'city';
-  const sit = s.pose === 'duduk' && L.sit;
+  const sit = (s.pose === 'duduk' || L.duduk) && L.sit;
   const ride = !sit && s.naik ? s.naik : '';
   const A = city ? L.A : sit ? [-0.39, 0, -0.65] : [-0.3, 0, -0.5];
   const off = sit ? [0.78, 0, 1.3] : ride ? [0.35, 0, 1.5] : OFF;
-  const P = [A, [A[0] + off[0], 0, A[2] + off[2]]];
+  const P = L.P ? L.P.map(p => p.slice()) : [A, [A[0] + off[0], 0, A[2] + off[2]]];
   const a = ids[0], b = ids[1];
   const cast = {};
   ids.forEach((id, i) => {
     const c = castSpecs[id];
-    cast[id] = { preset: c.preset, outfit: c.outfit, start: P[i], yaw: ride && i === 0 ? 90 * FLIP : two ? yawTo(P[i], P[1 - i]) : (city ? 0 : 35), headphonesOn: false };
+    cast[id] = { preset: c.preset, outfit: c.outfit, start: P[i], yaw: L.yaw != null ? L.yaw : ride && i === 0 ? 90 * FLIP : two ? yawTo(P[i], P[1 - i]) : (city ? 0 : 35), headphonesOn: false };
   });
   const T = [], shots = [];
   const first = lines[0]?.t ?? 3;
@@ -678,7 +690,7 @@ export function compileScene(n, s, si, lines, D, castSpecs) {
     if (s.pose === 'datang') { cast[a].start = [A[0] - 9 * FLIP, 0, A[2]]; T.push({ t: 0, who: a, do: 'ride', vehicle: ride, path: [A], dur: D + 5 }); shot({ t: 0, cam: 'full', subject: a, angle: 70, dist: 4.2, push: 0.05 }); }
     else { T.push({ t: -1, who: a, do: 'ride', vehicle: ride, dur: D + 5 }); shot({ t: 0, cam: 'wide', subject: a, angle: 60, dist: inside ? 4.0 : 6.5, height: inside ? 1.8 : 2.2, push: 0.16 }); }
     if (two) T.push({ t: 0, who: b, do: 'face', target: a });
-  } else if (s.pose === 'datang' && first > 2.6) {
+  } else if (s.pose === 'datang' && first > 2.6 && !L.duduk) {
     const walker = lines[0]?.who || a;
     const k = ids.indexOf(walker), dest = P[Math.max(0, k)];
     cast[walker].start = ROOM ? [dest[0] - 0.3, 0, Math.max(LIM[1][0], dest[2] - 1.8)] : [dest[0] - 0.4, 0, dest[2] - 3.6]; cast[walker].yaw = 0;
@@ -687,7 +699,7 @@ export function compileScene(n, s, si, lines, D, castSpecs) {
     else T.push({ t: Math.max(0.3, first - 1.0), who: walker, do: 'face', target: 'camera' });
     shot({ t: 0, cam: 'full', subject: walker, angle: 25, dist: 3.6, push: 0.1 });
   } else {
-    if (two) { T.push({ t: 0, who: a, do: 'face', target: b }); T.push({ t: 0, who: b, do: 'face', target: a }); }
+    if (two && !L.noFace) { T.push({ t: 0, who: a, do: 'face', target: b }); T.push({ t: 0, who: b, do: 'face', target: a }); }
     if (L.look) {
       // establishing shot that frames the place's landmark, with the characters in the foreground
       const C0 = two ? [(P[0][0] + P[1][0]) / 2, (P[0][2] + P[1][2]) / 2] : [P[0][0], P[0][2]];
@@ -820,7 +832,7 @@ export function compileScene(n, s, si, lines, D, castSpecs) {
     hantu = [{ jenis: s.hantu, ev }];
   }
   if (D - endT > 1.4) shot(two ? { t: r2(endT + 0.2), cam: 'twoShot', a, b, angle: -45, side: 1, push: 0.12 } : { t: r2(endT + 0.2), cam: 'full', subject: a, angle: 15, dist: 3.2, push: 0.1 });
-  if (s.ramai > 0 && !hantu) {
+  if (s.ramai > 0 && !hantu && !L.noCrowd) {
     const watch = /penonton|menonton|sorak|tepuk tangan|pertunjukan|lomba|panggung/.test(lines.map(l => String(l.text)).join(' ').toLowerCase());
     const C0 = two ? [(P[0][0] + P[1][0]) / 2, 0, (P[0][2] + P[1][2]) / 2] : P[0];
     const views = [];
