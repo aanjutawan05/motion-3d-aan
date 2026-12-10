@@ -11,10 +11,11 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 export const LANGIT = {
   pagi: { elevation: 22, azimuth: 115, turbidity: 6, rayleigh: 1.6, sun: 3.0, col: '#fff0dc', env: 0.9, exp: 0.9, fog: '#c9d3dc' },
   siang: { elevation: 58, azimuth: 160, turbidity: 5, rayleigh: 1.2, sun: 3.2, col: '#fff7ec', env: 0.9, exp: 0.85, fog: '#cdd9e6' },
+  sore: { elevation: 24, azimuth: 235, turbidity: 7, rayleigh: 2, sun: 3.1, col: '#ffd8a0', env: 0.95, exp: 0.85, fog: '#d8bc9c' },
   senja: { elevation: 4, azimuth: 200, turbidity: 8, rayleigh: 2.5, sun: 3.2, col: '#ffb070', env: 1.0, exp: 0.75, fog: '#a8826e' },
   malam: { elevation: -5, azimuth: 210, turbidity: 10, rayleigh: 3, sun: 0.45, col: '#8fa4ff', env: 1.4, exp: 0.95, fog: '#10141e', moon: true },
 };
-const TIME2SKY = { morning: 'pagi', noon: 'siang', sunset: 'senja', night: 'malam' };
+const TIME2SKY = { morning: 'pagi', noon: 'siang', afternoon: 'sore', sunset: 'senja', night: 'malam' };
 export const skyFor = (real, time) => LANGIT[real === 'ikut' ? (TIME2SKY[time] || 'pagi') : real] || LANGIT.senja;
 
 // ---- 01 BAHAN: grime injected into the material's own shader; amount is a shared uniform, 0 = clean ----

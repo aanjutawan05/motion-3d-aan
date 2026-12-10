@@ -1,10 +1,12 @@
 // world.js — sets (city street), lighting by time of day, props, extras, cat
 import { pohon } from './alam.js';
+import { nasiGorengPiring, matMasakan } from './makanan.js';
 import { THREE, RoundedBoxGeometry, M, mesh, group, rng, V, clamp, lerp, smooth, canvasTex, triOutline } from './core.js';
 
 export const LIGHTING = {
   morning: { sun: [0.6, 0.3, -0.74], sunColor: '#ffbe78', sunI: 4.2, hemiSky: '#a9c8f0', hemiGround: '#9a7350', hemiI: 0.95, fog: '#f7c48e', sky: [[0.42, 0.64, 0.90], [0.80, 0.83, 0.90], [1.0, 0.78, 0.55]], exposure: 1.0, lit: 0.3 },
   noon: { sun: [0.3, 0.85, -0.4], sunColor: '#fff4e2', sunI: 4.0, hemiSky: '#b9d6ff', hemiGround: '#8f8170', hemiI: 1.1, fog: '#cfe0f2', sky: [[0.30, 0.55, 0.92], [0.62, 0.78, 0.95], [0.85, 0.90, 0.96]], exposure: 0.95, lit: 0.1 },
+  afternoon: { sun: [-0.6, 0.38, -0.7], sunColor: '#ffd49a', sunI: 4.1, hemiSky: '#b0c4e8', hemiGround: '#a07a52', hemiI: 0.95, fog: '#f0d2a8', sky: [[0.36, 0.56, 0.88], [0.78, 0.80, 0.88], [1.0, 0.84, 0.62]], exposure: 1.0, lit: 0.35 },
   sunset: { sun: [-0.7, 0.12, 0.7], sunColor: '#ff9a52', sunI: 4.0, hemiSky: '#8c8fd0', hemiGround: '#a0603a', hemiI: 0.8, fog: '#f39a6a', sky: [[0.28, 0.30, 0.62], [0.85, 0.55, 0.55], [1.0, 0.62, 0.35]], exposure: 1.05, lit: 0.6 },
   night: { sun: [0.4, 0.6, -0.6], sunColor: '#8fa8ff', sunI: 0.7, hemiSky: '#3a4a7a', hemiGround: '#20180f', hemiI: 0.55, fog: '#1c2340', sky: [[0.03, 0.05, 0.14], [0.08, 0.10, 0.25], [0.20, 0.18, 0.30]], exposure: 1.25, lit: 0.85 },
 };
@@ -22,7 +24,7 @@ export function buildLighting(scene, time = 'morning') {
   const fill = new THREE.DirectionalLight(time === 'night' ? '#ffcf9a' : '#ffe7d0', time === 'night' ? 1.2 : 0.85); scene.add(fill); scene.add(fill.target);
   // rim (back) light: a thin bright edge on hair and shoulders separates the characters from the background, so the
   // picture reads in depth instead of flat; colour follows the time of day (warm sun, cool moon)
-  const RIM = { morning: ['#ffd9a8', 1.6], noon: ['#fff6e6', 1.2], sunset: ['#ffb070', 2.0], night: ['#8fb4ff', 1.8] }[time] || ['#ffffff', 1.3];
+  const RIM = { morning: ['#ffd9a8', 1.6], noon: ['#fff6e6', 1.2], afternoon: ['#ffd090', 1.7], sunset: ['#ffb070', 2.0], night: ['#8fb4ff', 1.8] }[time] || ['#ffffff', 1.3];
   const rim = new THREE.DirectionalLight(RIM[0], RIM[1]); scene.add(rim); scene.add(rim.target);
   const [top, mid, hor] = L.sky;
   const skyMat = new THREE.ShaderMaterial({
@@ -173,10 +175,10 @@ export function buildCity(scene, cfg = {}) {
       mesh(new THREE.SphereGeometry(0.22, 26, 12, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.38), wokM, wok, [0, 0.17, 0]);
       mesh(new THREE.TorusGeometry(0.205, 0.012, 6, 30), wokM, wok, [0, 0.0, 0], [Math.PI / 2, 0, 0]);
       mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.26, 8), M('#5a3a22'), wok, [0, 0.02, -0.32], [Math.PI / 2 - 0.25, 0, 0]);
-      const rice = mesh(new THREE.SphereGeometry(0.15, 18, 10), M('#e9b25a', { roughness: 0.7 }), wok, [0, -0.02, 0], [0, 0, 0], [1, 0.3, 1]);
+      const rice = mesh(new THREE.SphereGeometry(0.15, 18, 10), matMasakan('nasigoreng', { rep: 2 }), wok, [0, -0.02, 0], [0, 0, 0], [1, 0.3, 1]);
       for (let i = 0; i < 8; i++) mesh(new THREE.SphereGeometry(0.018, 8, 6), M(i % 2 ? '#d64a2f' : '#7fb35a'), rice, [Math.sin(i * 2.3) * 0.1, 0.12, Math.cos(i * 2.3) * 0.1]);
       // plates, bottles
-      for (let i = 0; i < 2; i++) mesh(new THREE.CylinderGeometry(0.12, 0.09, 0.025, 18), M('#f7f4ee'), k, [-0.05 + i * 0.02, 0.89 + i * 0.026, 0.18]);
+      for (let i = 0; i < 2; i++) nasiGorengPiring(k, [-0.05 + i * 0.3, 0.88, 0.18], 0.12, i + 1);
       for (let i = 0; i < 3; i++) mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.18, 10), M(['#3b2013', '#c0392b', '#e9d8a6'][i]), k, [-0.72 + i * 0.08, 0.97, 0.15]);
       // flame + steam
       const fireTex = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 40, 0, 32, 36, 32); gr.addColorStop(0, 'rgba(255,250,200,1)'); gr.addColorStop(0.35, 'rgba(255,170,40,0.9)'); gr.addColorStop(0.7, 'rgba(240,70,20,0.45)'); gr.addColorStop(1, 'rgba(200,30,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });

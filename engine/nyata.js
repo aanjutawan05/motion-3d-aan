@@ -157,6 +157,15 @@ function sculpt(p, fem, jawK) {
 
 // ---------------------------------------------------------------- hair
 // a head-shaped collider (a little larger than the skull) and the torso under it, in head space
+// fine strands painted along every clump: many thin light and dark lines, so a close-up reads as hair, not as plates
+let STRAND = null;
+function strandTex() {
+  if (STRAND) return STRAND; const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'), r = rng(41);
+  g.fillStyle = '#e6e6e6'; g.fillRect(0, 0, 128, 64);
+  for (let i = 0; i < 150; i++) { const x = r() * 128, v = 150 + Math.floor(r() * 105); g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = 0.6 + r() * 1.4; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + (r() - 0.5) * 4, 20, x + (r() - 0.5) * 4, 44, x + (r() - 0.5) * 3, 64); g.stroke(); }
+  for (let i = 0; i < 40; i++) { const x = r() * 128; g.strokeStyle = 'rgba(40,40,40,0.5)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (r() - 0.5) * 3, 64); g.stroke(); }
+  STRAND = new THREE.CanvasTexture(c); STRAND.wrapS = STRAND.wrapT = THREE.RepeatWrapping; STRAND.anisotropy = 8; return STRAND;
+}
 function hairGeo(style, fem, seed, col) {
   const C = new THREE.Vector3(0, 0.006, -0.004), R = new THREE.Vector3(fem ? 0.079 : 0.082, fem ? 0.12 : 0.124, fem ? 0.102 : 0.106);
   const r = rng(seed);
@@ -181,7 +190,7 @@ function hairGeo(style, fem, seed, col) {
   const tie = S === 'ponytail' ? new THREE.Vector3(0, 0.035, -0.118) : null;
   const buns = S === 'halfbun' ? [new THREE.Vector3(0, 0.095, -0.1)] : S === 'twinbun' ? [new THREE.Vector3(-0.075, 0.11, -0.035), new THREE.Vector3(0.075, 0.11, -0.035)] : [];
   const longS = ['long', 'wavy', 'straight', 'halfbun', 'twinbun'].includes(S);
-  const roots = fib(longS || S === 'bob' ? 1500 : 1100);
+  const roots = fib(longS || S === 'bob' ? 1700 : 2400);   // short cuts: more, finer clumps so a close-up reads as hair, not scales
   const partX = S === 'sidepart' ? -0.32 : (longS || S === 'bob' || S === 'middle') ? 0.02 : null;
   for (const d of roots) {
     const top = sm((d.y - 0.28) / 0.25), frontness = sm(d.z * 2), back = sm(-d.z * 2 - 0.3), side = Math.sign(d.x) || 1;
@@ -219,8 +228,8 @@ function hairGeo(style, fem, seed, col) {
       }
     }
     P.init.x += (r() - 0.5) * P.jit; P.init.y += (r() - 0.5) * P.jit * 0.5; P.init.z += (r() - 0.5) * P.jit; P.init.normalize();
-    P.w *= 0.85 + r() * 0.3;
-    strands.push({ root: onE(d, 0.99), d, P, ph: r() * TAU, tint: 0.86 + r() * 0.22 });
+    P.w *= (longS || S === 'bob' ? 0.9 : 0.66) * (0.85 + r() * 0.3);
+    strands.push({ root: onE(d, 0.99), d, P, ph: r() * TAU, tint: 0.93 + r() * 0.12 });
   }
   // a ponytail and buns: their own clumps
   const extra = [];
@@ -229,7 +238,7 @@ function hairGeo(style, fem, seed, col) {
 
   // grow every clump along the scalp: it follows its flow over the head (projected on the surface), sits on a
   // layer a little above the clumps under it, and once past the head falls with gravity over the shoulders
-  const pos = [], nor = [], colA = [], idx = []; const base = new THREE.Color(col), tipC = base.clone().lerp(new THREE.Color('#a07a5a'), 0.12), rootC = base.clone().multiplyScalar(0.7);
+  const pos = [], nor = [], colA = [], idx = [], uvA = []; const base = new THREE.Color(col), tipC = base.clone().lerp(new THREE.Color('#a07a5a'), 0.06), rootC = base.clone().multiplyScalar(0.78);
   const RS = 5, tmp = new THREE.Vector3(), Nn = new THREE.Vector3(), Bn = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
   const nrm = (p) => new THREE.Vector3((p.x - C.x) / (R.x * R.x), (p.y - C.y) / (R.y * R.y), (p.z - C.z) / (R.z * R.z)).normalize();
   const tang = (v, n) => v.clone().addScaledVector(n, -v.dot(n));
@@ -266,11 +275,11 @@ function hairGeo(style, fem, seed, col) {
       const T = P1.clone().sub(P0).normalize(); Nn.copy(pts[k]).sub(C).normalize(); Nn.addScaledVector(T, -Nn.dot(T)).normalize(); Bn.crossVectors(T, Nn).normalize();
       const w = P.w * (1 - Math.pow(t, 1.6) * 0.88) * (0.85 + 0.3 * Math.sin(t * 3.1)), th = w * 0.38;
       const cc = rootC.clone().lerp(base, Math.min(1, t * 2.5)).lerp(tipC, Math.max(0, t - 0.5)).multiplyScalar(s.tint);
-      for (let j = 0; j < RS; j++) { const a = j / RS * TAU, ca = Math.cos(a), sa = Math.sin(a); tmp.copy(pts[k]).addScaledVector(Bn, ca * w).addScaledVector(Nn, sa * th); pos.push(tmp.x, tmp.y, tmp.z); const nn = Bn.clone().multiplyScalar(ca * 0.6).addScaledVector(Nn, sa + 0.4).normalize(); nor.push(nn.x, nn.y, nn.z); colA.push(cc.r, cc.g, cc.b); }
+      for (let j = 0; j < RS; j++) { const a = j / RS * TAU, ca = Math.cos(a), sa = Math.sin(a); tmp.copy(pts[k]).addScaledVector(Bn, ca * w).addScaledVector(Nn, sa * th); pos.push(tmp.x, tmp.y, tmp.z); const nn = Bn.clone().multiplyScalar(ca * 0.3).addScaledVector(Nn, sa * 0.5 + 1).normalize(); nor.push(nn.x, nn.y, nn.z); uvA.push(j / RS * 2 + s.ph * 0.3, t * 1.5); colA.push(cc.r, cc.g, cc.b); }
     }
     for (let k = 0; k < m - 1; k++) for (let j = 0; j < RS; j++) { const a = n0 + k * RS + j, b = n0 + k * RS + (j + 1) % RS, c2 = a + RS, d2 = b + RS; idx.push(a, c2, b, b, c2, d2); }
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colA, 3)); g.setIndex(idx);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colA, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvA, 2)); g.setIndex(idx);
   // the scalp under the clumps, in hair colour
   const cap = new THREE.SphereGeometry(1, 48, 36); const cp = cap.attributes.position; const keep = [];
   for (let i = 0; i < cp.count; i++) { const d = new THREE.Vector3(cp.getX(i), cp.getY(i), cp.getZ(i)); keep.push(grows(d)); const q = onE(d, 0.975); cp.setXYZ(i, q.x, q.y, q.z); }
@@ -576,7 +585,7 @@ function buildHead(ch, spec, fem, faceMat, skin, A, G, seed, MK) {
   const col = lansia ? '#9a9a96' : hs.color || '#17110f';
   const covered = (spec.acc || []).some(a => ['cap', 'beanie', 'helm', 'caping', 'chefhat', 'topi_koboi'].includes(a));
   const { strands, cap } = hairGeo(st, fem, seed & 1023, col);
-  const hm = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, sheen: 0.8, sheenRoughness: 0.35, sheenColor: new THREE.Color(col).lerp(new THREE.Color('#ffffff'), 0.35), side: THREE.DoubleSide });
+  const hm = new THREE.MeshPhysicalMaterial({ vertexColors: true, map: strandTex(), bumpMap: strandTex(), bumpScale: 0.6, roughness: 0.42, sheen: 0.8, sheenRoughness: 0.35, sheenColor: new THREE.Color(col).lerp(new THREE.Color('#ffffff'), 0.35), side: THREE.DoubleSide });
   if (!covered || fem) A(strands, hm, h).userData.hair = true;
   A(cap, new THREE.MeshStandardMaterial({ color: new THREE.Color(col).multiplyScalar(0.85), roughness: 0.6 }), h).userData.hair = true;
   if (hs.color2) { const hl = A(strands.clone(), new THREE.MeshStandardMaterial({ color: hs.color2, roughness: 0.4, transparent: true, opacity: 0.35, depthWrite: false }), h); hl.scale.setScalar(1.002); }

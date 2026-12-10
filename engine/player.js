@@ -8,6 +8,9 @@ import { addAtmosphere } from './suasana.js';
 import { buildNusantara, NUSANTARA_INFO } from './nusantara.js';
 import { buildExtra, EXTRA_INFO } from './tambahan.js';
 import { buildAlam, ALAM_INFO, windTick } from './alam.js';
+import { buildFantasi, FANTASI_INFO } from './fantasi.js';
+import { buildRumah, RUMAH_INFO } from './rumah.js';
+import { makeAwan } from './awan.js';
 import { addGhosts, setHairTime } from './hantu.js';
 import { makeStylePass, holdT, realOf, celOf } from './gaya.js';
 import { makeCel, CEL } from './cel.js';
@@ -30,7 +33,9 @@ export function createPlayer(host, S, opts = {}) {
   const camera = new THREE.PerspectiveCamera(40, RW / RH, 0.05, 700);
   makeEnv(renderer, scene, fx.env ?? 0.3);
   const light = buildLighting(scene, time);
-  const world = ALAM_INFO[S.world?.set] ? buildAlam(scene, S.world) : EXTRA_INFO[S.world?.set] ? buildExtra(scene, S.world) : NUSANTARA_INFO[S.world?.set] ? buildNusantara(scene, S.world) : SET_INFO[S.world?.set] ? buildSet(scene, S.world) : buildCity(scene, S.world || {});
+  const awan = FANTASI_INFO[S.world?.set] ? null : makeAwan(scene, time, light.SUN);   // textured clouds for the hour (fantasy places paint their own sky)
+  if (awan) scene.children.filter(o => o.isSprite && o.position.length() > 200).forEach(o => { o.visible = false; o.userData.oldCloud = true; });
+  const world = FANTASI_INFO[S.world?.set] ? buildFantasi(scene, S.world) : RUMAH_INFO[S.world?.set] ? buildRumah(scene, S.world) : ALAM_INFO[S.world?.set] ? buildAlam(scene, S.world) : EXTRA_INFO[S.world?.set] ? buildExtra(scene, S.world) : NUSANTARA_INFO[S.world?.set] ? buildNusantara(scene, S.world) : SET_INFO[S.world?.set] ? buildSet(scene, S.world) : buildCity(scene, S.world || {});
   const dir = new Director(S, opts.lip || S._lip || { lines: [] });
   const propsTick = addSceneProps(scene, S.world?.sceneProps, S.world?.pair || [[0, 0, 0]], S.world?.set === 'city' || S.world?.set === 'halte' ? 0.12 : 0, time);
   const worldObjs = scene.children.filter(o => !o.isLight && o.type !== 'Object3D');   // the 3D cartoon place (hidden in styles that draw their own)
@@ -73,6 +78,7 @@ export function createPlayer(host, S, opts = {}) {
     const bars = { sinematik: 0.11, shortfilm: 0.08, drama: 0.06 }[modeNow()] || 0; stylePass.uniforms.bars.value = bars; if (bars) stylePass.enabled = true;
     LOOK_T.value = t0;
     let cam = dir.camera(t);
+    if (opts.camOverride) cam = opts.camOverride(t, cam) || cam;   // test hook: a fixed camera
     if (povOn) { const povId = S.pov && S.cast[S.pov] ? S.pov : dir.ids[0]; if (povId) cam = Object.assign({}, cam, real.pov(dir, cast, povId, t, dir.shotAt(t).sh, groundAt)); }
     if (!povOn && cam.pos.z < world.CURB - 0.3 && !dir.shotAt(t).sh.free) cam.pos.x = clamp(cam.pos.x, -2.75, 12.5);
     if (world.bounds) { cam.pos.x = clamp(cam.pos.x, -world.bounds, world.bounds); cam.pos.z = clamp(cam.pos.z, -world.bounds, world.bounds); }
@@ -92,7 +98,7 @@ export function createPlayer(host, S, opts = {}) {
       if (wy) cast[id].flatRig(camera.position, st, t);   // wayang: profile to the camera, pressed flat
       latar.seat(id, cast[id], st.sit || 0);
     }
-    world.update(t, ctx); windTick(t); setHairTime(t); ghosts.update(t); propsTick(t); atm.update(t); renderer.toneMappingExposure = baseExp * atm.exposure(t);
+    world.update(t, ctx); windTick(t); awan?.update(t, camera.position); setHairTime(t); ghosts.update(t); propsTick(t); atm.update(t); renderer.toneMappingExposure = baseExp * atm.exposure(t);
     const sh = dir.shotAt(t).sh;
     const focusId = (sh.subject || sh.a || sh.to || dir.ids[0]);
     light.update(dir.pos(focusId, t).setY(1), camera.position);
