@@ -163,6 +163,7 @@ function convert(src, k, isSkin) {
     case 'holo': m = new THREE.MeshBasicMaterial({ color: new THREE.Color(k.col || '#28c8ff'), transparent: true, opacity: k.opacity ?? 0.55, blending: THREE.AdditiveBlending, depthWrite: false, wireframe: !!k.wire, side: THREE.DoubleSide }); break;
     default: m = src.clone(); if (m.color) m.color.copy(c);
   }
+  if (!['silhouette', 'ink', 'holo'].includes(k.shade)) { if (src.vertexColors) m.vertexColors = true; if (src.map && !m.map && src.map.userData?.keep) { m.map = src.map; if (m.color) m.color.lerp(new THREE.Color(1, 1, 1), 0.6); } }   // realistic faces, irises and hair keep their painted detail
   if (k.opacity != null && k.shade !== 'holo') { m.transparent = true; m.opacity = k.opacity; m.depthWrite = false; }
   return shapeFx(m, k);
 }
@@ -187,6 +188,7 @@ export function applyLook(ch, id) {
     if (m.userData.ink) { if (k.line) m.material = inkMat(k); else if (k.shade !== 'toon') m.visible = false; continue; }
     const src = m.material; if (!src || Array.isArray(src)) continue;
     if (src.transparent) { if (hideSoft) m.visible = false; continue; }   // blush, tears, glints keep their own animated material
+    if (ch.nyata && k.shade === 'real') continue;   // the realistic human is already made of real skin and cloth
     let t = cache.get(src); if (!t) { t = convert(src, k, src === ch.mats?.skin); cache.set(src, t); }
     m.material = t; if (k.shade === 'holo' || k.shade === 'unlit' || k.shade === 'silhouette' || k.shade === 'ink') m.castShadow = k.shade === 'silhouette' || k.shade === 'unlit';
   }
