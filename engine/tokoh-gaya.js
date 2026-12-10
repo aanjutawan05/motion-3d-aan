@@ -6,7 +6,7 @@
 // The bodies hang on the same rig (pelvis, chest, neck, head, arms, legs), so every motion, gesture and
 // face animation (blinks, look, brows, smile, talking mouth) keeps working.
 import { buildWayang } from './wayang-kulit.js';
-import { buildNyata } from './nyata.js';
+import { buildNyata, HAIR_ALIAS } from './nyata.js';
 import { THREE, RoundedBoxGeometry, M, group } from './core.js';
 import { GAYA } from './gaya.js';
 
@@ -51,7 +51,7 @@ export const LATAR_TXT = {
 const LONG = new Set(['long', 'ponytail', 'bob', 'wavy', 'halfbun', 'twinbun', 'curly']);
 function info(spec) {
   const top = spec.top || {}, bot = spec.bottom || {}, hs = spec.hair || {};
-  const fem = spec.body === 'female', st = hs.style || (fem ? 'long' : 'short');
+  const fem = spec.body === 'female', st = HAIR_ALIAS[hs.style] || hs.style || (fem ? 'long' : 'short');
   return {
     fem, top, bot, st, hijab: st === 'hijab', bald: st === 'buzz', long: LONG.has(st) && st !== 'curly' || (st === 'curly' && fem),
     skirt: bot.type === 'skirt' || top.type === 'dress' || top.type === 'gown', shorts: bot.type === 'shorts',

@@ -1,6 +1,6 @@
 // character.js — modular stylized 3D character: body, face, hair, outfit, accessories, pose
 import { applyLook } from './karakter-gaya.js';
-import { buildNyata } from './nyata.js';
+import { buildNyata, HAIR_ALIAS } from './nyata.js';
 import { hairStrands } from './hantu.js';
 import { THREE, RoundedBoxGeometry, M, mesh, group, triOutline, rng, V, clamp, lerp, smooth, ease, qE, solveTwoBone, setWorldQuat, canvasTex, noise1 } from './core.js';
 import * as KD from './kendaraan.js';
@@ -399,7 +399,7 @@ export class Character {
 
   // real-hair look: a layer of thin swaying strands over the sculpted hair (skipped for hats, hijab, buzz and the 2D models)
   buildStrands(hs, fem) {
-    const style = hs.style || 'messy'; if (['hijab', 'buzz', 'bald'].includes(style) || MODEL[this.model]?.toon || this.spec.strands === false) return;
+    const style = HAIR_ALIAS[hs.style] || hs.style || 'messy'; if (['hijab', 'buzz', 'bald'].includes(style) || MODEL[this.model]?.toon || this.spec.strands === false) return;
     const covered = (this.spec.acc || []).some(a => ['cap', 'beanie', 'chefhat', 'helm', 'peci', 'blangkon', 'caping', 'topi_koboi'].includes(a));
     const L = { long: 0.44, wavy: 0.42, halfbun: 0.36, straight: 0.42, bob: 0.17, ponytail: 0.07, twinbun: 0.07, short: 0.05, messy: 0.07, sidepart: 0.06, wavyshort: 0.07, curly: 0.05 }[style] ?? 0.06;
     const long = L > 0.15; if (!long) return;
@@ -413,7 +413,7 @@ export class Character {
   }
   buildHair(hs, fem) {
     const h = this.head; const mat = M(hs.color || '#17110f', { roughness: 0.42 });
-    const style = hs.style || 'messy'; const hr = rng(42 + style.length);
+    const style = HAIR_ALIAS[hs.style] || hs.style || 'messy'; const hr = rng(42 + style.length);
     if (style === 'hijab') return this.buildHijab(hs, fem);
     if (style === 'buzz') { this.add(new THREE.SphereGeometry(0.163, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.56), mat, h, [0, 0.02, -0.01], [0.3, 0, 0], [1, 1, 1.02]); return; }
     const mat2 = hs.color2 ? M(hs.color2, { roughness: 0.42 }) : null;
@@ -561,6 +561,16 @@ export class Character {
       this.add(new RoundedBoxGeometry(0.2, 0.15, 0.06, 2, 0.02), bm, this.pelvis, [-0.19, 0.02, 0.02], [0, 0, 0.05]);
       this.add(new THREE.BoxGeometry(0.025, 0.62, 0.012), bm, this.chest, [0.0, 0.14, 0.145], [0.0, 0, -0.62]);
       this.add(new THREE.BoxGeometry(0.025, 0.62, 0.012), bm, this.chest, [0.0, 0.14, -0.16], [0.0, 0, -0.62]);
+    }
+    if (acc.includes('handbag')) {   // a small structured bag hanging from the forearm
+      const hm = M(spec.bagColor || '#ece4d2', { roughness: 0.5 }), A = this.arms[1] || this.arms[0];
+      this.add(new RoundedBoxGeometry(0.16, 0.12, 0.06, 2, 0.015), hm, A.lo, [0.03, -0.2, 0.06]);
+      this.add(new THREE.TorusGeometry(0.04, 0.006, 6, 16, Math.PI), hm, A.lo, [0.03, -0.14, 0.06]);
+    }
+    if (acc.includes('tote')) {   // canvas tote bag on the shoulder, hanging at the hip
+      const tm = M(spec.toteColor || '#ece4d2', { roughness: 0.95 });
+      this.add(new RoundedBoxGeometry(0.26, 0.3, 0.025, 2, 0.008), tm, this.pelvis, [0.215, -0.03, 0.0], [0, Math.PI / 2, 0.06]);
+      for (const z of [0.05, -0.05]) this.add(new THREE.BoxGeometry(0.022, 0.42, 0.008), tm, this.chest, [0.17, 0.1, z], [0, 0, 0.12]);
     }
     // ---- more head and body accessories ----
     const col = (k, d) => M(spec[k] || d, { roughness: 0.8 });
