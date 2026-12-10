@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Masuk · 3D Cartoon Aanjutawan</title>
+<meta name="description" content="Bikin video kartun 3D dari 1 kalimat ide. Cukup Rp100rb sekali bayar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* soft blue-grey glass, same look as the studio dashboard */
+:root{--red:#2f8390;--red2:#22646f;--ink:#1f2b3b;--mut:#5d6b7c;--bg:#c5ced8;--card:rgba(236,241,246,.66);--line:rgba(255,255,255,.75);--ok:#2e7d32;--sh:0 12px 30px rgba(38,58,86,.16),0 2px 6px rgba(38,58,86,.08);--shin:inset 0 1px 0 rgba(255,255,255,.8)}
+*{box-sizing:border-box}
+html{background:#bcc6d1}
+body{margin:0;min-height:100vh;font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(120% 60% at 70% 0%,#dfe5ec 0,#c9d2dc 45%,#b8c3cf 100%) #bcc6d1;color:var(--ink)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .5 0 0 0 0 .56 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{position:relative;max-width:500px;margin:0 auto;padding:16px 16px 40px}
+header.hero{position:relative;display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:end;border-radius:26px;padding:16px 16px 0;overflow:hidden;color:#f1f5f9;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.08)),repeating-linear-gradient(90deg,#4d6077 0 3px,#475a71 3px 7px,#506479 7px 9px),#4a5d74;box-shadow:0 18px 36px rgba(30,45,68,.3),inset 0 1px 0 rgba(255,255,255,.18)}
+header.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(180deg,#3d4f64,#33445a)}
+header.hero img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 10%;border-radius:18px 18px 0 0;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent);position:relative;z-index:1}
+header.hero div{align-self:center;padding-bottom:18px;position:relative;z-index:1}
+header h1{margin:0 0 4px;font-size:24px;line-height:1.1;font-weight:900;color:#fff}header h1 b{color:#9fe0e6}
+header p{margin:0;color:#dde6ef;font-size:14px}
+.plant{display:none;position:absolute;right:26px;bottom:10px;width:96px;height:120px;filter:drop-shadow(0 10px 10px rgba(0,0,0,.3));z-index:1}@media(min-width:700px){.plant{display:block}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin-top:14px;box-shadow:var(--sh),var(--shin);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.harga{text-align:center}
+.harga .coret{color:var(--mut);text-decoration:line-through;font-size:18px;font-weight:700}
+.harga .baru{font-size:42px;font-weight:900;color:#22646f;line-height:1.1;text-shadow:0 2px 0 rgba(255,255,255,.6)}
+.harga .tag{display:inline-block;background:linear-gradient(160deg,#b6b4e2,#8f8cc6);color:#fff;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;margin-left:6px;vertical-align:middle;box-shadow:0 4px 10px rgba(80,76,150,.3)}
+.harga small{display:block;color:var(--mut);margin-top:2px;font-weight:700}
+ul.fitur{list-style:none;padding:0;margin:14px 0 0;font-size:15px;display:grid;gap:8px;font-weight:700}
+ul.fitur li{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.45);border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+ul.fitur li::before{content:"";flex:none;width:20px;height:20px;margin-top:1px;border-radius:7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat,linear-gradient(180deg,#4aa6b1,#2a7682);box-shadow:0 3px 6px rgba(42,118,130,.3)}
+video{width:100%;border-radius:18px;margin-top:14px;background:#1d2735;max-height:520px;box-shadow:0 10px 24px rgba(30,45,68,.3)}
+.tabs{display:flex;background:rgba(255,255,255,.4);border:1px solid var(--line);border-radius:16px;padding:4px;gap:4px}
+.tabs button{flex:1;border:0;background:none;padding:10px;border-radius:12px;font:800 15px Nunito,sans-serif;color:var(--mut);cursor:pointer}
+.tabs button.on{background:#fff;color:#2a7682;box-shadow:0 4px 10px rgba(40,60,90,.12)}
+label{display:block;font-size:14px;font-weight:800;margin:12px 0 4px;color:#2c4258}
+input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;font:600 16px Nunito,sans-serif;background:rgba(255,255,255,.65);color:var(--ink);box-shadow:inset 0 1px 3px rgba(40,60,90,.08)}
+input:focus{outline:2px solid #3a95a1;border-color:transparent}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:14px;font:900 16px Nunito,sans-serif;cursor:pointer;text-align:center;text-decoration:none;margin-top:16px}
+.btn.red{background:linear-gradient(180deg,#4aa6b1,#2a7682);color:#fff;box-shadow:0 8px 18px rgba(42,118,130,.35),inset 0 1px 0 rgba(255,255,255,.35)}.btn.red:active{transform:translateY(1px)}
+.btn.wa{background:linear-gradient(180deg,#3fd47a,#1fae5a);color:#fff;box-shadow:0 8px 18px rgba(31,174,90,.3)}
+.btn.ghost{background:none;color:var(--mut);font-weight:700;font-size:14px;padding:8px}
+.btn:disabled{opacity:.6}
+.msg{min-height:18px;font-size:14px;color:#b0404d;margin-top:10px;text-align:center;font-weight:700}
+.hide{display:none!important}
+h2{font-size:20px;margin:0 0 6px;font-weight:900}
+.langkah{margin:0;padding-left:20px;font-size:15px;line-height:1.6}
+.status{display:flex;gap:10px;align-items:center;background:rgba(255,236,190,.6);border:1px solid #ffe082;border-radius:14px;padding:10px 12px;font-size:14px;margin-top:12px;font-weight:700}
+.status.ok{background:rgba(200,240,210,.65);border-color:#a5d6a7}
+.status.no{background:rgba(255,215,220,.65);border-color:#ef9a9a}
+.dot{width:10px;height:10px;border-radius:50%;background:#ffb300;flex:none;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.3}}
+.qris{width:100%;border-radius:16px;display:block;margin-top:10px;border:1px solid var(--line)}
+.akun{display:grid;gap:8px;margin-top:10px}
+.akun div{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px;background:rgba(255,255,255,.45)}
+.akun b{display:block;font-size:14px}.akun span{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.akun .info{flex:1;min-width:0}
+.copy{border:1px solid #3a95a1;background:#fff;color:#2a7682;border-radius:999px;padding:6px 12px;font:800 13px Nunito,sans-serif;cursor:pointer;flex:none}
+.sub{font-size:13px;color:var(--mut);margin:16px 0 0;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.total{text-align:center;font-size:15px;margin-top:6px;font-weight:700}.total b{color:#22646f;font-size:22px}
+footer{text-align:center;color:#4f5e70;font-size:12px;margin-top:20px}
+footer a{color:#4f5e70}
+@media(min-width:960px){.wrap{max-width:980px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:0 20px;align-items:start}.wrap>header,.wrap>footer{grid-column:1/-1}#vMasuk,#vBayar{display:contents}#vMasuk.hide,#vBayar.hide{display:none!important}header.hero{grid-template-columns:150px minmax(0,1fr);padding:20px 24px 0}header h1{font-size:32px}header p{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <img src="/promo/raka.jpg" alt="">
+    <div><h1>3D Cartoon <b>Aanjutawan</b></h1>
+    <p>Bikin video kartun 3D cuma dari 1 kalimat ide</p></div>
+    <svg class="plant" viewBox="0 0 120 150" aria-hidden="true"><path d="M60 95C58 70 40 52 22 48c6 20 18 38 38 47zM60 95c2-28 16-48 34-56-2 24-14 44-34 56zM60 95C54 66 60 38 72 22c6 26 2 52-12 73zM60 95C64 74 52 50 40 38c-2 22 6 42 20 57z" fill="#6f9a86"/><path d="M60 95C58 70 40 52 22 48M60 95c2-28 16-48 34-56M60 95C54 66 60 38 72 22" stroke="#4f7a68" stroke-width="2" fill="none"/><path d="M30 96h60l-7 46a6 6 0 0 1-6 5H43a6 6 0 0 1-6-5z" fill="#4c6178"/><path d="M28 92h64v8H28z" fill="#5d7590"/></svg>
+  </header>
+
+  <!-- price + login / sign up -->
+  <section id="vMasuk">
+    <div class="card harga">
+      <span class="coret" id="hCoret">Rp400.000</span><span class="tag" id="hHemat">HEMAT 75%</span>
+      <div class="baru" id="hBaru">Rp100.000</div>
+      <small>Sekali bayar, akses selamanya</small>
+      <ul class="fitur" style="text-align:left">
+        <li>Ide → naskah → adegan → video MP4 otomatis</li>
+        <li>145 lokasi (Padang, Jam Gadang, Bundaran HI, kafe, dunia fantasi, dll.)</li>
+        <li>110 gaya video (3D, anime, krayon, horor) + adegan aksi &amp; bertarung</li>
+        <li>Suara per tokoh, subtitle per kata, musik &amp; efek suara</li>
+        <li>Story kata-kata: galau, renungan, motivasi</li>
+      </ul>
+      <video src="/promo/promo-kartun-aanjutawan.mp4" controls playsinline preload="none" poster=""></video>
+    </div>
+
+    <div class="card">
+      <div class="tabs"><button id="tDaftar" class="on">Daftar</button><button id="tMasuk">Masuk</button></div>
+      <form id="fDaftar" autocomplete="on">
+        <label for="dNama">Nama</label><input id="dNama" required maxlength="60" autocomplete="name">
+        <label for="dEmail">Email</label><input id="dEmail" type="email" required autocomplete="email">
+        <label for="dHp">Nomor WhatsApp</label><input id="dHp" type="tel" required placeholder="08xxxxxxxxxx" autocomplete="tel">
+        <label for="dPw">Kata sandi</label><input id="dPw" type="password" required minlength="6" autocomplete="new-password">
+        <button class="btn red" type="submit">Daftar & Lanjut Bayar</button>
+      </form>
+      <form id="fMasuk" class="hide" autocomplete="on">
+        <label for="mEmail">Email</label><input id="mEmail" type="email" required autocomplete="email">
+        <label for="mPw">Kata sandi</label><input id="mPw" type="password" required autocomplete="current-password">
+        <button class="btn red" type="submit">Masuk</button>
+        <a class="btn ghost" id="lupa" href="#" target="_blank" rel="noopener">Lupa kata sandi? Hubungi admin</a>
+      </form>
+      <div class="msg" id="msg"></div>
+    </div>
+  </section>
+
+  <!-- payment, after sign-up while waiting for the admin -->
+  <section id="vBayar" class="hide">
+    <div class="card">
+      <h2>Halo, <span id="bNama"></span> 👋</h2>
+      <ol class="langkah">
+        <li>Bayar <b id="bHarga">Rp100.000</b> lewat QRIS, bank, atau e-wallet di bawah.</li>
+        <li>Ketuk <b>Konfirmasi ke WhatsApp</b> dan kirim bukti transfernya.</li>
+        <li>Setelah admin menyetujui, akses terbuka otomatis di halaman ini.</li>
+      </ol>
+      <div class="status" id="bStatus"><span class="dot"></span><span>Menunggu pembayaran dan persetujuan admin…</span></div>
+      <a class="btn wa" id="bWa" href="#" target="_blank" rel="noopener">💬 Konfirmasi ke WhatsApp</a>
+    </div>
+
+    <div class="card">
+      <div class="total">Total bayar: <s style="color:var(--mut)" id="bCoret">Rp400.000</s> <b id="bHarga2">Rp100.000</b></div>
+      <p class="sub">Scan QRIS (semua bank & e-wallet)</p>
+      <a href="/qris.jpg" target="_blank" rel="noopener"><img class="qris" src="/qris.jpg" alt="QRIS Aanjutawan Store dan daftar rekening pembayaran"></a>
+      <p style="font-size:12px;color:var(--mut);text-align:center;margin:6px 0 0">Ketuk gambar untuk memperbesar / simpan</p>
+
+      <p class="sub">Transfer bank · a/n Alrahmanto</p>
+      <div class="akun" id="lBank"></div>
+      <p class="sub">E-wallet</p>
+      <div class="akun" id="lWallet"></div>
+    </div>
+    <button class="btn ghost" id="bKeluar">Keluar / ganti akun</button>
+  </section>
+
+  <footer>Sudah bayar tapi belum aktif? Hubungi admin lewat tombol WhatsApp.<br><a href="/admin.html">Admin</a></footer>
+</div>
+
+<script>
+const BANK = [['Bank BCA', '0322399471', 'Alrahmanto'], ['Bank Jago', '100990716618', 'Alrahmanto'], ['SeaBank', '901185682746', 'Alrahmanto'], ['BNI', '2096622981', 'Alrahmanto']];
+const WALLET = [['GoPay', '082384898167', 'Alrahmanto'], ['GoPay', '085159809665', 'Turiyah'], ['DANA', '085805421635', 'ALRAHMANTO'], ['OVO', '082384898167', 'Alrahmanto']];
+const $ = id => document.getElementById(id);
+const rp = n => 'Rp' + Number(n).toLocaleString('id-ID');
+let INFO = { harga: 100000, coret: 400000, wa: '6282384898167' }, USER = null, poll = null;
+
+async function api(a, body) {
+  const r = await fetch('/akun.php?a=' + a, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  try { return await r.json(); } catch { return { ok: false, msg: 'Server sedang sibuk, coba lagi' }; }
+}
+function rows(el, list) {
+  el.innerHTML = '';
+  for (const [n, no, an] of list) {
+    const d = document.createElement('div');
+    d.innerHTML = '<div class="info"><b></b><span></span></div><button class="copy" type="button">Salin</button>';
+    d.querySelector('b').textContent = n; d.querySelector('span').textContent = no + ' · ' + an;
+    d.querySelector('button').onclick = async e => { try { await navigator.clipboard.writeText(no); e.target.textContent = 'Tersalin ✓'; setTimeout(() => e.target.textContent = 'Salin', 1500); } catch { prompt('Salin nomor ini:', no); } };
+    el.appendChild(d);
+  }
+}
+function showPrice() {
+  $('hCoret').textContent = $('bCoret').textContent = rp(INFO.coret);
+  $('hBaru').textContent = $('bHarga').textContent = $('bHarga2').textContent = rp(INFO.harga);
+  const h = INFO.coret > INFO.harga ? Math.round(100 - INFO.harga / INFO.coret * 100) : 0;
+  $('hHemat').textContent = 'HEMAT ' + h + '%'; $('hHemat').classList.toggle('hide', !h);
+}
+function view(u) {
+  USER = u;
+  if (!u) { $('vMasuk').classList.remove('hide'); $('vBayar').classList.add('hide'); clearInterval(poll); return; }
+  if (u.status === 'aktif') { $('bStatus').className = 'status ok'; $('bStatus').innerHTML = '✅ <span>Akses sudah terbuka! Membuka studio…</span>'; setTimeout(() => location.href = '/', 900); }
+  $('vMasuk').classList.add('hide'); $('vBayar').classList.remove('hide');
+  $('bNama').textContent = u.nama;
+  const t = `Halo Admin 3D Cartoon Aanjutawan, saya sudah bayar ${rp(INFO.harga)} untuk akses website.\n\nNama: ${u.nama}\nEmail: ${u.email}\nMetode bayar: (QRIS/BCA/Jago/SeaBank/BNI/GoPay/DANA/OVO)\n\nBerikut bukti transfernya 👇`;
+  $('bWa').href = 'https://wa.me/' + INFO.wa + '?text=' + encodeURIComponent(t);
+  if (u.status === 'ditolak') { $('bStatus').className = 'status no'; $('bStatus').innerHTML = '⚠️ <span>Pembayaran belum dikonfirmasi admin. Kirim ulang bukti transfer lewat WhatsApp.</span>'; }
+  else if (u.status === 'menunggu') { $('bStatus').className = 'status'; $('bStatus').innerHTML = '<span class="dot"></span><span>Menunggu pembayaran dan persetujuan admin… halaman ini akan terbuka sendiri.</span>'; }
+  clearInterval(poll);
+  if (u.status !== 'aktif') poll = setInterval(async () => { const r = await api('saya'); if (r.ok && r.user && r.user.status !== USER.status) view(r.user); }, 8000);
+}
+function tab(d) { $('tDaftar').classList.toggle('on', d); $('tMasuk').classList.toggle('on', !d); $('fDaftar').classList.toggle('hide', !d); $('fMasuk').classList.toggle('hide', d); $('msg').textContent = ''; }
+$('tDaftar').onclick = () => tab(true); $('tMasuk').onclick = () => tab(false);
+async function send(form, a, body) {
+  const b = form.querySelector('button'); b.disabled = true; $('msg').textContent = '';
+  const r = await api(a, body); b.disabled = false;
+  if (!r.ok) { $('msg').textContent = r.msg || 'Gagal, coba lagi'; return; }
+  view(r.user); scrollTo(0, 0);
+}
+$('fDaftar').onsubmit = e => { e.preventDefault(); send(e.target, 'daftar', { nama: $('dNama').value, email: $('dEmail').value, hp: $('dHp').value, pw: $('dPw').value }); };
+$('fMasuk').onsubmit = e => { e.preventDefault(); send(e.target, 'masuk', { email: $('mEmail').value, pw: $('mPw').value }); };
+$('bKeluar').onclick = async () => { await api('keluar', {}); view(null); };
+rows($('lBank'), BANK); rows($('lWallet'), WALLET);
+(async () => {
+  const i = await api('info'); if (i.ok) INFO = i; showPrice();
+  $('lupa').href = 'https://wa.me/' + INFO.wa + '?text=' + encodeURIComponent('Halo Admin 3D Cartoon Aanjutawan, saya lupa kata sandi akun saya. Email: ');
+  const s = await api('saya'); if (s.ok && s.user) view(s.user); else if (location.hash === '#masuk') tab(false);
+})();
+</script>
+</body>
+</html>

@@ -101,7 +101,7 @@ function fasadT(o) { return o.dinding === 'kaca' ? kacaT() : o.dinding === 'batu
 export function bangunan(root, x, z, yaw, o = {}) {
   const g = group(root, [x, o.y || 0, z]); g.rotation.y = yaw; const r = rng(o.seed || 1);
   const W = o.w || 6, D = o.d || 6, F = o.lantai || 2, FH = o.fh || 3, H = F * FH, lit = !!o.lit;
-  const wallM = o.dinding === 'kaca' ? new THREE.MeshStandardMaterial({ map: rep(fasadT(o), W / 4, H / 4), roughness: 0.15, metalness: 0.1, emissive: lit ? '#ffb860' : '#000000', emissiveMap: lit ? rep(kamarT('kamar'), W / 2, H / 2) : null, emissiveIntensity: lit ? 0.1 : 0 }) : new THREE.MeshStandardMaterial({ map: rep(fasadT(o), W / 4, H / 4), roughness: 0.92 });
+  const wallM = o.dinding === 'kaca' ? new THREE.MeshStandardMaterial({ map: rep(fasadT(o), W / 4, H / 4), roughness: 0.15, metalness: 0.1, color: lit ? '#3e5068' : '#ffffff', envMapIntensity: lit ? 0.2 : 1, emissive: lit ? '#ffb070' : '#000000', emissiveMap: lit ? rep(kamarT('kamar'), W / 2, H / 2) : null, emissiveIntensity: lit ? 0.2 : 0 }) : new THREE.MeshStandardMaterial({ map: rep(fasadT(o), W / 4, H / 4), roughness: 0.92 });
   mesh(new THREE.BoxGeometry(W, H, D), wallM, g, [0, H / 2, 0]);
   if (o.alas) mesh(new THREE.BoxGeometry(W + 0.08, Math.min(FH, o.alas), D + 0.08), new THREE.MeshStandardMaterial({ map: rep(batuT('#b8b0a0'), W / 3, 1), roughness: 0.95 }), g, [0, Math.min(FH, o.alas) / 2, 0]);
   const trim = M(o.trim || '#ffffff', { roughness: 0.6 });
@@ -454,8 +454,8 @@ export function buildRumah(scene, cfg = {}) {
     // the roof: two slopes that lift at the eaves and at the four corners, a white-capped ridge
     const roofM = new THREE.MeshStandardMaterial({ map: rep(gentengT('#4a4c54'), 6, 3), roughness: 0.6, side: THREE.DoubleSide });
     // concave slopes: steep by the ridge, flattening toward the eaves, the eaves and above all the four corners sweeping up
-    const prof = (u, e) => 5.6 - 2.7 * (1 - (1 - u) * (1 - u)) + 0.35 * Math.pow(u, 4) + e * e * u * u * 1.3;
-    for (const s of [-1, 1]) { const rg = new THREE.PlaneGeometry(12.4, 4.6, 32, 12); const pp = rg.attributes.position; for (let i = 0; i < pp.count; i++) { const x = pp.getX(i), d = pp.getY(i) + 2.3, u = d / 4.6, e = Math.pow(Math.abs(x) / 6.2, 2.2); pp.setXYZ(i, x * (1 + u * 0.04), prof(u, e), s * (d + e * u * 0.35)); } rg.computeVertexNormals(); mesh(rg, roofM, H, [0, 0, -0.2]); }
+    const prof = (u, e) => 5.6 - 2.7 * (1 - (1 - u) * (1 - u)) + 0.35 * Math.pow(u, 4) + e * u * u * 2.4;
+    for (const s of [-1, 1]) { const rg = new THREE.PlaneGeometry(12.4, 4.6, 32, 12); const pp = rg.attributes.position; for (let i = 0; i < pp.count; i++) { const x = pp.getX(i), d = pp.getY(i) + 2.3, u = d / 4.6, e = Math.pow(Math.abs(x) / 6.2, 3.2); pp.setXYZ(i, x * (1 + u * 0.04 + e * u * 0.07), prof(u, e), s * (d + e * u * 0.5)); } rg.computeVertexNormals(); mesh(rg, roofM, H, [0, 0, -0.2]); }
     for (const sx of [-1, 1]) { const tri = new THREE.Shape(); tri.moveTo(-2.3, 0); tri.lineTo(2.3, 0); tri.lineTo(0, 1.75); tri.lineTo(-2.3, 0); mesh(new THREE.ShapeGeometry(tri), M('#3a2a1e', { side: THREE.DoubleSide, roughness: 0.8 }), H, [sx * 4.6, 3.75, -0.2], [0, Math.PI / 2, 0]); for (let k = -2; k <= 2; k++) mesh(new THREE.BoxGeometry(0.06, 1.6 - Math.abs(k) * 0.55, 0.06), M('#f2ece0'), H, [sx * 4.62, 3.75 + (1.6 - Math.abs(k) * 0.55) / 2, -0.2 + k * 0.6]); }
     for (let k = 0; k < 40; k++) { const x = -5.8 + k * 0.3; for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 6), M('#f2ece0'), H, [x, prof(1, Math.pow(Math.abs(x) / 6.2, 2.2)) - 0.04, s * (4.6 + Math.pow(Math.abs(x) / 6.2, 2.2) * 0.35) - 0.2], [Math.PI / 2, 0, 0]); }
     mesh(new THREE.BoxGeometry(11, 0.4, 0.5), M('#3a3c42'), H, [0, 5.72, -0.2]); for (const sx of [-1, 1]) { const ce = mesh(new THREE.BoxGeometry(0.55, 0.5, 0.55), M('#f4f0e8'), H, [sx * 5.4, 5.95, -0.2]); ce.rotation.z = -sx * 0.35; }

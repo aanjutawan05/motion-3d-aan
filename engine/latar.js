@@ -123,7 +123,7 @@ export function makeLatar({ scene, worldObjs, setId, time, centers, groundAt }) 
       add(S.box(1.4, 1.8, 0.45), pick(pal.bld), [-RW + 0.35, 0.9, -1.2], [0, Math.PI / 2, 0]);
       add(S.box(1.2, 0.8, 0.5), pick(pal.bld), [1.6, 0.4, -RW + 0.4]);
       // closed ceiling, with the lamp hanging from it on a cord and a ceiling rose
-      const ce = add(S.box(RW * 2 + 0.2, 0.16, RW * 2 + 0.2), mat(pal.ceil || '#f3efe6', { emissive: pal.ceil || '#f3efe6', emissiveIntensity: 0.25 }), [0, H + 0.08, 0]); ce.castShadow = false; ce.receiveShadow = false;
+      const ceM = new THREE.MeshBasicMaterial({ color: new THREE.Color(pal.ceil || wc).lerp(new THREE.Color('#ffffff'), 0.35).multiplyScalar(night ? 0.55 : 0.95) }); const ce = add(S.box(RW * 2 + 0.2, 0.16, RW * 2 + 0.2), ceM, [0, H + 0.08, 0]); ce.userData.keepMat = true; ce.castShadow = false; ce.receiveShadow = false;
       add(S.post(0.12, 0.05), '#d8d2c4', [0, H - 0.025, 0]).castShadow = false;
       add(S.post(0.012, 0.55), '#3a3a3a', [0, H - 0.3, 0]).castShadow = false;
       add(S.ball(0.25), mat('#fff2c8', { emissive: '#ffd890', emissiveIntensity: 0.9 }), [0, H - 0.75, 0]).castShadow = false;
