@@ -229,7 +229,7 @@ function hairGeo(style, fem, seed, col, skin) {
   const onE = (d, k = 1) => new THREE.Vector3(C.x + d.x * R.x * k, C.y + d.y * R.y * k, C.z + d.z * R.z * k);
   const push = (p, k = 1.02) => { const q = new THREE.Vector3((p.x - C.x) / R.x, (p.y - C.y) / R.y, (p.z - C.z) / R.z); const l = q.length(); if (l < k) { q.multiplyScalar(k / l); p.set(C.x + q.x * R.x, C.y + q.y * R.y, C.z + q.z * R.z); return q.normalize(); } return null; };
   const body = (p) => {   // shoulders and back under long hair (neutral pose)
-    const BC = new THREE.Vector3(0, -0.36, -0.005), BR = new THREE.Vector3(0.215, 0.235, 0.158);
+    const BC = new THREE.Vector3(0, -0.36, -0.005), BR = new THREE.Vector3(0.235, 0.24, p.z > -0.005 ? 0.2 : 0.158);   // front deeper: chest and loose clothes
     const q = new THREE.Vector3((p.x - BC.x) / BR.x, (p.y - BC.y) / BR.y, (p.z - BC.z) / BR.z), l = q.length();
     if (l < 1.04) { q.multiplyScalar(1.04 / l); p.set(BC.x + q.x * BR.x, BC.y + q.y * BR.y, BC.z + q.z * BR.z); }
     const nc = Math.hypot(p.x / 0.07, (p.z + 0.01) / 0.07); if (p.y < -0.05 && p.y > -0.2 && nc < 1.1) { p.x *= 1.1 / nc; p.z = (p.z + 0.01) * 1.1 / nc - 0.01; }
@@ -425,7 +425,7 @@ export function buildNyata(ch, spec, MK = {}) {
   const mBot = cloth(bot.color || '#333338', bt === 'jeans' ? 'denim' : bt === 'skirt' ? 'cotton' : 'cotton', bt === 'skirt' ? { side: THREE.DoubleSide } : {});
   const mRibTop = cloth(top.color || '#8a8a8a', 'rib');
   const isDress = tt === 'dress' || tt === 'gown', open = ['jacket', 'cardigan', 'coat', 'varsity', 'flannel'].includes(tt) && !top.closed;
-  const over = ['hoodie', 'varsity', 'jacket', 'coat', 'sweater', 'flannel'].includes(tt) || (tt === 'tshirt' && !fem) || top.fit === 'over' ? 1 : 0;   // the oversized street look
+  const over = ['hoodie', 'varsity', 'jacket', 'coat', 'sweater', 'flannel'].includes(tt) || (tt === 'tshirt' && !fem) || top.fit === 'over' ? 1 : 0;   // the oversized street look (less bulk under a hijab, so the drape lies over it)
   const bare = bt === 'skirt' || isDress || bt === 'shorts';
 
   // ---- the body under the clothes (only shows at the neck, a crop top, rolled sleeves and bare legs) ----
@@ -445,14 +445,14 @@ export function buildNyata(ch, spec, MK = {}) {
   const torsoProf = (ease, hem, oversize) => {
     const p = bodyR.filter(r => r[0] > hem + 0.02).map(([y, rx, rz, cz = 0]) => {
       let ex = ease, ez = ease;
-      if (oversize) { ex += 0.03 + (y < 0.35 ? 0.012 : 0); ez += 0.03; if (y > 0.33 && y < 0.37) ex += 0.025; }
-      if (fem && y < 0.2 && y > -0.05 && oversize) { ex += 0.03; }   // a loose top does not pull in at the waist
+      const o = +oversize || 0; if (o) { ex += (0.03 + (y < 0.35 ? 0.012 : 0)) * o; ez += 0.03 * o; if (y > 0.33 && y < 0.37) ex += 0.025 * o; }
+      if (fem && y < 0.2 && y > -0.05 && o) { ex += 0.03 * o; }   // a loose top does not pull in at the waist
       return [y, rx + ex, rz + ez, cz];
     });
     const last = p[p.length - 1]; p.push([hem + 0.03, last[1] * 1.0, last[2], 0]); p.push([hem, last[1] * (oversize ? 0.95 : 1), last[2] * (oversize ? 0.95 : 1), 0]);
     return p;
   };
-  const fold = wrinkle(seed + 1, over ? 0.018 : 0.008, over ? 0.02 : 0.01, (v) => sm((v - 0.35) * 3));
+  const fold0 = wrinkle(seed + 1, over ? 0.018 : 0.008, over ? 0.02 : 0.01, (v) => sm((v - 0.35) * 3)), fold = (u, v, a) => { const f = fold0(u, v, a); return v > 0.7 ? Math.abs(f) : f; };   // the hem only folds outward, so trousers never show through it
   if (tt === 'crop') A(loft(ringsOf([[0.12, fem ? 0.13 : 0.15, 0.095], [0.0, fem ? 0.125 : 0.148, 0.093], [-0.1, fem ? 0.16 : 0.155, 0.104]], -0.002), { n: 24 }), skin, ch.chest);
   if (open) {
     // an open front: the inner tee shows between the panels
@@ -475,6 +475,8 @@ export function buildNyata(ch, spec, MK = {}) {
   // hems, collars, details
   const hemR = ringsOf(torsoProf(0.01, hemY, over), 0).pop();
   if (['hoodie', 'varsity', 'crop'].includes(tt) || (over && tt !== 'tshirt' && tt !== 'coat' && tt !== 'jacket' && tt !== 'flannel')) A(loft([{ y: hemY + 0.045, rx: hemR.rx * 0.97, rz: hemR.rz * 0.97 }, { y: hemY, rx: hemR.rx * 0.93, rz: hemR.rz * 0.93 }], { n: 30, capBot: false }), tt === 'varsity' ? cloth(top.color2 || '#eee', 'rib') : mRibTop, ch.chest, [0, 0.0, 0]);
+  if (over && ['shirt', 'tshirt', 'sweater', 'flannel', 'jacket', 'coat'].includes(tt) && !isDress)   // a clean hem band over the fold ends, so the bottoms never poke through
+    A(loft([{ y: hemY + 0.05, rx: hemR.rx + 0.006, rz: hemR.rz + 0.006 }, { y: hemY + 0.02, rx: hemR.rx + 0.032, rz: hemR.rz + 0.03 }, { y: hemY - 0.004, rx: hemR.rx + 0.035, rz: hemR.rz + 0.032 }], { n: 36, capBot: false, ...(open ? { a0: 0.3, a1: TAU - 0.3 } : {}) }), open ? cloth(top.color || '#888', 'cotton', { side: THREE.DoubleSide }) : mTop, ch.chest);
   if (tt === 'tshirt' || tt === 'sweater' || isDress || tt === 'crop') A(new THREE.TorusGeometry(fem ? 0.066 : 0.072, 0.008, 8, 28), tt === 'tshirt' ? mRibTop : mTop, ch.chest, [0, 0.415, 0.012], [Math.PI / 2 - 0.25, 0, 0], [1.05, 1, 1]);
   if (tt === 'shirt' || tt === 'coat' || tt === 'flannel') {   // a shirt collar standing round the neck and folding over, a button placket
     const col = tt === 'coat' ? mIn : mTop;
@@ -507,22 +509,22 @@ export function buildNyata(ch, spec, MK = {}) {
   const pelR = [[0.1, fem ? 0.128 : 0.15, fem ? 0.095 : 0.104], [0.02, fem ? 0.16 : 0.158, fem ? 0.11 : 0.108], [-0.06, fem ? 0.172 : 0.162, fem ? 0.118 : 0.112], [-0.12, fem ? 0.15 : 0.14, 0.1], [-0.16, 0.09, 0.075]].map(([y, rx, rz]) => ({ y, rx: rx * W, rz: rz * (W > 1 ? 1 + (W - 1) * 0.8 : 1) }));
   const baggy = bt === 'wide' ? 1.35 : bt === 'cargo' ? 1 : bt === 'jeans' ? 0.7 : bt === 'pants' ? 0.35 : bt === 'shorts' ? 0.6 : 0;
   if (!isDress && bt !== 'skirt') {
-    A(loft(pelR.map(r => ({ y: r.y, rx: r.rx + 0.012 + baggy * 0.012, rz: r.rz + 0.012 + baggy * 0.01 })), { n: 28, capBot: true, fold: wrinkle(seed + 3, 0.01, 0.006) }), mBot, ch.pelvis);
+    A(loft(pelR.map(r => { return { y: r.y, rx: r.rx + 0.012 + baggy * 0.012, rz: r.rz + 0.012 + baggy * 0.01 }; }), { n: 28, capBot: true, fold: wrinkle(seed + 3, 0.01, 0.006) }), mBot, ch.pelvis);
     if (bt !== 'cargo') A(new THREE.TorusGeometry(1, 0.012, 6, 32), bt === 'jeans' ? mBot : cloth('#2a2220', 'leather'), ch.pelvis, [0, 0.085, 0], [Math.PI / 2, 0, 0], [pelR[0].rx + 0.016 + baggy * 0.012, pelR[0].rz + 0.016 + baggy * 0.01, 1]);
     if (bt === 'jeans' || bt === 'pants') A(new THREE.BoxGeometry(0.02, 0.016, 0.004), new THREE.MeshStandardMaterial({ color: '#b0a080', metalness: 0.8, roughness: 0.3 }), ch.pelvis, [0, 0.086, pelR[0].rz + 0.03]);
     if (bot.strap) { A(new THREE.BoxGeometry(0.028, 0.22, 0.004), cloth(bot.strap, 'nylon'), ch.pelvis, [0.07, -0.04, pelR[1].rz + 0.026], [0.04, 0, 0.1]); }
   } else {
     // skirt: A-line (pleated when knit-free), or the skirt of a dress; a gown or long dress reaches the ankles
     const len = tt === 'gown' ? 0.86 : bot.long || (spec.hair?.style === 'hijab') ? 0.78 : isDress ? 0.5 : 0.5, flare = tt === 'gown' ? 0.32 : len > 0.6 ? 0.2 : 0.17;
-    const rings = []; for (let i = 0; i <= 10; i++) { const t = i / 10; rings.push({ y: 0.1 - t * (len + 0.1), rx: (fem ? 0.135 : 0.15) * W + 0.01 + t * flare, rz: (fem ? 0.1 : 0.11) + 0.02 + t * flare * 1.05 }); }
+    const rings = []; for (let i = 0; i <= 10; i++) { const t = i / 10; const tf = Math.max(0, t - 0.22) / 0.78; rings.push({ y: 0.1 - t * (len + 0.1), rx: (fem ? 0.135 : 0.15) * W + 0.008 + tf * flare * 1.1, rz: (fem ? 0.1 : 0.11) + 0.016 + tf * flare * 1.15 }); }   // stays under the top's hem, then flares
     const pleat = !isDress && !bot.plain && (len < 0.6 || bot.pleat); const r0 = rng(seed + 7);
-    const fl = (u, v, a) => (pleat ? Math.abs(Math.sin(a * 13)) * 0.06 * sm(v * 3) : 0) + (Math.sin(a * 6 + r0() * 0) * 0.04 + Math.sin(a * 11 + 1.3) * 0.02) * sm(v * 2 - 0.2);
+    const fl = (u, v, a) => ((pleat ? Math.abs(Math.sin(a * 13)) * 0.06 * sm(v * 3) : 0) + (Math.sin(a * 6 + r0() * 0) * 0.04 + Math.sin(a * 11 + 1.3) * 0.02) * sm(v * 2 - 0.2)) * sm((v - 0.2) * 4);
     A(loft(rings, { n: 64, fold: fl }), isDress ? cloth(top.color || '#888', tt === 'gown' ? 'silk' : 'cotton', { side: THREE.DoubleSide }) : mBot, ch.pelvis);
     if (tt === 'gown' && top.color2) A(loft(rings.map(r => ({ y: r.y + 0.02, rx: r.rx * 1.05, rz: r.rz * 1.05 })), { n: 48, a0: 0.5, a1: TAU - 0.5, fold: fl }), new THREE.MeshPhysicalMaterial({ color: top.color2, roughness: 0.4, transparent: true, opacity: 0.5, side: THREE.DoubleSide, sheen: 1, sheenColor: new THREE.Color('#ffffff') }), ch.pelvis);
     if (tt === 'gown' && top.trim) A(new THREE.TorusGeometry(1, 0.008, 6, 32), new THREE.MeshStandardMaterial({ color: top.trim, metalness: 0.7, roughness: 0.3 }), ch.pelvis, [0, 0.09, 0], [Math.PI / 2, 0, 0], [rings[0].rx + 0.005, rings[0].rz + 0.005, 1]);
   }
   if (tt === 'coat') {   // the long skirt of the coat, open in front
-    const rings = []; for (let i = 0; i <= 8; i++) { const t = i / 8; rings.push({ y: 0.0 - t * 0.55, rx: (fem ? 0.165 : 0.18) * W + 0.035 + t * 0.1, rz: (fem ? 0.12 : 0.125) + 0.05 + t * 0.12 }); }
+    const rings = []; for (let i = 0; i <= 8; i++) { const t = i / 8; const sw = bt === 'skirt' || isDress ? 0.12 : 0; rings.push({ y: 0.0 - t * 0.55, rx: (fem ? 0.165 : 0.18) * W + 0.035 + t * (0.1 + sw), rz: (fem ? 0.12 : 0.125) + 0.05 + t * (0.12 + sw) }); }   // wider over a skirt so the skirt never pokes through
     A(loft(rings, { n: 40, a0: 0.42, a1: TAU - 0.42, fold: wrinkle(seed + 4, 0, 0.03) }), cloth(top.color || '#ccc', 'wool', { side: THREE.DoubleSide }), ch.pelvis);
   }
 
@@ -569,9 +571,9 @@ export function buildNyata(ch, spec, MK = {}) {
     A(new THREE.SphereGeometry(0.052 * ak, 16, 12), skin, Ar.sh, [0, -0.012, 0], [0, 0, 0], [1, 1, 1.05]);
     A(loft(upper, { n: 18 }), skin, Ar.up); A(new THREE.SphereGeometry(0.036 * ak, 12, 10), skin, Ar.lo); A(loft(fore, { n: 18 }), skin, Ar.lo);
     const mS = tt === 'varsity' ? mTop2 : tt === 'gown' ? new THREE.MeshPhysicalMaterial({ color: top.color2 || top.color, transparent: true, opacity: 0.75, roughness: 0.5, sheen: 1 }) : mTop;
-    const ov = over ? 1 : 0;
+    const ov = +over;
     // the shoulder of the garment
-    A(new THREE.SphereGeometry(0.066 * ak + ov * 0.018, 18, 14), mS, Ar.sh, [sx * -0.008, -0.012 - ov * 0.02, 0], [0, 0, 0], [1, 1.05, 1.1]);
+    const ovS = spec.hair?.style === 'hijab' ? 0 : ov; A(new THREE.SphereGeometry(0.066 * ak + ovS * 0.018, 18, 14), mS, Ar.sh, [sx * -0.008, -0.012 - ovS * 0.02, 0], [0, 0, 0], [1, 1.05, 1.1]);
     if (sleeve) {
       const r1 = (0.064 + ov * 0.016) * ak, r2 = (0.055 + ov * 0.016) * ak, r3 = (0.05 + ov * 0.012) * ak;
       A(loft(limb(UA, [[0, r1], [0.5, (r1 + r2) / 2], [1, r2]], { y0: -ov * 0.02 }), { n: 22, fold: wrinkle(seed + sx * 3, 0.04 * (0.5 + ov), 0.02, (v) => sm(v * 2.5 - 1.4)) }), mS, Ar.up);
@@ -593,7 +595,7 @@ export function buildNyata(ch, spec, MK = {}) {
   });
 
   // ---- head and face ----
-  buildHead(ch, spec, fem, faceMat, skin, A, G, seed, MK);
+  buildHead(ch, spec, fem, faceMat, skin, A, G, seed, Object.assign({}, MK, { loose: over }));
   return { head: 1, eye: 1 };
 }
 
@@ -707,7 +709,7 @@ function buildHead(ch, spec, fem, faceMat, skin, A, G, seed, MK) {
   ch.blush = [-1, 1].map(sx => { const q = front(sx * 0.48, -0.22); return A(new THREE.CircleGeometry(0.014, 16), ch.blushMat, h, [q.x, q.y, q.z + 0.002], [0, sx * 0.6, 0], [1.3, 0.8, 1]); });
   ch.eyeK = 1;
   // hair
-  if (hijab) return buildHijab(ch, hs, fem, A, seed);
+  if (hijab) return buildHijab(ch, hs, fem, A, seed, MK.loose);
   const map = { ...Object.fromEntries([...Object.keys(MEN), ...Object.keys(WOM), ...Object.keys(TIES), ...Object.keys(BUNS), 'halfpony'].map(k => [k, k])), bun: 'bun', messy: 'messy', short: 'short', sidepart: 'sidepart', wavyshort: 'wavyshort', curly: 'curly', buzz: 'buzz', long: 'long', ponytail: 'ponytail', bob: 'bob', wavy: 'wavy', halfbun: 'halfbun', twinbun: 'twinbun', slick: 'slick', middle: 'middle', comma: 'comma', twoblock: 'twoblock', straight: 'straight' };
   const st = map[style] || (fem ? 'long' : 'twoblock');
   const lansia = MK.grey;
@@ -729,7 +731,7 @@ function buildHead(ch, spec, fem, faceMat, skin, A, G, seed, MK) {
 }
 
 // ---- a draped hijab: a soft hood around the face, falling over the shoulders and chest
-function buildHijab(ch, hs, fem, A, seed) {
+function buildHijab(ch, hs, fem, A, seed, loose = 0) {
   const col = hs.color || '#8a7a6a', m = new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.85, sheen: 0.6, sheenRoughness: 0.6, sheenColor: new THREE.Color(col).lerp(new THREE.Color('#ffffff'), 0.4), side: THREE.DoubleSide, bumpMap: fabricBump('cotton'), bumpScale: 0.004 });
   // the hood: rings from the oval face opening back to the nape, hugging the cheeks, wrapping under the chin
   const NA = 72, NS = 26, pos = [], idx = []; const elc = -0.12;
@@ -749,6 +751,6 @@ function buildHijab(ch, hs, fem, A, seed) {
   const rim = []; for (let j = 0; j <= NA; j++) { const a = j / NA * TAU; const [X, Y, Z] = place(edge(a), 0, a); rim.push(new THREE.Vector3(X, Y, Z)); }
   A(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim, true), 96, 0.0045, 8, true), m, ch.head);
   // the drape over the shoulders and chest (longer in front), with hanging folds
-  const rings = []; for (let i = 0; i <= 9; i++) { const t = i / 9; rings.push({ y: 0.5 - t * 0.33, rx: 0.075 + t * 0.17 + (t > 0.5 ? (t - 0.5) * 0.04 : 0), rz: 0.075 + t * 0.12, cz: 0.012 }); }
+  const rings = []; for (let i = 0; i <= 9; i++) { const t = i / 9; rings.push({ y: 0.5 - t * 0.33, rx: 0.075 + t * (0.17 + loose * 0.02) + (t > 0.5 ? (t - 0.5) * 0.045 : 0), rz: 0.077 + t * (0.125 + loose * 0.045), cz: 0.014 }); }   // loose enough to lie over an oversized sweater or jacket
   A(loft(rings, { n: 56, fold: (u, v, a) => 0.035 * Math.sin(a * 9 + 0.7) * sm(v * 2) + 0.02 * Math.sin(a * 17) * sm(v * 2 - 0.5), dy: (u, v, a) => -(Math.cos(a) * 0.5 + 0.5) * 0.09 * v - Math.abs(Math.sin(a * 3)) * 0.01 * v }), m, ch.chest);
 }

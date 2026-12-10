@@ -311,17 +311,17 @@ addEventListener('error', (e) => { const tg = e.target && e.target.tagName; if (
 setTimeout(() => { if (!window.__booted) window.__bootErr('Mesin 3D belum termuat setelah 20 detik. Periksa koneksi internet lalu muat ulang halaman.'); }, 20000);
 </script>
 <script type="module">
-import { createPlayer } from './e39/player.js';
-import * as N from './e39/naskah.js';
-import { buildMix, GENRE } from './e39/bunyi.js';
-import { GAYA, GERAK, REAL_IDS, CEL_IDS } from './e39/gaya.js';
-import { lookText } from './e39/karakter-gaya.js';
-import { familyOf } from './e39/tokoh-gaya.js';
-import { PRESETS, MODEL, JOBS, applyJob, WAJAH } from './e39/character.js';
-import { makeRenderer } from './e39/core.js';
-import * as A from './e39/arahan.js';
-import * as PD from './e39/peta-data.js';
-import { paintGrafis } from './e39/grafis.js';
+import { createPlayer } from './e40/player.js';
+import * as N from './e40/naskah.js';
+import { buildMix, GENRE } from './e40/bunyi.js';
+import { GAYA, GERAK, REAL_IDS, CEL_IDS } from './e40/gaya.js';
+import { lookText } from './e40/karakter-gaya.js';
+import { familyOf } from './e40/tokoh-gaya.js';
+import { PRESETS, MODEL, JOBS, applyJob, WAJAH } from './e40/character.js';
+import { makeRenderer } from './e40/core.js';
+import * as A from './e40/arahan.js';
+import * as PD from './e40/peta-data.js';
+import { paintGrafis } from './e40/grafis.js';
 {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
