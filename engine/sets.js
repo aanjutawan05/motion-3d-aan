@@ -18,6 +18,7 @@ function box(root, w, h, d, c, p, r = [0, 0, 0], o = {}) { return mesh(o.round ?
 function cyl(root, r1, r2, h, c, p, seg = 20) { return mesh(new THREE.CylinderGeometry(r1, r2, h, seg), typeof c === 'string' ? M(c) : c, root, p); }
 
 // a room: 4 inward walls, windows show the sky; returns helpers
+const sk0 = (o) => M(o.trim || '#f2eee6');
 function room(root, W, D, H, floorMat, wallColor, opts = {}) {
   floor(root, Math.max(W, D) + 0.02, floorMat);
   const wm = M(wallColor, { roughness: 0.92 });
@@ -25,6 +26,11 @@ function room(root, W, D, H, floorMat, wallColor, opts = {}) {
   wall(root, W, H, wm, [0, H / 2, D / 2], Math.PI);
   wall(root, D, H, wm, [-W / 2, H / 2, 0], Math.PI / 2);
   wall(root, D, H, wm, [W / 2, H / 2, 0], -Math.PI / 2);
+  // ceiling: seen from inside only (faces down), so shots from above still look in
+  const ce = mesh(new THREE.PlaneGeometry(W, D), M(opts.ceil || '#f4f1ea', { roughness: 1, emissive: opts.ceil || '#f4f1ea', emissiveIntensity: 0.22 }), root, [0, H, 0], [Math.PI / 2, 0, 0], [1, 1, 1], false); ce.castShadow = false; ce.receiveShadow = false;
+  // cornice where the walls meet the ceiling
+  wall(root, W, 0.1, sk0(opts), [0, H - 0.05, -D / 2 + 0.01], 0); wall(root, W, 0.1, sk0(opts), [0, H - 0.05, D / 2 - 0.01], Math.PI);
+  wall(root, D, 0.1, sk0(opts), [-W / 2 + 0.01, H - 0.05, 0], Math.PI / 2); wall(root, D, 0.1, sk0(opts), [W / 2 - 0.01, H - 0.05, 0], -Math.PI / 2);
   // skirting
   const sk = M(opts.trim || '#f2eee6');
   wall(root, W, 0.12, sk, [0, 0.06, -D / 2 + 0.01], 0); wall(root, W, 0.12, sk, [0, 0.06, D / 2 - 0.01], Math.PI);
@@ -419,7 +425,7 @@ export function buildSet(scene, cfg = {}) {
   // more furniture and life in the earlier sets
   if (kind === 'rumah') { const dt = group(root, [2.6, 0, 3.2]); box(dt, 1.4, 0.05, 0.8, '#8b6a4a', [0, 0.74, 0]); for (const [x, z] of [[-0.6, -0.3], [0.6, -0.3], [-0.6, 0.3], [0.6, 0.3]]) box(dt, 0.05, 0.74, 0.05, '#5a3c28', [x, 0.37, z]); chair(root, [2.2, 0, 3.8], Math.PI, '#8b6a4a'); chair(root, [3.0, 0, 3.8], Math.PI, '#8b6a4a'); mangkukBuah(root, [2.6, 0.765, 3.2], 0.17, 3); const ck = group(root, [0.8, 2.45, -4.46]); const f = cyl(ck, 0.2, 0.2, 0.04, '#f4f1ea', [0, 0, 0.02], 24); f.rotation.x = Math.PI / 2; box(ck, 0.02, 0.13, 0.01, '#222', [0, 0.05, 0.05]); PROPS.kucing(root, -3.2, 2.2, 0.8, dyn); PROPS.sandal(root, -1.8, 2.8, 0.4); }
   if (kind === 'kamar') { PROPS.gitar(root, 3.9, -0.6, -1.4); for (let i = 0; i < 4; i++) box(root, 0.3, 0.05, 0.22, ['#2f5d82', '#c0392b', '#e9b44c', '#6b8f5a'][i], [3.1, 0.79 + i * 0.05, -3.2], [0, i * 0.2, 0]); PROPS.sandal(root, -2.2, -1.4, 0.2); PROPS.bola(root, 2.6, 2.6, 0); const sh = group(root, [-4.3, 1.5, 2.2]); sh.rotation.y = Math.PI / 2; box(sh, 1.2, 0.04, 0.25, '#6b4a32', [0, 0, 0]); for (let i = 0; i < 6; i++) box(sh, 0.06, 0.24, 0.18, ['#c0392b', '#2f5d82', '#e9b44c'][i % 3], [-0.45 + i * 0.12, 0.14, 0]); }
-  if (kind === 'kafe') { const d = group(root, [-0.3, 0, -3.6]); box(d, 0.9, 0.9, 0.5, '#5b3b28', [0, 0.45, 0]); box(d, 0.86, 0.4, 0.46, M('#dff0f7', { transparent: true, opacity: 0.35 }), [0, 1.1, 0]); for (let i = 0; i < 4; i++) { if (i % 2) cupcake(d, [-0.3 + i * 0.2, 0.92, 0], 1.3, ['#ffc8d8', '#6a3a20'][(i >> 1) % 2]); else croissant(d, [-0.3 + i * 0.2, 0.92, 0], i); } person(root, 3.75, 2.6, -Math.PI / 2, '#8a4f7d', 1); person(root, -3.35, 3.2, Math.PI / 2, '#6b8f5a', 3); PROPS.laptop(root, 3.2, 2.6, 0, true); }
+  if (kind === 'kafe') { const d = group(root, [-0.3, 0, -3.6]); box(d, 0.9, 0.9, 0.5, '#5b3b28', [0, 0.45, 0]); box(d, 0.86, 0.4, 0.46, M('#dff0f7', { transparent: true, opacity: 0.12, depthWrite: false }), [0, 1.1, 0]); for (let i = 0; i < 4; i++) { if (i % 2) cupcake(d, [-0.3 + i * 0.2, 0.92, 0], 1.3, ['#ffc8d8', '#6a3a20'][(i >> 1) % 2]); else croissant(d, [-0.3 + i * 0.2, 0.92, 0], i); } person(root, 3.75, 2.6, -Math.PI / 2, '#8a4f7d', 1); person(root, -3.35, 3.2, Math.PI / 2, '#6b8f5a', 3); PROPS.laptop(root, 3.2, 2.6, 0, true); }
   if (kind === 'kelas') { const gl = group(root, [-2.4, 0.75, -3.4]); cyl(gl, 0.08, 0.1, 0.04, '#6b4a32', [0, 0.02, 0]); mesh(new THREE.SphereGeometry(0.18, 16, 12), M('#3a8fd1'), gl, [0, 0.24, 0]); const ck = group(root, [2.8, 2.6, -4.46]); const f = cyl(ck, 0.2, 0.2, 0.04, '#f4f1ea', [0, 0, 0.02], 24); f.rotation.x = Math.PI / 2; box(ck, 0.02, 0.13, 0.01, '#222', [0, 0.05, 0.05]); for (const [x, z] of [[-3, -1.2], [3, 1.0]]) for (let i = 0; i < 2; i++) box(root, 0.28, 0.04, 0.2, ['#2f5d82', '#e9b44c'][i], [x - 0.2 + i * 0.35, 0.76, z]); person(root, 3, 1.5, Math.PI, '#4f6d8f', 2); }
   if (kind === 'kantor') { box(root, 0.5, 0.35, 0.45, '#e9e9ec', [-3.9, 1.27, -3.6]); const dsp = group(root, [3.9, 0, 3.0]); box(dsp, 0.35, 1.0, 0.35, '#e9e9ec', [0, 0.5, 0]); cyl(dsp, 0.14, 0.14, 0.45, M('#9fd3f0', { transparent: true, opacity: 0.6 }), [0, 1.22, 0], 16); person(root, -3.7, 2.6, Math.PI / 2, '#8a4f7d', 3); }
   if (kind === 'taman') { const sw = group(root, [-6, 0, 4.5]); for (const x of [-1, 1]) { box(sw, 0.08, 2.4, 0.08, '#c0392b', [x, 1.2, -0.6], [0.25, 0, 0]); box(sw, 0.08, 2.4, 0.08, '#c0392b', [x, 1.2, 0.6], [-0.25, 0, 0]); } box(sw, 2.2, 0.08, 0.08, '#c0392b', [0, 2.35, 0]); const seat = group(sw, [0, 2.3, 0]); box(seat, 0.01, 1.8, 0.01, '#555', [-0.25, -0.9, 0]); box(seat, 0.01, 1.8, 0.01, '#555', [0.25, -0.9, 0]); box(seat, 0.6, 0.05, 0.25, '#2f5d82', [0, -1.8, 0]); dyn.push((t) => { seat.rotation.x = Math.sin(t * 1.6) * 0.35; }); PROPS.sepeda(root, 3.2, -1.2, 1.1); PROPS.anjing(root, 5.4, 1.2, -2.2, dyn); const kite = mesh(new THREE.PlaneGeometry(0.9, 0.9), M('#e94b3c', { side: THREE.DoubleSide }), root, [8, 9, -12], [0, 0, Math.PI / 4]); dyn.push((t) => { kite.position.y = 9 + Math.sin(t * 0.8) * 0.6; kite.rotation.x = Math.sin(t * 1.3) * 0.2; }); }

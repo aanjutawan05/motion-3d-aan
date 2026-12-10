@@ -269,9 +269,11 @@ function lineOf(l) {
 // where a scene happens, read from its own words (used when the AI gave no place, or kept a street for a scene
 // that clearly happens elsewhere)
 const SPOT_WORDS = [
+  [/rumah makan|nasi padang|masakan padang|restoran padang|warung padang|lapau nasi/, 'rumahmakan'], [/(depan|gedung|halaman|parkiran|lobi) rumah sakit|\bigd\b|ambulans/, 'rumahsakit'],
   ...RUMAH_KATA, ...RAKIT_KATA, ...FANTASI_KATA,
+  [/toko (kue|roti)|bakery|kue ulang tahun|beli kue/, 'tokokue'],
   [/kebun bunga|taman bunga|bunga-bunga|tulip|mawar|gazebo|petak bunga/, 'kebunbunga'], [/ayunan|sakura|pohon (besar )?berbunga|kupu-kupu/, 'ayunan'],
-  [/hutan(?! (gelap|angker|seram))|pepohonan|rimba/, 'hutan'], [/sungai|tepi kali|\bkali\b|aliran air|arus air/, 'tepisungai'], [/kolam|danau|bebek|angsa|telaga/, 'kolam'],
+  [/hutan(?! (gelap|angker|seram))|pepohonan|rimba/, 'hutan'], [/sungai|tepi kali|\bkali\b|aliran air|arus air/, 'tepisungai'], [/kolam(?! renang)|danau|bebek|angsa|telaga/, 'kolam'],
   [/bukit|padang rumput|ladang bunga|pegunungan|lereng|perbukitan/, 'padangbunga'], [/pantai|laut|ombak|pasir/, 'pantai'], [/sawah|petani|padi/, 'sawah'],
   [/kampung|desa|pedesaan/, 'kampung'], [/pasar malam/, 'pasarmalam'], [/pasar/, 'pasar'], [/kelas|guru|murid|pelajaran/, 'kelas'], [/lapangan|upacara|main bola/, 'lapangan'],
   [/kantin/, 'kantin'], [/perpustakaan/, 'perpustakaan'], [/dapur|memasak|masak/, 'dapur'], [/kamar|tempat tidur|kasur/, 'kamar'], [/kafe|ngopi|barista/, 'kafe'],

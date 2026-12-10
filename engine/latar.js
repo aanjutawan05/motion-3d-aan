@@ -122,7 +122,11 @@ export function makeLatar({ scene, worldObjs, setId, time, centers, groundAt }) 
       add(S.box(1.0, 2.1, 0.08), pal.trunk, [RW - 0.12, 1.05, 0.8], [0, -Math.PI / 2, 0]);
       add(S.box(1.4, 1.8, 0.45), pick(pal.bld), [-RW + 0.35, 0.9, -1.2], [0, Math.PI / 2, 0]);
       add(S.box(1.2, 0.8, 0.5), pick(pal.bld), [1.6, 0.4, -RW + 0.4]);
-      add(S.ball(0.25), mat('#fff2c8', { emissive: '#ffd890', emissiveIntensity: 0.9 }), [0, H - 0.4, 0]);
+      // closed ceiling, with the lamp hanging from it on a cord and a ceiling rose
+      const ceM = new THREE.MeshBasicMaterial({ color: new THREE.Color(pal.ceil || wc).lerp(new THREE.Color('#ffffff'), 0.35).multiplyScalar(night ? 0.55 : 0.95) }); const ce = add(S.box(RW * 2 + 0.2, 0.16, RW * 2 + 0.2), ceM, [0, H + 0.08, 0]); ce.userData.keepMat = true; ce.castShadow = false; ce.receiveShadow = false;
+      add(S.post(0.12, 0.05), '#d8d2c4', [0, H - 0.025, 0]).castShadow = false;
+      add(S.post(0.012, 0.55), '#3a3a3a', [0, H - 0.3, 0]).castShadow = false;
+      add(S.ball(0.25), mat('#fff2c8', { emissive: '#ffd890', emissiveIntensity: 0.9 }), [0, H - 0.75, 0]).castShadow = false;
     } else {
       if (kind === KOTA) { ring(8, r1 + 4, r1 + 11, (x, z) => building(x, z, 3 + r() * 3, 3 + r() * 3, 3.5 + r() * 6, pick(pal.bld))); ring(18, r2 + 6, r2 + 45, (x, z) => building(x, z, 5 + r() * 6, 4 + r() * 4, 10 + r() * 26, pick(pal.bld)), 0.13); ring(8, r1, r1 + 2, (x, z) => tree(x, z, 2.4 + r() * 1.5), 0.2); ring(6, r1 - 0.5, r1 + 0.5, (x, z) => lamp(x, z), 0.5); }
       if (kind === ALAM) { ring(22, r1, r2, (x, z) => tree(x, z, 2.5 + r() * 3)); ring(7, r2, r2 + 25, (x, z) => hill(x, z, 8 + r() * 10, 4 + r() * 8)); ring(2, r1 + 3, r1 + 6, (x, z) => house(x, z, 3 + r() * 1.5), 1); }
