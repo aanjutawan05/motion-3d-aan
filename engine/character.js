@@ -1,5 +1,6 @@
 // character.js — modular stylized 3D character: body, face, hair, outfit, accessories, pose
 import { applyLook } from './karakter-gaya.js';
+import { buildNyata } from './nyata.js';
 import { hairStrands } from './hantu.js';
 import { THREE, RoundedBoxGeometry, M, mesh, group, triOutline, rng, V, clamp, lerp, smooth, ease, qE, solveTwoBone, setWorldQuat, canvasTex, noise1 } from './core.js';
 
@@ -85,15 +86,16 @@ const glow = (c) => new THREE.MeshBasicMaterial({ color: c });
 // 'klasik' keeps the earlier toy-like proportions; '2d' draws flat cartoon colours with black outlines.
 const TWO_HAND = new Set(['baca_buku', 'bawa_kotak', 'main_gitar', 'tepuk_tangan', 'joget', 'kamera', 'surat', 'peluk', 'berdoa', 'menangis', 'gemetar', 'dorong', 'menulis', 'mengetik', 'makan', 'masak', 'angkat_barbel', 'menguap', 'olahraga']);
 export const MODEL = {
+  nyata: { label: 'Manusia nyata (realistis)', head: 1, eye: 1, h: 1, nyata: true },
   film: { label: 'Film animasi', head: 1.2, eye: 1.22, h: 1 },
   klasik: { label: 'Klasik (mainan)', head: 1, eye: 1, h: 1, klasik: true },
   chibi: { label: 'Chibi (kepala besar)', head: 1.6, eye: 1.35, h: 0.78 },
-  anak: { label: 'Anak-anak', head: 1.42, eye: 1.3, h: 0.7 },
-  remaja: { label: 'Remaja', head: 1.28, eye: 1.25, h: 0.9 },
-  gemuk: { label: 'Gemuk', head: 1.22, eye: 1.18, h: 0.98, wide: 1.4 },
-  kekar: { label: 'Kekar / berotot', head: 1.12, eye: 1.1, h: 1.06, wide: 1.25, shoulder: 1.18 },
-  jangkung: { label: 'Jangkung', head: 1.1, eye: 1.15, h: 1.12, wide: 0.9 },
-  lansia: { label: 'Lansia', head: 1.18, eye: 1.1, h: 0.92, bend: 0.12 },
+  anak: { label: 'Anak-anak', head: 1.42, eye: 1.3, h: 0.7, nyata: true, nh: 1.22, kid: 1, jaw: 0.6 },
+  remaja: { label: 'Remaja', head: 1.28, eye: 1.25, h: 0.9, nyata: true, nh: 1.06, jaw: 0.85 },
+  gemuk: { label: 'Gemuk', head: 1.22, eye: 1.18, h: 0.98, wide: 1.4, nyata: true },
+  kekar: { label: 'Kekar / berotot', head: 1.12, eye: 1.1, h: 1.06, wide: 1.25, shoulder: 1.18, nyata: true },
+  jangkung: { label: 'Jangkung', head: 1.1, eye: 1.15, h: 1.12, wide: 0.9, nyata: true },
+  lansia: { label: 'Lansia', head: 1.18, eye: 1.1, h: 0.92, bend: 0.12, nyata: true, grey: true },
   '2d': { label: 'Kartun 2D (garis hitam)', head: 1.3, eye: 1.3, h: 1, toon: true },
   '2d-chibi': { label: 'Kartun 2D chibi', head: 1.65, eye: 1.4, h: 0.78, toon: true },
 };
@@ -155,13 +157,16 @@ export class Character {
   clear() { for (const m of this.parts) { m.parent && m.parent.remove(m); if (m.geometry) m.geometry.dispose(); } this.parts = []; if (this.hp) { this.scene.remove(this.hp); this.hp = null; } }
 
   dress(spec) {
-    this.clear(); this.spec = spec; this.specKey = JSON.stringify(spec);
+    this.clear(); this.spec = spec; this.specKey = JSON.stringify(spec); this.nyata = false; this.hpK = 1;
+    this.neck.position.set(0, 0.36, 0); this.hpNeck.position.set(0, 0.355, 0.035); this.chin.position.set(0, -0.13, 0.14);
+    this.strapAnch[0].position.set(0.118, 0.12, 0.185); this.strapAnch[1].position.set(-0.118, 0.12, 0.185);
     this.head.position.set(0, 0.165, 0.01); this.arms.forEach(a => a.sh.position.set(a.sx * 0.2, 0.29, -0.01)); this.legs.forEach(L => L.hip.position.set(L.sx * 0.085, -0.02, 0)); this.family = null;   // a style's own family may move the joints (tokoh-gaya.js)
     const fem = spec.body === 'female';
     this.root.scale.setScalar(spec.height || 1);
     const shoulderX = fem ? 0.172 : 0.2;
     this.arms.forEach(a => a.sh.position.x = a.sx * shoulderX);
-    const model = MODEL[spec.model] ? spec.model : 'film'; this.model = model; const MK = MODEL[model];
+    const model = MODEL[spec.model] ? spec.model : 'nyata'; this.model = model; const MK = MODEL[model];
+    if (MK.nyata) return this.dressNyata(spec, MK);
     const skin = MK.klasik ? M(spec.skin, { roughness: 0.55, emissive: '#5a2a18', emissiveIntensity: 0.1 })
       : new THREE.MeshPhysicalMaterial({ color: spec.skin, roughness: 0.48, metalness: 0, sheen: 0.7, sheenColor: new THREE.Color('#ff9f8f'), sheenRoughness: 0.55, emissive: '#7a2a18', emissiveIntensity: 0.13 });
     this.mats = { skin };
@@ -258,6 +263,20 @@ export class Character {
     this.buildJob(spec, fem);
     this.applyModel(spec, MK);
     this.root.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+  }
+
+  // the real-human body (nyata.js); accessories and job pieces made for the cartoon head are fitted to the real head
+  dressNyata(spec, MK) {
+    this.root.scale.setScalar(1); this.head.scale.setScalar(1);
+    buildNyata(this, spec, MK); this.nyata = true;
+    const fem = spec.body === 'female', realHead = this.head;
+    const proxy = group(realHead, [0, 0.008, 0.004]); proxy.scale.set(0.5, 0.66, 0.66); this.parts.push(proxy);
+    this.head = proxy;
+    try { this.buildAcc(spec, fem); this.buildJob(spec, fem); } finally { this.head = realHead; }
+    this.head.scale.setScalar(MK.nh || 1); this.eyeK = 1; this.bend = MK.bend || 0;
+    this.root.scale.setScalar((spec.height || 1) * (MK.nyata && MK.h < 1 && !MK.kid ? Math.max(MK.h, 0.95) : MK.h));
+    this.root.traverse(o => { if (o.isMesh) o.castShadow = !o.userData.noShadow && o.castShadow !== false ? true : o.castShadow; });
+    if (spec.look) applyLook(this, spec.look);
   }
 
   applyModel(spec, MK) {
@@ -709,7 +728,7 @@ export class Character {
       const pa = new THREE.Vector3(), qa = new THREE.Quaternion(), pb = new THREE.Vector3(), qb = new THREE.Quaternion();
       this.hpNeck.getWorldPosition(pa); this.hpNeck.getWorldQuaternion(qa); this.hpHead.getWorldPosition(pb); this.hpHead.getWorldQuaternion(qb);
       const pm = pa.clone().lerp(pb, k); pm.add(V(0, Math.sin(Math.PI * k) * 0.08 * sc, 0));
-      this.hp.position.copy(pm); this.hp.quaternion.copy(qa.clone().slerp(qb, k)); this.hp.scale.setScalar(sc);
+      this.hp.position.copy(pm); this.hp.quaternion.copy(qa.clone().slerp(qb, k)); this.hp.scale.setScalar(sc * (this.hpK || 1));
       const spread = 1 + Math.sin(Math.PI * k) * 0.12;
       this.hp.cups[0].position.x = -0.178 * spread; this.hp.cups[1].position.x = 0.178 * spread;
       this.hp.updateMatrixWorld(true);
@@ -809,6 +828,7 @@ export class Character {
   }
 
   face(t, S, look) {
+    if (this.nyata) return this.faceNyata(t, S, look);
     const f = S.face || {};
     const smile = f.smile ?? 0.3, open = Math.max(f.open || 0, (S.mouth || 0) * 0.95), brow = f.brow || 0, squint = f.squint || 0, wide = f.wide || 0;
     const angry = f.angry || 0, sad = f.sad || 0;
@@ -833,5 +853,40 @@ export class Character {
     this.mouthOpen.scale.set(0.55 + Math.max(0, sm) * 0.5 + lipW * 0.1, open, 1);
     this.mouthOpen.visible = open > 0.03;
     this.blushMat.opacity = (f.blush || 0.1) * 0.45 + (this.model !== 'klasik' ? 0.12 : 0);
+  }
+
+  // a real face: the upper lid comes down to blink, lids narrow when smiling or squinting, eyes dart between
+  // fixations, brows move a few millimetres, the mouth corners lift instead of a drawn curve, the jaw drops to talk
+  faceNyata(t, S, look) {
+    const f = S.face || {}, seed = this.id.length * 7.3;
+    const smile = f.smile ?? 0.25, open = clamp(Math.max(f.open || 0, (S.mouth || 0) * 0.9), 0, 1), brow = f.brow || 0, squint = f.squint || 0, wide = f.wide || 0;
+    const angry = f.angry || 0, sad = f.sad || 0, blink = clamp(S.blink || 0, 0, 1);
+    const tw = f.tears || 0;
+    if (tw > 0.02 && !this.tearM) { this.tearM = [-1, 1].map(sx => mesh(new THREE.SphereGeometry(0.004, 8, 6), M('#cfeeff', { roughness: 0.05, transparent: true, opacity: 0.8 }), this.head, [sx * 0.03, -0.012, 0.088], [0, 0, 0], [0.8, 1.4, 0.8], false)); }
+    if (this.tearM) this.tearM.forEach((m, i) => { const u = ((t * 0.5 + i * 0.5) % 1); m.visible = tw > 0.02; m.position.y = -0.012 - u * 0.05; m.material.opacity = 0.8 * tw * (1 - u * 0.6); });
+    // small eye darts: hold a fixation, then jump a little
+    const sac = Math.floor(t * 1.7 + noise1(t * 0.3, seed) * 2), sx0 = noise1(sac * 1.37, seed + 1) * 0.12, sy0 = noise1(sac * 2.11, seed + 2) * 0.08;
+    const smilePos = Math.max(0, smile - sad * 0.8 - angry * 0.5);
+    const lidDown = clamp(blink + squint * 0.45 + smilePos * 0.18 + sad * 0.15 + angry * 0.2 - wide * 0.35, -0.4, 1);
+    this.eyes.forEach(E => {
+      E.e.scale.set(1, 1, 1);
+      if (E.lidU) { E.lidU.rotation.x = -0.62 + lidDown * 1.55 + noise1(t * 0.4, seed + 3) * 0.03; E.lidL.rotation.x = 0.42 - (smilePos * 0.25 + squint * 0.3) + blink * 0.1; }
+      E.brow.position.y = 0.054 + brow * 0.012 + wide * 0.008 - angry * 0.01 + sad * 0.004;
+      E.brow.rotation.z = E.sx * (-0.1 * brow + 0.02) + E.sx * (0.3 * angry - 0.28 * sad);
+      E.e.updateMatrixWorld(true);
+      const lp = E.e.worldToLocal(look.clone()).normalize();
+      E.ir.position.set(clamp(lp.x * 0.6 + sx0, -0.6, 0.6) * 0.012, clamp(lp.y * 0.6 + sy0 - lidDown * 0.15, -0.6, 0.6) * 0.01, 0.016);
+    });
+    // mouth: a soft lip line whose corners lift with a smile and drop when sad; the jaw opens with the voice
+    const sm2 = smile - sad * 0.9 - angry * 0.45;
+    this.smileM.rotation.z = sm2 >= 0 ? Math.PI : 0;
+    this.smileM.position.y = sm2 >= 0 ? -0.083 + sm2 * 0.002 : -0.086;
+    this.smileM.scale.set(0.9 + Math.max(0, sm2) * 0.22 - open * 0.15, lerp(0.06, 0.45, Math.min(1, Math.abs(sm2))) * (1 - open * 0.8), 0.3);
+    this.smileM.material.opacity = 1;
+    const o2 = open * (0.85 + 0.15 * noise1(t * 6, seed + 4));
+    this.mouthOpen.scale.set(0.62 + Math.max(0, sm2) * 0.35 - o2 * 0.1, o2 * 0.9, 1);
+    this.mouthOpen.visible = o2 > 0.04;
+    if (this.chinJaw) this.chinJaw.position.y = -o2 * 0.006;
+    this.blushMat.opacity = (f.blush || 0) * 0.35;
   }
 }

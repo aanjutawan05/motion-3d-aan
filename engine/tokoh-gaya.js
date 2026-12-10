@@ -6,6 +6,7 @@
 // The bodies hang on the same rig (pelvis, chest, neck, head, arms, legs), so every motion, gesture and
 // face animation (blinks, look, brows, smile, talking mouth) keeps working.
 import { buildWayang } from './wayang-kulit.js';
+import { buildNyata } from './nyata.js';
 import { THREE, RoundedBoxGeometry, M, group } from './core.js';
 import { GAYA } from './gaya.js';
 
@@ -97,7 +98,8 @@ const openMouth = (k, r, z = 0) => (g) => k.A(new THREE.SphereGeometry(r, 14, 10
 const FAM = {};
 
 // real adult human: small head, almond eyes, nose, lips, ears, tapered torso
-FAM.manusia = (ch, k, I) => {
+FAM.manusia = (ch, k, I) => { buildNyata(ch, ch.spec, {}); ch.nyata = true; return { head: 1, eye: 1, h: 1 }; };
+FAM.manusiaLama = (ch, k, I) => {
   const skin = k.C(I.cSkin, { roughness: 0.6 }); ch.mats.skin = skin;
   const top = k.C(I.cTop, { roughness: 0.85 }), bot = k.C(I.cBot, { roughness: 0.9 }), hair = k.C(I.cHair, { roughness: 0.5 });
   const h = ch.head; h.position.y = 0.15;
@@ -404,9 +406,13 @@ export function buildFamily(ch, id) {
   if (f !== 'manusia') { const own = new Set(ch.parts); ch.head.traverse(o => { if (o.isMesh && !own.has(o)) o.visible = false; }); ch.strands = null; }   // the gallery's swaying hair strands are not part of this kind of figure
   if (ch.tail) ch.tail = null;
   ch.mats = ch.mats || {};
+  if (f !== 'manusia') {   // back to the rig's own joint spots (the real-human body moves them)
+    ch.nyata = false; ch.hpK = 1; ch.neck.position.set(0, 0.36, 0); ch.head.position.set(0, 0.165, 0.01); ch.chin.position.set(0, -0.13, 0.14);
+    ch.arms.forEach(a => a.sh.position.set(a.sx * (ch.spec.body === 'female' ? 0.172 : 0.2), 0.29, -0.01)); ch.legs.forEach(l => l.hip.position.set(l.sx * 0.085, -0.02, 0));
+  }
   const spec = ch.spec, k = kit(ch), I = info(spec);
   const r = FAM[f](ch, k, I);
-  ch.head.scale.setScalar(r.head); ch.eyeK = r.eye; ch.bend = 0; ch.model = 'film';
+  ch.head.scale.setScalar(r.head); ch.eyeK = r.eye; ch.bend = 0; ch.model = 'film'; if (f !== 'manusia') ch.nyata = false;
   ch.root.scale.setScalar((spec.height || 1) * r.h);
   ch.root.traverse(o => { if (o.isMesh && !o.userData.lineArt) o.castShadow = true; });
 }
